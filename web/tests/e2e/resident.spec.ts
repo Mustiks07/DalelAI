@@ -89,9 +89,19 @@ test("no legal basis is a legal outcome, not a technical error", async ({ page }
 
 test("long Kazakh question keeps the layout intact", async ({ page }) => {
   const word = "мемлекеттіктіркеуденөткізілмегенқұжаттардыңкүшін";
-  const long = `${QUESTIONS.holiday} ${Array.from({ length: 60 }, (_, i) => `${i + 1}) ${word} және ұзақ сипаттама.`).join(" ")}`;
+  const long = `${QUESTIONS.holiday} ${Array.from({ length: 20 }, (_, i) => `${i + 1}) ${word} және ұзақ сипаттама.`).join(" ")}`;
   await ask(page, long);
   await expect(page.locator("article.claim").first()).toBeVisible();
   await noHorizontalOverflow(page);
   await expect(page.locator(".situation").first()).toContainText(word);
+});
+
+test("oversized questions stay editable and count Unicode code points before sending", async ({ page }) => {
+  await page.goto("./");
+  const input = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
+  const long = "қ".repeat(1799) + "😀қ";
+  await input.fill(long);
+  await page.getByRole("button", { name: "Жауап алу" }).click();
+  await expect(page.getByRole("alert")).toContainText("1801");
+  await expect(input).toHaveValue(long);
 });

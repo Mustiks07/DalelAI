@@ -10,7 +10,7 @@ import { PassageItem } from "../components/Source";
 import { Badge, Banner, ErrorPanel } from "../components/Status";
 import { DiffText } from "../components/DiffText";
 import { Icon } from "../components/Icon";
-import { MAX_QUESTION } from "./AskPage";
+import { questionLengthError } from "../lib/question";
 import { NotFound } from "./NotFound";
 
 export function CasePage({ route }: { route: Route }) {
@@ -221,8 +221,8 @@ function AnswerSection({
                     : "Заңнан үзінділер ізделуде"}
               </li>
               <li>
-                <span className="spinner" aria-hidden="true" /> Жергілікті модель тұжырымдарды тексеріп жатыр. Құрама сұраққа
-                бірнеше ондаған секунд кетуі мүмкін.
+                <span className="spinner" aria-hidden="true" /> Жергілікті модель жауап дайындап жатыр. Осы кезде төменнен
+                табылған баптарды ашып оқуға болады.
               </li>
             </ol>
             <div className="cluster" style={{ marginTop: "var(--space-3)" }}>
@@ -389,7 +389,8 @@ function RefineForm({
 }) {
   const id = useId();
   const [text, setText] = useState(v.question);
-  const tokens = useMemo(() => wordDiff(v.question, text), [v.question, text]);
+  const tooLong = questionLengthError(text);
+  const tokens = useMemo(() => tooLong ? [] : wordDiff(v.question, text), [v.question, text, tooLong]);
   const changed = hasChanges(tokens) && text.trim().length > 0;
   const busy = v.answer.state === "pending";
 
@@ -415,7 +416,8 @@ function RefineForm({
           ref={textareaRef}
           className="textarea"
           rows={5}
-          maxLength={MAX_QUESTION}
+          aria-invalid={!!tooLong}
+          aria-describedby={tooLong ? id + "-length" : undefined}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -426,6 +428,7 @@ function RefineForm({
           }}
         />
       </div>
+      {tooLong && <p id={id + "-length"} role="alert">{tooLong}</p>}
       {changed && (
         <div className="panel small" aria-live="polite">
           <p className="eyebrow">Өзгеріс</p>

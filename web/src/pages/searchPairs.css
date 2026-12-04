@@ -6,6 +6,7 @@
 .pair-score:last-child { border-color: var(--brand); }
 .pair-score strong { font-size: clamp(1.7rem, 4vw, 2.6rem); font-variant-numeric: tabular-nums; line-height: 1.2; }
 .pair-score small { color: var(--ink-3); font-size: .5em; }
+.pair-score > small { font-size: .8rem; margin-top: .35rem; }
 .pair-score span:last-child { font-size: .875rem; color: var(--ink-2); }
 .pair-filters { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: .75rem; margin: 1rem 0; }
 .pair-filters label, .pair-select { display: grid; gap: .35rem; font-weight: 600; min-width: 0; }
@@ -25,5 +26,7 @@
 .pair-ranks li code { display: inline; color: var(--ink-2); font-size: .75em; }
 .pair-match::marker { color: var(--supported-ink); font-weight: 700; }
 .pair-method { margin-block: 1.5rem 0; }
+.pair-repeat { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 1rem; }
+.pair-repeat > div, .pair-repeat > p { flex-basis: 100%; overflow-wrap: anywhere; }
 @media (max-width: 48rem) { .pair-filters { grid-template-columns: 1fr; } .pair-columns { grid-template-columns: 1fr; } }
 @media (max-width: 30rem) { .pair-score { padding: .65rem; } .pair-scores { gap: .5rem; } }

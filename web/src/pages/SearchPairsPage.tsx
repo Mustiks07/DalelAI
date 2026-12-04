@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../api/client";
 import { sourceHref } from "../components/Source";
 import { href, navigate, rememberInCurrentEntry, type Route } from "../lib/router";
 import { setLabQuestion } from "../state/lab";
@@ -25,6 +26,56 @@ function stable(pair: Pair, mode: Mode) {
 function outcome(pair: Pair): Outcome {
   if (stable(pair, "C")) return stable(pair, "B") ? "both" : "gained";
   return stable(pair, "B") ? "lost" : "neither";
+}
+
+type Repeat = { key: "clean" | "noisy"; mode: Mode; hits: Hit[]; same: boolean };
+
+function RepeatSearch({ pair }: { pair: Pair }) {
+  const abort = useRef<AbortController | null>(null);
+  const [status, setStatus] = useState<"idle" | "pending" | "done" | "error">("idle");
+  const [rows, setRows] = useState<Repeat[]>([]);
+  useEffect(() => () => abort.current?.abort(), []);
+  async function repeat() {
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+    setStatus("pending");
+    setRows([]);
+    const next: Repeat[] = [];
+    try {
+      for (const key of ["clean", "noisy"] as const) {
+        for (const mode of modes) {
+          const result = await api.search(pair[key].question, mode, 10, controller.signal);
+          const hits: Hit[] = [];
+          for (const item of result.items) {
+            if (!hits.some(hit => hit.doc_id === item.doc_id)) hits.push({doc_id: item.doc_id, start: item.start, end: item.end});
+            if (hits.length === 5) break;
+          }
+          const saved = pair[key][mode];
+          const same = hits.length === saved.length && hits.every((hit, i) => hit.doc_id === saved[i]?.doc_id
+            && hit.start === saved[i]?.start && hit.end === saved[i]?.end);
+          next.push({key, mode, hits, same});
+        }
+      }
+      if (!controller.signal.aborted) { setRows(next); setStatus("done"); }
+    } catch {
+      if (!controller.signal.aborted) setStatus("error");
+    }
+  }
+  return <div className="pair-repeat">
+    <button type="button" className="btn" disabled={status === "pending"} onClick={() => void repeat()}>
+      {status === "pending" ? "Төрт іздеу орындалуда…" : "Осы жұпты қазір қайта іздеу"}
+    </button>
+    {status === "pending" && <button className="link-button" onClick={() => {abort.current?.abort(); setStatus("idle");}}>Тоқтату</button>}
+    {status === "error" && <p role="alert">Жергілікті іздеу орындалмады. Сервер күйін тексеріп, қайта көріңіз.</p>}
+    {status === "done" && <div role="status"><strong>{rows.filter(row => row.same).length}/4 іздеу сақталған нәтижемен дәл сәйкес.</strong>
+      <p className="small">Алғашқы бес баптың реті және үзінділердің шекаралары салыстырылды.</p>
+      {rows.some(row => !row.same) && <ul>{rows.filter(row => !row.same).map(row =>
+        <li key={row.key + row.mode}>{row.key === "clean" ? "Бастапқы сұрақ" : noiseNames[pair.noise]} · {row.mode} ·
+          {row.hits.length ? row.hits.map(hit => <a key={hit.doc_id} href={sourceHref({docId: hit.doc_id, start: hit.start, end: hit.end, from: "pairs."+pair.id})}> {hit.doc_id} </a>) : " Бап табылмады"}
+        </li>)}</ul>}
+    </div>}
+  </div>;
 }
 
 function VariantResults({ pair, variant, heading, titles }: {
@@ -97,6 +148,8 @@ export function SearchPairsPage({ route }: { route: Route }) {
           <span>{mode} · {mode === "B" ? "Кәдімгі іздеу" : "Жақсартылған іздеу"}</span>
           <strong>{filtered.filter(pair => stable(pair, mode)).length}<small> / {filtered.length}</small></strong>
           <span>жұпта бап екі рет те табылды</span>
+          <small>Барлық қажетті бап табылған нұсқалар: {filtered.reduce((total, pair) =>
+            total + [pair.clean, pair.noisy].filter(v => pair.targets.every(doc => v[mode].some(hit => hit.doc_id === doc))).length, 0)}/{2 * filtered.length}</small>
         </section>)}
       </div>
       <div className="pair-filters">
@@ -121,6 +174,7 @@ export function SearchPairsPage({ route }: { route: Route }) {
           <VariantResults pair={active} variant={active.clean} heading="Бастапқы сұрақ" titles={data.titles} />
           <VariantResults pair={active} variant={active.noisy} heading={noiseNames[active.noise]} titles={data.titles} />
         </div>
+        <RepeatSearch key={active.id} pair={active} />
       </article> : <section className="card"><p role="status">Сүзгіге сәйкес жұп табылмады.</p><button className="btn" onClick={reset}>Сүзгілерді тазарту</button></section>}
       <details className="pair-method"><summary>Деректер және қайталау әдісі</summary>
         <p>Әр сұрақ үшін B және C режимдерінде 10 үзінді алынып, алғашқы бес бірегей бап сақталды. Эталондар іздеу аяқталған соң салыстырылды. Жоғарыдағы сандар таңдалған сүзгіге тәуелді.</p>

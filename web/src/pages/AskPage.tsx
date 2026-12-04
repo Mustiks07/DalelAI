@@ -6,7 +6,7 @@ import { href, navigate } from "../lib/router";
 import { formatDateTime } from "../lib/labels";
 import { Icon } from "../components/Icon";
 
-export const MAX_QUESTION = 4000;
+import { questionLengthError } from "../lib/question";
 
 export function AskPage() {
   const id = useId();
@@ -24,6 +24,8 @@ export function AskPage() {
       area.current?.focus();
       return;
     }
+    const tooLong = questionLengthError(q);
+    if (tooLong) { setError(tooLong); area.current?.focus(); return; }
     setError(null);
     const caseId = createCase(q);
     navigate(href(`/case/${caseId}`));
@@ -56,7 +58,6 @@ export function AskPage() {
                 ref={area}
                 className="textarea"
                 rows={6}
-                maxLength={MAX_QUESTION}
                 value={text}
                 aria-describedby={`${id}-hint${error ? ` ${id}-err` : ""}`}
                 aria-invalid={error ? true : undefined}
@@ -71,7 +72,7 @@ export function AskPage() {
               />
               <span className="hint" id={`${id}-hint`}>
                 Латын әрпімен немесе диакритикасыз жазсаңыз да болады. Жіберу: <span className="kbd">Ctrl</span>+
-                <span className="kbd">Enter</span>. {text.length > MAX_QUESTION * 0.8 ? `${text.length} / ${MAX_QUESTION} таңба.` : ""}
+                <span className="kbd">Enter</span>.
               </span>
               {error && (
                 <span id={`${id}-err`} role="alert" style={{ color: "var(--error-ink)", fontWeight: 600 }}>
