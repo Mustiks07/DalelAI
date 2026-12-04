@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { modes, readPairs, searchPair, type Dataset, type Hit, type Mode, type Noise, type Pair, type Variant } from "../lib/searchPairs";
+import { modes, noiseNames, readPairs, searchPair, type Dataset, type Hit, type Mode, type Pair, type Variant } from "../lib/searchPairs";
 import { sourceHref } from "../components/Source";
 import { href, navigate, rememberInCurrentEntry, type Route } from "../lib/router";
 import { setLabQuestion } from "../state/lab";
 import "./searchPairs.css";
 
-const noiseNames: Record<Noise, string> = { lat: "Латынша жазу", nokz: "Қазақ әріптерін алмастыру", typo: "Теру қатесі" };
 const outcomes = { gained: "Тек C тапты", lost: "Тек B тапты", both: "Екеуі де тапты", neither: "Екеуінде де жұп толық емес" };
 type Outcome = keyof typeof outcomes;
 

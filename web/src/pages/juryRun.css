@@ -17,3 +17,18 @@
   .jury-page :is(th, td) { padding-inline: .45rem; }
   .jury-page th[scope="row"] { white-space: nowrap; }
 }
+
+.jury-case { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.jury-case .field { margin: 0; }
+.jury-case select { min-height: 44px; max-width: 100%; padding-inline: .6rem; border: 1px solid var(--line-2);
+  border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.jury-pair { display: grid; grid-template-columns: minmax(9rem, max-content) 1fr; gap: .4rem 1rem; margin: 0; }
+.jury-pair dt { color: var(--ink-2); font-size: 14px; }
+.jury-pair dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.jury-target { display: block; }
+.jury-saved { color: var(--ink-3); }
+.jury-page fieldset[disabled] { opacity: .7; }
+@media (max-width: 32rem) {
+  .jury-pair { grid-template-columns: 1fr; gap: .15rem; }
+  .jury-pair dd { margin-bottom: .5rem; }
+}

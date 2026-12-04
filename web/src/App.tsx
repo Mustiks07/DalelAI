@@ -59,7 +59,7 @@ function page(route: Route, askKey: number) {
     case "session":
       return <SessionPage />;
     case "lab":
-      if (route.path[1] === "jury") return <JuryRunPage />;
+      if (route.path[1] === "jury") return <JuryRunPage route={route} />;
       if (route.path[1] === "four-trials") return <FourTrialsPage route={route} />;
       if (route.path[1] === "abc") return <ModelComparisonPage route={route} />;
       if (route.path[1] === "pairs") return <SearchPairsPage route={route} />;

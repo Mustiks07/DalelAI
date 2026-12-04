@@ -56,7 +56,8 @@ function origin(from: string | null): Origin {
   if (kind === "audit" && parts.length >= 3) return { label: "Тексеруге оралу", fallback: href(`/case/${parts[1]}/audit`, { v: parts[2] }) };
   if (kind === "lab") return { label: "Зертханаға оралу", fallback: href("/lab") };
   if (kind === "four") return { label: "Төрт сынаққа оралу", fallback: href("/lab/four-trials", {series: parts[1], case: parts[2]}) };
-  if (kind === "jury") return { label: "Бақылау хаттамасына оралу", fallback: href("/lab/jury") };
+  // "jury" is the archived D-057 answer; "jury.<pair>" is a pair chosen in the protocol.
+  if (kind === "jury") return { label: "Бақылау хаттамасына оралу", fallback: href("/lab/jury", { id: parts[1] }) };
   if (kind === "pairs") return { label: "Сұрақтар жұбына оралу", fallback: href("/lab/pairs", { id: parts[1] }) };
   if (kind === "search") return { label: "Іздеу нәтижесіне оралу", fallback: href("/catalog", { tab: "text" }) };
   return { label: "Каталогқа оралу", fallback: href("/catalog") };
