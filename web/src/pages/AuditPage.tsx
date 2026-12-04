@@ -1,3 +1,4 @@
+import "./audit.css";
 import "./CaseSource.css";
 import { Icon } from "../components/Icon";
 import { toUtf16Range } from "../lib/codepoints";
@@ -60,36 +61,39 @@ function AuditView({ c, v }: { c: CaseRecord; v: CaseVersion }) {
   return <div className="evidence-audit">
     <nav><a href={href(`/case/${c.id}`, { v: v.index })}>← Жауапқа оралу</a></nav>
     <h1 tabIndex={-1} data-page-heading>Дәйексөздерді тексеру</h1>
-    <p className="audit-question">{v.question}</p>
+    <p className="audit-question">Дәйексөздердің мәтінін баптың түпнұсқасымен салыстырыңыз. Оқиға күнін енгізсеңіз, актінің мерзімін де тексеруге болады.</p>
+    <div className="audit-controls cluster"><button className="btn" onClick={save} disabled={!audit}><Icon name="download" size={16} /> Тексеру нәтижесін сақтау (JSON)</button>
+      <button className="btn" onClick={() => setRetry(x => x + 1)}><Icon name="refresh" size={16} /> Қайта тексеру</button>
+      <span className="small muted">Корпус нұсқасы · <strong>{statusLabel[snapshotCheck]}</strong></span></div>
     <section className="audit-summary" aria-label="Тексеру қорытындысы">
       <div><span>Дәйексөздер</span><strong>{audit ? rows.length : "…"}</strong><small>Дәйексөзсіз тұжырымдар · {audit ? missing : "…"}</small></div>
-      <div><span>Түпнұсқамен сәйкестік</span><strong>{audit ? textMatches + " / " + rows.length : "…"}</strong><small>Сөзбе-сөз дәл келді</small></div>
+      <div role="status"><span>Түпнұсқамен сәйкестік</span><strong>{audit ? textMatches + " / " + rows.length : "…"}</strong><small>Сөзбе-сөз дәл келді</small></div>
       <div><span>Баптағы аралық</span><strong>{audit ? validRanges + " / " + rows.length : "…"}</strong><small>Тексерілген бап · {audit ? checkedRanges.length : "…"}</small></div>
       <div><label htmlFor="audit-event">Оқиға күні (міндетті емес)</label>
         <input type="date" id="audit-event" value={day} onChange={e => setDay(e.target.value)} /><small>Актінің мерзімімен салыстыру</small></div>
     </section>
-    <p role="status" className="small">{audit ? `Түпнұсқамен дәл сәйкес келген дәйексөздер: ${textMatches} / ${rows.length}. Дәйексөзсіз тұжырымдар: ${missing}.` : "Дәйексөздер тексерілуде…"}</p>
-    <div className="audit-controls cluster"><button className="btn" onClick={save} disabled={!audit}><Icon name="download" size={16} /> Тексеру нәтижесін сақтау (JSON)</button>
-      <button className="btn" onClick={() => setRetry(x => x + 1)}><Icon name="refresh" size={16} /> Қайта тексеру</button>
-      <span className="small muted">Корпус нұсқасы · <strong>{statusLabel[snapshotCheck]}</strong></span></div>
-    <p className="small muted">Күн тек актінің корпустағы мерзімімен салыстырылады. Дәйексөздің сөзбе-сөз сәйкестігі заңның нақты жағдайға қолданылуын растамайды.</p>
+    <h2 className="audit-parts-title">Әр бөлік бойынша</h2>
     {audit?.map(({ claim, rows: checks }, index) => <section className="audit-claim" key={index}>
-      <p className="audit-kicker">{index + 1}-бөлік · {claimStatus(claim.status).label}</p>
-      <h2>{claim.part || claim.text}</h2>
-      {claim.text && claim.text !== claim.part && <p>{claim.text}</p>}
-      {!checks.length && <p>Бұл тұжырымға дәйексөз тіркелмеген.</p>}
+      {!checks.length && <div className="audit-empty"><span className="audit-kicker">{index + 1}-бөлік · {claimStatus(claim.status).label}</span>
+        <h3>{claim.part || claim.text}</h3><p>Бұл тұжырымға дәйексөз тіркелмеген.</p></div>}
       {checks.map(({ e, text, cited, passage, metadata, article }, i) => <div className="audit-row" key={i}>
-        <div><blockquote className="audit-quote">{text === "match" ? <mark>{e.quote}</mark> : e.quote}</blockquote>
-        <a href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: `audit.${c.id}.${v.index}` })}>
-          {article?.title || e.doc_id} · {e.start}–{e.end}</a>
-        {article && <div className="audit-source-tags"><SourceTags meta={article} /></div>}</div>
+        <div className="audit-original"><p className="audit-kicker">{index + 1}-бөлік · {article?.article && article.article + "-бап · "}<code>{e.doc_id}</code></p>
+          <blockquote className="audit-quote">{text === "match" ? <mark>{e.quote}</mark> : e.quote}</blockquote>
+          <a href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: `audit.${c.id}.${v.index}` })}>Бапты ашу · {e.start}–{e.end}</a>
+        </div>
         <div><ul className="audit-checks"><AuditCheck name="Баптың түпнұсқасы" check={text} />
           <AuditCheck name="Жауаптың дереккөздер тізімі" check={cited ? "match" : "mismatch"} />
           <AuditCheck name="Іздеуден сақталған үзінді" check={passage} />
           {c.imported && <AuditCheck name="Файлдағы акт мәртебесі мен мерзімі" check={metadata} />}</ul>
         {article && day && <p className="small">{eventWindow(day, article)}</p>}</div>
       </div>)}
+      {!!checks.length && <details className="audit-extra"><summary>Тұжырым мен акт мәліметтері</summary>
+        <p>{claim.part}</p><p>{claim.text}</p>
+        {checks.map(({article},i) => article && <div key={i}><strong>{article.title}</strong><SourceTags meta={article}/></div>)}
+      </details>}
     </section>)}
+    <details className="audit-context"><summary>Сұрақ және тексеру шегі</summary><p>{v.question}</p>
+      <p>Күн тек актінің корпустағы мерзімімен салыстырылады. Дәйексөздің сөзбе-сөз сәйкестігі заңның нақты жағдайға қолданылуын растамайды.</p></details>
   </div>;
 }
 
