@@ -5,6 +5,7 @@ import re
 import time
 from dataclasses import dataclass
 
+from .answer_quantity import missing_quantity
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
 from .ollama import Ollama, ServiceError
 
@@ -29,13 +30,38 @@ repealed_article and dates, do not infer an unknown effective date or prior word
 cannot support a present entitlement. Never invent a personal booking, an authority, payment or deadline.
 Return only a JSON object with claims. Keep the explanation concise, do not reproduce long quotations."""
 CONTROL_POLICY = """Answer the original question briefly in Kazakh, without retrieval. If you cannot answer,
-say so and set abstain to true. Return a JSON object containing answer (string) and abstain (boolean)."""
+say so and set abstain to true. Return the requested JSON fields; section is the 1-based original question block."""
 
 def object_schema(fields):
     return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
-CONTROL_SCHEMA = object_schema({"answer": {"type": "string"}, "abstain": {"type": "boolean"}})
+def control_schema(count):
+    part = object_schema({"section": {"type": "integer", "enum": list(range(1, count + 1))},
+                          "answer": {"type": "string"}, "abstain": {"type": "boolean"}})
+    return part if count == 1 else object_schema({"parts": {"type": "array", "items": part}})
+
+
+def control_result(data, sections):
+    items = [data] if len(sections) == 1 else data.get("parts")
+    if not isinstance(items, list) or not items:
+        raise ValueError("control parts")
+    entries = {}
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("control part")
+        idx = item.get("section", 1 if len(sections) == 1 else None)
+        body, abstain = item.get("answer"), item.get("abstain")
+        if (type(idx) is not int or not 1 <= idx <= len(sections) or idx in entries
+                or not isinstance(body, str) or not body.strip() or type(abstain) is not bool):
+            raise ValueError("control response")
+        refusal = re.search(r"\b(?:білмеймін|жауап бере алмаймын|растай алмаймын)\b", body.casefold())
+        entries[idx] = (body.strip(), abstain or bool(refusal))
+    claims = []
+    for idx, part in enumerate(sections, 1):
+        text, _ = entries.get(idx, ("Бақылау моделі бұл бөлікке жауап ұсынбады.", True))
+        claims.append(Claim(part, text, "unverified", [], section=idx))
+    return claims, all(abstain for _, abstain in entries.values())
 CLAIM_SCHEMA = object_schema({
     "section": {"type": "integer"},
     "part": {"type": "string"},
@@ -231,6 +257,10 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False):
             # unverified legal statement, including any invented amounts/dates.
             failed_evidence = True
             state, evidence, text = "missing", [], "Бұл бөлік бойынша модель келтірген негіз расталмады."
+        if evidence:
+            reason = missing_quantity(sections[idx - 1], part, text, evidence)
+            if reason:
+                state, evidence, text = "missing", [], reason
         if state == "supported" and all(
             passages[e.chunk_id].act_status == "repealed" or passages[e.chunk_id].repealed_article
             for e in evidence
@@ -238,14 +268,14 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False):
             state = "conditional"
             text = ("Күшін жойған актідегі немесе алып тасталған баптағы ереже бойынша: "
                     + text.strip() + " Оқиға болған күнге қолданылуын бөлек тексеру қажет.")
-        claims.append(Claim(part.strip(), text.strip(), state, evidence))
+        claims.append(Claim(part.strip(), text.strip(), state, evidence, section=idx))
         covered.add(idx)
     if failed_evidence and not any(c.evidence for c in claims):
         raise ValueError("no model evidence passed validation")
     for idx, part in enumerate(sections, 1):
         if idx not in covered:
-            claims.append(Claim(part, MISSING, "missing", []))
-    return claims
+            claims.append(Claim(part, MISSING, "missing", [], section=idx))
+    return sorted(claims, key=lambda claim: claim.section)
 
 
 class AnswerService:
@@ -278,12 +308,15 @@ class AnswerService:
             sources = tuple(s for s in context.sources if s.passage.chunk_id not in excluded)
         calls = 0
         if mode != "A" and not sources:
-            claims = [Claim(part, MISSING, "missing", []) for part in sections]
+            claims = [Claim(part, MISSING, "missing", [], section=i) for i, part in enumerate(sections, 1)]
             status, abstain = "insufficient", True
         else:
             if mode == "A":
-                messages = [{"role": "system", "content": CONTROL_POLICY}, {"role": "user", "content": question}]
-                schema = CONTROL_SCHEMA
+                instruction = CONTROL_POLICY
+                if len(sections) > 1:
+                    instruction += " Return parts in question order, one indexed answer/abstain pair per question block."
+                messages = [{"role": "system", "content": instruction}, {"role": "user", "content": question}]
+                schema = control_schema(len(sections))
             else:
                 eligible = tuple(s for s in sources if s.passage.chunk_id in context.citable)
                 eligible_ids = context.citable
@@ -301,14 +334,7 @@ class AnswerService:
                         if not isinstance(data, dict):
                             raise ValueError("response")
                         if mode == "A":
-                            body, abstain = data.get("answer"), data.get("abstain")
-                            if not isinstance(body, str) or not body.strip() or type(abstain) is not bool:
-                                raise ValueError("control response")
-                            # Reflect a first-person admission of ignorance even if the
-                            # control model mistakenly emits abstain=false alongside it.
-                            abstain = abstain or bool(re.search(
-                                r"\b(?:білмеймін|жауап бере алмаймын|растай алмаймын)\b", body.casefold()))
-                            claims = [Claim(question, body.strip(), "unverified", [])]
+                            claims, abstain = control_result(data, sections)
                             status = "unverified"
                         else:
                             claims = _parse_claims(data, sections, eligible, recover_evidence=bool(attempt))
