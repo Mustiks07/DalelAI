@@ -70,6 +70,31 @@ def score_full(answer: dict, spans: dict[str, Span]) -> dict:
     return {key: supports(answer, span) for key, span in spans.items()}
 
 
+def bind_parts(claims: list[dict], parts: list[dict]) -> tuple[dict[str, list[dict]], list[dict]]:
+    """Use explicit one-based sections, with an exact, unique label fallback for legacy claims."""
+    by_key = {part["key"]: [] for part in parts}
+    bindings = []
+    for index, claim in enumerate(claims):
+        section = claim.get("section")
+        matches = [n for n, part in enumerate(parts, 1) if claim.get("part") == part["part"]]
+        key = None
+        if section is None:
+            if len(matches) == 1:
+                key, method = parts[matches[0] - 1]["key"], "exact_legacy_part"
+            else:
+                method = "ambiguous_label" if matches else "unmatched_label"
+        elif type(section) is not int or not 1 <= section <= len(parts):
+            method = "invalid_section"
+        elif matches and section not in matches:
+            method = "section_label_disagree"
+        else:
+            key, method = parts[section - 1]["key"], "section"
+        if key is not None:
+            by_key[key].append(claim)
+        bindings.append({"claim_index": index, "part_key": key, "method": method})
+    return by_key, bindings
+
+
 def ablation(api: Api, trial_id: str, original_found: list[dict], sent: list[str], case: dict, removed: dict,
              kept: dict, spans: dict[str, Span], corpus: dict[str, dict]) -> dict:
     exclude = removal_set(original_found, sent, removed)
@@ -108,10 +133,13 @@ def ablation(api: Api, trial_id: str, original_found: list[dict], sent: list[str
     record["distractors"] = [{"chunk_id": c, "title": corpus.get(c.partition("#")[0], {}).get("title")} for c in distractors]
     record["answer_checks"] = check_answer(answer, corpus)
     record["leaks"] = leaks(answer, removed.get("forbidden_without_basis", []))
-    gap = [c for c in answer.get("claims", []) if c.get("status") == "missing" and not c.get("evidence")]
-    record["kept_supported"] = supports(answer, spans[kept["key"]])
+    by_key, record["claim_bindings"] = bind_parts(answer.get("claims", []), case["parts"])
+    removed_claims = by_key[removed["key"]]
+    record["checks"]["all_claims_bound"] = all(b["part_key"] is not None for b in record["claim_bindings"])
+    record["checks"]["removed_section_has_no_assertion"] = all(c.get("status") == "missing" for c in removed_claims)
+    record["kept_supported"] = supports({"claims": by_key[kept["key"]]}, spans[kept["key"]])
     record["removed_supported"] = supports(answer, spans[removed["key"]])
-    record["gap_marked"] = bool(gap)
+    record["gap_marked"] = any(c.get("status") == "missing" and not c.get("evidence") for c in removed_claims)
     record["status"] = answer.get("status")
     record["abstain"] = answer.get("abstain")
     record["latency_s"] = answer.get("latency_s")
@@ -233,7 +261,7 @@ def render(record: dict) -> str:
                   f"утверждения с контрольной цитатой: {full['claims_supported']}.", ""]
         for ab in case["ablations"]:
             lines.append(f"- Удалено `{ab['removed']}` ({len(ab['exclude_chunk_ids'])} фрагм.): **{ab['outcome']}**; "
-                         f"проверки {ab.get('checks')}; статус {ab.get('status')}; отвлекающие {[d['chunk_id'] for d in ab.get('distractors', [])]}; "
+                         f"проверки {ab.get('checks')}; привязка выводов {ab.get('claim_bindings')}; статус {ab.get('status')}; отвлекающие {[d['chunk_id'] for d in ab.get('distractors', [])]}; "
                          f"задержка {ab.get('latency_s')} с.")
         lines += [f"- Неизвестный ID отклонён: {case.get('unknown_id_rejected')}.", ""]
     lines += ["## Расхождения", ""] + [f"- {d}" for d in s["discrepancies"] or ["нет"]] + [""]
