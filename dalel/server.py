@@ -6,10 +6,13 @@ import mimetypes
 import os
 import re
 import secrets
+import select
+import socket
 import sqlite3
 import threading
 import time
 from collections import OrderedDict
+from contextlib import nullcontext
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -189,6 +192,13 @@ def handler_for(app):
         def _json(self, code, value):
             self._send(code, json.dumps(value, ensure_ascii=False, allow_nan=False).encode(), "application/json; charset=utf-8")
 
+        def _disconnected(self):
+            try:
+                ready, _, _ = select.select([self.connection], [], [], 0)
+                return bool(ready) and not self.connection.recv(1, socket.MSG_PEEK)
+            except OSError:
+                return True
+
         def _serve(self):
             try:
                 if len(self.path) > 16_384:
@@ -212,7 +222,10 @@ def handler_for(app):
                         body = json.loads(self.rfile.read(length).decode("utf-8"))
                     route = path[len(API):]
                     qs = parse_qs(parsed.query, max_num_fields=8)
-                    return self._json(200, app.api("GET" if self.command == "HEAD" else self.command, route, qs, body))
+                    bind_client = getattr(app.service.model, "client_connection", None)
+                    with bind_client(self._disconnected) if bind_client else nullcontext():
+                        result = app.api("GET" if self.command == "HEAD" else self.command, route, qs, body)
+                    return self._json(200, result)
                 if self.command not in ("GET", "HEAD"):
                     raise ServiceError("route_not_found", "Бет табылмады.", 404)
                 file = app.static(path)
@@ -221,7 +234,8 @@ def handler_for(app):
             except (BrokenPipeError, ConnectionResetError):
                 return
             except ServiceError as exc:
-                self._json(exc.http_status, {"error": {"code": exc.code, "message": str(exc)}})
+                if exc.code != "client_disconnected":
+                    self._json(exc.http_status, {"error": {"code": exc.code, "message": str(exc)}})
             except (UnicodeError, ValueError, RecursionError):
                 self._json(400, {"error": {"code": "invalid_request", "message": "Сұрау пішімі қате."}})
             except (sqlite3.Error, OSError):
