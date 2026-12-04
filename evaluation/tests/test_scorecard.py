@@ -1,5 +1,6 @@
 """Portable jury scorecard built from a labelled diagnostic run (fixtures only)."""
 
+from copy import deepcopy
 import json
 import re
 import shutil
@@ -74,12 +75,14 @@ class ScorecardTests(unittest.TestCase):
             shutil.copytree(self.run_dir, run)
             path = run / "report" / "report.json"
             report = json.loads(path.read_text(encoding="utf-8"))
-            report["official"]["C"]["MACRO"]["token_f1"] = 0.4242
+            report["official"]["C"]["MACRO"].update(token_f1=0.4242, judge_correctness=0.825, judge_faithfulness=0.916)
             report["official"]["C"]["complex"]["mrr@10"] = 0.6789
             report["supplementary"]["C"]["pairs"]["all"]["stable"] = {"numerator": 37, "denominator": 61, "value": 37 / 61}
             path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf-8")
             page = scorecard.build(run, Path(tmp) / "x.html")[0].read_text(encoding="utf-8")
         self.assertIn("0.424", page)
+        self.assertIn("0.825", page)
+        self.assertIn("0.916", page)
         self.assertIn("0.679", page)
         self.assertIn("<strong>37/61</strong>", page)
 
@@ -104,13 +107,56 @@ class ScorecardTests(unittest.TestCase):
 
     def test_official_label_requires_every_condition(self):
         shared = {"product_sha": "a" * 40, "product_dirty_diff": None, "model_digest": "d"}
-        data = {"report": {"kit": {"pinned": True}, "generation_evidence": {m: {"generation": True} for m in "ABC"},
-                           "validation": {m: {"ok": True} for m in "ABC"}},
-                "manifest": {"shared_config": shared}, "gold_state": {"official": True}, "order": [str(i) for i in range(122)],
-                "modes": {m: {"entry": {"status": "complete"}} for m in "ABC"}}
+        ids = [str(i) for i in range(122)]
+        gold = {"sha256": scorecard.OFFICIAL_GOLD_SHA256, "official": True}
+        data = {"report": {"kit": {"pinned": True, "revision": scorecard.REVISION, "files": scorecard.KIT_FILES},
+                           "gold": gold, "generation_evidence": {m: {"generation": True} for m in "ABC"},
+                           "official": {m: {"MACRO": {"token_f1": 0.0}} for m in "ABC"},
+                           "validation": {m: {"ok": True, "accepted": 122, "expected": 122} for m in "ABC"}},
+                "manifest": {"shared_config": shared}, "gold_state": gold, "order": ids,
+                "modes": {m: {"entry": {"status": "complete"}, "stored": dict.fromkeys(ids), "broken": []}
+                          for m in "ABC"}}
         self.assertTrue(scorecard.status(data)["official"])
-        data["modes"].pop("B")
-        self.assertFalse(scorecard.status(data)["official"])
+        for path in (("report","generation_evidence","B"), ("report","validation","C"),
+                     ("report","validation","A","accepted"), ("report","official","C","MACRO"),
+                     ("report","gold","sha256"), ("report","kit","files"), ("modes","B"),
+                     ("gold_state","sha256"), ("modes","A","stored","1")):
+            with self.subTest(missing=path):
+                candidate = deepcopy(data)
+                parent = candidate
+                for key in path[:-1]:
+                    parent = parent[key]
+                del parent[path[-1]]
+                self.assertFalse(scorecard.status(candidate)["official"])
+
+    def test_run_mode_without_metrics_is_distinct_from_absent_mode(self):
+        with TemporaryDirectory() as tmp:
+            run = Path(tmp) / "run"
+            shutil.copytree(self.run_dir, run)
+            path = run / "report" / "report.json"
+            report = json.loads(path.read_text(encoding="utf8"))
+            del report["official"]["C"]
+            path.write_text(json.dumps(report, ensure_ascii=False), encoding="utf8")
+            card, state = scorecard.build(run, Path(tmp) / "x.html")
+            page = card.read_text(encoding="utf8")
+        macro = page[page.index("<h3>MACRO"):page.index("<h3>simple")]
+        self.assertRegex(macro, r"B</th><td[^>]*>режим не запускался")
+        self.assertRegex(macro, r"C</th><td[^>]*>в report.json нет этой группы")
+        self.assertFalse(state["official"])
+
+    def test_changed_prediction_after_scoring_is_not_shown_as_accepted(self):
+        with TemporaryDirectory() as tmp:
+            run = Path(tmp) / "run"
+            shutil.copytree(self.run_dir, run)
+            path = run / "mode-A" / "predictions.jsonl"
+            rows = [json.loads(line) for line in path.read_text(encoding="utf8").splitlines()]
+            rows[0]["answer"] = "changed after scoring"
+            path.write_text("\n".join(json.dumps(row) for row in rows) + "\n", encoding="utf8")
+            card, state = scorecard.build(run, Path(tmp) / "card.html")
+            page = card.read_text(encoding="utf8")
+        self.assertTrue(any("расходятся" in reason for reason in state["incomplete"]))
+        row = next(q for q in payload(page)["questions"] if q["id"] == rows[0]["id"])
+        self.assertEqual(row["modes"]["A"]["state"], "changed")
 
     def test_latest_and_errors(self):
         with TemporaryDirectory() as tmp:
