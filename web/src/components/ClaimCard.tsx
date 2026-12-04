@@ -73,7 +73,7 @@ export function ClaimCard({
       <p className="claim-text" id={`${claimDomId(version, index)}-t`}>
         {claim.text}
       </p>
-      <p className="claim-hint small muted">{st.hint}</p>
+      {(claim.status !== "supported" || unbacked) && <p className="claim-hint small muted">{st.hint}</p>}
       {unbacked && <p className="check-note">Сервер бұл тұжырымды расталды деп белгіледі, бірақ дәйексөз бермеді.</p>}
       {claim.status === "conflict" && claim.evidence.length > 1 && (
         <p className="small">Төмендегі нормаларды қатар оқыңыз: олардың қайсысы сіздің жағдайыңызға қолданылатыны мән-жайға байланысты.</p>
@@ -94,7 +94,7 @@ export function ClaimCard({
           ))}
         </ul>
       )}
-      <div className="claim-actions">
+      <div className={`claim-actions claim-foot-controls${onRefinePart || !claim.evidence.length ? "" : " compact-tools"}`}>
         {onRefinePart && (
           <button
             type="button"
@@ -105,9 +105,8 @@ export function ClaimCard({
             Осы бөлікті нақтылау
           </button>
         )}
-        <button type="button" className="btn btn-small btn-ghost" onClick={() => setFeedback(true)}>
+        <button type="button" className="claim-feedback" aria-label="Қате туралы хабарлау" title="Қате туралы хабарлау" onClick={() => setFeedback(true)}>
           <Icon name="flag" size={16} />
-          Қате туралы хабарлау
         </button>
       </div>
       <FeedbackDialog open={feedback} onClose={() => setFeedback(false)} claim={claim} claimIndex={index} answer={answer} />
