@@ -177,6 +177,7 @@ function answer(question, mode, context) {
         use = c.otherwise;
         status = c.otherwise.status ?? "supported";
       }
+      if (status === "missing") return { part: c.part, text: use.text, status, evidence: [] };
       const ev = evidenceFor(use.quote);
       if (!ev || !given.has(ev.chunk_id)) return { part: c.part, text: "Бұл бөлікке берілген контексте негіз жоқ.", status: "missing", evidence: [] };
       return { part: c.part, text: use.text, status, evidence: [ev] };
@@ -203,6 +204,13 @@ function answer(question, mode, context) {
     const kept = claims.filter((c) => c.evidence.length).map((c) => c.text);
     text = kept.length ? `${kept.join(" ")} Қалған бөлікке негіз жеткіліксіз.` : "Берілген контексте негіз жоқ.";
   }
+  // Like dalel/answer.py: each claim names its 1-based question block (blocks end with "?").
+  const blocks = (question.match(/[^?？]+[?？]*/gu) ?? []).map((b) => b.trim()).filter(Boolean);
+  claims = claims.map((c, i) => {
+    const found = blocks.findIndex((b) => b.includes(c.part.trim()));
+    const section = found !== -1 ? found + 1 : i < blocks.length ? i + 1 : null;
+    return section === null ? c : { ...c, section };
+  });
   const citations = [...new Set(claims.flatMap((c) => c.evidence.map((e) => e.doc_id)))];
   return { ...base, status, answer: text, claims, retrieved, citations, abstain: supported === 0, latency_s: (Date.now() - started) / 1000 + scenario.answerDelayMs / 1000 };
 }

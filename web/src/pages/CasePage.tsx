@@ -1,16 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Answer } from "../api/types";
-import { addVersion, cancel, run, useCase, type CaseRecord, type CaseVersion } from "../state/session";
-import { answerStatus, formatDateTime, seconds, shortSnapshot, versionLabel } from "../lib/labels";
+import { addVersion, cancel, run, useCase, type CaseRecord, type CaseVersion, type RefinedPart } from "../state/session";
+import { answerStatus, claimStatus, formatDateTime, seconds, shortSnapshot, versionLabel } from "../lib/labels";
 import { hasChanges, wordDiff } from "../lib/diff";
 import { href, navigate, rememberInCurrentEntry, type Route } from "../lib/router";
 import { useElapsed } from "../lib/useElapsed";
-import { ClaimCard, claimDomId } from "../components/ClaimCard";
+import { ClaimCard, claimDomId, needsClarification, shownClaimStatus } from "../components/ClaimCard";
 import { PassageItem } from "../components/Source";
 import { Badge, Banner, ErrorPanel } from "../components/Status";
 import { DiffText } from "../components/DiffText";
 import { Icon } from "../components/Icon";
 import { questionLengthError } from "../lib/question";
+import { locatePart, type PartRange } from "../lib/parts";
 import { NotFound } from "./NotFound";
 
 export function CasePage({ route }: { route: Route }) {
@@ -39,9 +40,25 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
     }
   }, [targetClaim, current.index, current.answer.state]);
 
+  // "Осы бөлікті нақтылау": which claim of this version the refinement form is prepared for.
+  // The nonce re-prepares the form when the same part is chosen again.
+  const [partFocus, setPartFocus] = useState<PartFocus | null>(null);
+  useEffect(() => setPartFocus(null), [c.id, current.index]);
+  // Refinement is supported only for a live case with a finished answer; a reopened
+  // report is immutable.
+  const refinable = !c.imported && current.answer.state === "done";
+
   const focusRefine = () => {
+    setPartFocus(null);
     refineRef.current?.scrollIntoView({ block: "center" });
     refineRef.current?.focus();
+  };
+
+  const showClaim = (index: number) => {
+    const el = document.getElementById(claimDomId(current.index, index));
+    if (!el) return;
+    el.scrollIntoView({ block: "center" });
+    el.focus({ preventScroll: true });
   };
 
   const answer = current.answer.data;
@@ -103,7 +120,16 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
             )}
           </section>
 
-          <AnswerSection c={c} v={current} onRefine={c.imported ? undefined : focusRefine} targetClaim={targetClaim} caseHref={caseHref} />
+          {current.refined && <RefinedPartBanner c={c} v={current} onShowClaim={showClaim} />}
+
+          <AnswerSection
+            c={c}
+            v={current}
+            onRefinePart={refinable ? (claim) => setPartFocus({ claim, nonce: Date.now() }) : undefined}
+            selectedPart={partFocus?.claim ?? null}
+            targetClaim={targetClaim}
+            caseHref={caseHref}
+          />
 
           {current.answer.state === "done" && (
             <div className="mobile-actions cluster">
@@ -122,7 +148,15 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
           )}
 
           {!c.imported && (
-            <RefineForm key={`${c.id}:${current.index}`} c={c} v={current} textareaRef={refineRef} />
+            <RefineForm
+              key={`${c.id}:${current.index}`}
+              c={c}
+              v={current}
+              textareaRef={refineRef}
+              focus={refinable ? partFocus : null}
+              onClearFocus={() => setPartFocus(null)}
+              onShowClaim={showClaim}
+            />
           )}
         </div>
 
@@ -181,13 +215,15 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
 function AnswerSection({
   c,
   v,
-  onRefine,
+  onRefinePart,
+  selectedPart,
   targetClaim,
   caseHref,
 }: {
   c: CaseRecord;
   v: CaseVersion;
-  onRefine?: () => void;
+  onRefinePart?: (claim: number) => void;
+  selectedPart: number | null;
   targetClaim: number | null;
   caseHref: (extra?: Record<string, string | number | null>) => string;
 }) {
@@ -249,7 +285,15 @@ function AnswerSection({
         )}
 
         {a.state === "done" && a.data && (
-          <AnswerBody answer={a.data} c={c} v={v} onRefine={onRefine} targetClaim={targetClaim} remember={remember} />
+          <AnswerBody
+            answer={a.data}
+            c={c}
+            v={v}
+            onRefinePart={onRefinePart}
+            selectedPart={selectedPart}
+            targetClaim={targetClaim}
+            remember={remember}
+          />
         )}
       </div>
 
@@ -262,18 +306,21 @@ function AnswerBody({
   answer,
   c,
   v,
-  onRefine,
+  onRefinePart,
+  selectedPart,
   targetClaim,
   remember,
 }: {
   answer: Answer;
   c: CaseRecord;
   v: CaseVersion;
-  onRefine?: () => void;
+  onRefinePart?: (claim: number) => void;
+  selectedPart: number | null;
   targetClaim: number | null;
   remember: (claim: number | null) => () => void;
 }) {
   const st = answerStatus(answer.status);
+  const refinedIndex = v.refined ? refinedClaimIndex(answer, v.refined) : null;
   const missing = answer.claims.filter((x) => x.status === "missing" || x.status === "conditional").length;
   return (
     <>
@@ -315,7 +362,9 @@ function AnswerBody({
               from={(ev) => `case.${c.id}.${v.index}.${i}.${ev}`}
               articles={c.articles}
               onOpenSource={remember(i)}
-              onRefine={onRefine}
+              onRefinePart={onRefinePart && needsClarification(claim) ? () => onRefinePart(i) : undefined}
+              selected={selectedPart === i}
+              refined={refinedIndex === i}
             />
           ))}
         </section>
@@ -380,37 +429,144 @@ function FoundPassages({
   );
 }
 
+interface PartFocus {
+  claim: number;
+  nonce: number;
+}
+
+/** The claim of `answer` that stands for the part an earlier version asked to clarify. */
+function refinedClaimIndex(answer: Answer, r: RefinedPart): number | null {
+  if (r.section !== null) {
+    const i = answer.claims.findIndex((x) => x.section === r.section);
+    if (i !== -1) return i;
+  }
+  const norm = (t: string) => t.replace(/\s+/gu, " ").trim();
+  const j = answer.claims.findIndex((x) => norm(x.part) === norm(r.part));
+  if (j !== -1) return j;
+  return r.claim < answer.claims.length ? r.claim : null;
+}
+
+function RefinedPartBanner({ c, v, onShowClaim }: { c: CaseRecord; v: CaseVersion; onShowClaim: (index: number) => void }) {
+  const r = v.refined!;
+  const first = c.versions[0]!;
+  const base = v.basedOn !== null ? c.versions.find((x) => x.index === v.basedOn) : undefined;
+  const answer = v.answer.state === "done" ? v.answer.data : undefined;
+  const now = answer ? refinedClaimIndex(answer, r) : null;
+  const before = claimStatus(r.status);
+  const after = answer && now !== null ? shownClaimStatus(answer.claims[now]!) : null;
+  return (
+    <section className="card stack refined-part" aria-labelledby={`refined-${v.index}`}>
+      <h2 id={`refined-${v.index}`} className="eyebrow" style={{ fontSize: "0.8125rem" }}>
+        Нақтыланған бөлік
+      </h2>
+      <p style={{ margin: 0 }}>
+        <span className="muted">{r.claim + 1}-бөлік:</span> <q lang="kk">{r.part}</q>
+      </p>
+      <dl className="meta">
+        <dt>{base ? versionLabel(base.index, base.basedOn) : "Алдыңғы нұсқа"}</dt>
+        <dd>
+          <Badge tone={before.tone}>{before.label}</Badge>
+        </dd>
+        <dt>Осы нұсқа</dt>
+        <dd>
+          {after ? (
+            <Badge tone={after.tone}>{after.label}</Badge>
+          ) : v.answer.state === "pending" ? (
+            "Жауап дайындалуда"
+          ) : v.answer.state === "done" ? (
+            "Жауапта бұл бөлік бөлек көрсетілмеген"
+          ) : (
+            "Жауап алынбады"
+          )}
+        </dd>
+      </dl>
+      <div className="cluster">
+        <a className="btn btn-small" href={href(`/case/${c.id}`, { v: first.index })}>
+          Бастапқы сұраққа оралу
+        </a>
+        {after && now !== null && (
+          <button type="button" className="btn btn-small btn-ghost" onClick={() => onShowClaim(now)}>
+            Осы бөліктің тұжырымына өту
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function RefineForm({
   c,
   v,
   textareaRef,
+  focus,
+  onClearFocus,
+  onShowClaim,
 }: {
   c: CaseRecord;
   v: CaseVersion;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
+  focus: PartFocus | null;
+  onClearFocus: () => void;
+  onShowClaim: (index: number) => void;
 }) {
   const id = useId();
+  const sectionRef = useRef<HTMLElement>(null);
   const [text, setText] = useState(v.question);
+  const [placed, setPlaced] = useState<PartRange | null>(null);
   const tooLong = questionLengthError(text);
   const tokens = useMemo(() => tooLong ? [] : wordDiff(v.question, text), [v.question, text, tooLong]);
   const changed = hasChanges(tokens) && text.trim().length > 0;
   const busy = v.answer.state === "pending";
+  const answer = v.answer.state === "done" ? v.answer.data : undefined;
+  const chosen = focus && answer ? answer.claims[focus.claim] : undefined;
+
+  // Prepare the form for the chosen part: keep every other circumstance as written and
+  // put the caret just before that part, so an added fact stays within it.
+  useEffect(() => {
+    if (!focus || !chosen) return;
+    const range = locatePart(text, chosen.part, chosen.section);
+    setPlaced(range);
+    sectionRef.current?.scrollIntoView({ block: "start" });
+    const el = textareaRef.current;
+    if (el) {
+      el.focus({ preventScroll: true });
+      const at = range ? range.start : el.value.length;
+      el.setSelectionRange(at, at);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.nonce]);
 
   const submit = () => {
     if (!changed || busy) return;
-    const index = addVersion(c.id, text.trim(), v.index);
+    const refined: RefinedPart | undefined =
+      focus && chosen
+        ? { claim: focus.claim, part: chosen.part, section: chosen.section ?? null, status: chosen.status }
+        : undefined;
+    const index = addVersion(c.id, text.trim(), v.index, refined);
     navigate(href(`/case/${c.id}`, { v: index }));
   };
 
+  const cancelPart = () => {
+    if (!focus) return;
+    const back = focus.claim;
+    setText(v.question);
+    setPlaced(null);
+    onClearFocus();
+    onShowClaim(back);
+  };
+
   return (
-    <section className="card stack" aria-labelledby={`${id}-h`}>
+    <section ref={sectionRef} className="card stack refine-form" aria-labelledby={`${id}-h`}>
       <div>
-        <h2 id={`${id}-h`}>Мән-жайды нақтылау</h2>
+        <h2 id={`${id}-h`}>{chosen ? "Сұрақтың бір бөлігін нақтылау" : "Мән-жайды нақтылау"}</h2>
         <p className="small muted">
           Бір фактіні өзгертіңіз немесе қосыңыз (мысалы, «кесте бойынша» орнына «кестеден тыс»). Дәлел жаңа нұсқа құрып,
           негіздерді қайта тексереді. Алдыңғы нұсқа осы сессияда сақталады.
         </p>
       </div>
+      {focus && chosen && answer && (
+        <PartMap answer={answer} chosen={focus.claim} placed={placed} hintId={`${id}-part`} onShowClaim={onShowClaim} />
+      )}
       <div className="field">
         <label htmlFor={`${id}-t`}>Нақтыланған мән-жай</label>
         <textarea
@@ -419,7 +575,7 @@ function RefineForm({
           className="textarea"
           rows={5}
           aria-invalid={!!tooLong}
-          aria-describedby={tooLong ? id + "-length" : undefined}
+          aria-describedby={[tooLong ? id + "-length" : "", chosen ? id + "-part" : ""].filter(Boolean).join(" ") || undefined}
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -448,8 +604,78 @@ function RefineForm({
             Өзгерісті болдырмау
           </button>
         )}
+        {chosen && (
+          <button type="button" className="btn btn-ghost" onClick={cancelPart}>
+            Нақтылаудан бас тарту
+          </button>
+        )}
         {busy && <span className="small muted">Ағымдағы жауап дайын болғанша күтіңіз.</span>}
       </div>
     </section>
+  );
+}
+
+/** Which part is being clarified and which parts already have an answer with a quote. */
+function PartMap({
+  answer,
+  chosen,
+  placed,
+  hintId,
+  onShowClaim,
+}: {
+  answer: Answer;
+  chosen: number;
+  placed: PartRange | null;
+  hintId: string;
+  onShowClaim: (index: number) => void;
+}) {
+  const part = answer.claims[chosen]!;
+  const st = shownClaimStatus(part);
+  return (
+    <div className="panel stack part-focus">
+      <div>
+        <p className="eyebrow">Нақтыланатын бөлік</p>
+        <p className="claim-head" style={{ justifyContent: "flex-start", marginBottom: "var(--space-1)" }}>
+          <Badge tone={st.tone}>{st.label}</Badge>
+          <span className="small muted">{chosen + 1}-бөлік</span>
+        </p>
+        <p className="situation" lang="kk" style={{ marginBottom: "var(--space-2)" }}>
+          <q>{part.part}</q>
+        </p>
+        <p className="small" id={hintId} style={{ margin: 0 }}>
+          {placed
+            ? "Курсор мәтіндегі осы бөліктің алдына қойылды. Осы бөлікке қатысты фактіні жазыңыз; қалған мән-жайлар өзгеріссіз сақталады."
+            : "Бұл бөлік мәтіннен дәл табылмады. Фактіні сұрақтың тиісті жеріне жазыңыз; қалған мән-жайлар өзгеріссіз сақталады."}
+        </p>
+      </div>
+      <div>
+        <p className="eyebrow">Сұрақтың бөліктері</p>
+        <ul className="part-map">
+          {answer.claims.map((claim, i) => {
+            const s = shownClaimStatus(claim);
+            const quoted = claim.evidence.length > 0 && claim.status !== "missing";
+            return (
+              <li key={i} className={i === chosen ? "is-chosen" : undefined}>
+                <Badge tone={s.tone}>{s.label}</Badge>
+                <span className="part-map-text">
+                  <span className="muted">{i + 1}-бөлік:</span> <q lang="kk">{claim.part}</q>
+                  <span className="small part-map-note">
+                    {i === chosen
+                      ? "Осы бөлік нақтыланады"
+                      : quoted
+                        ? `Дәйексөзбен жауап берілген (${claim.evidence.length})`
+                        : "Дәйексөз жоқ"}
+                  </span>
+                </span>
+                <button type="button" className="btn btn-small btn-ghost" onClick={() => onShowClaim(i)}>
+                  Тұжырымды көру
+                  <span className="visually-hidden">: {i + 1}-бөлік</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }
