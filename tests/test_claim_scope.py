@@ -15,6 +15,28 @@ def row(section, label, text, refs, status="supported"):
 
 
 class ScopeTests(unittest.TestCase):
+    def test_mixed_spelling_permission_and_exact_negation(self):
+        cases = [
+            ("Кітапты делдал арқылы алуға бола ма?", "Кітапты делдал арқылы алуға жол беріледі.",
+             "Кiтапты делдал арқылы алуға жол берiлмейдi."),
+            ("Жобаның қорытындысы тіркеле ме?", "Жобаның қорытындысы тіркеледі.",
+             "Жобаның қорытындысы тіркелмейді."),
+        ]
+        for question, statement, provision in cases:
+            with self.subTest(question=question):
+                src = source("p", provision)
+                data = {"claims": [row(1, question, statement, ["p"])]}
+                claim = _parse_claims(data, [question], [src])[0]
+                self.assertEqual((claim.status, claim.text, claim.evidence),
+                                 ("supported", "«" + provision + "»", [src.units[0][1]]))
+
+    def test_permission_keeps_exceptions_and_a_matching_qualified_clause(self):
+        rule = "Ересектерге көшірме жасауға жол беріледі. Балаларға көшірме жасауға жол берілмейді."
+        q = "Ересектерге көшірме жасауға бола ма?"
+        src = source("p", rule)
+        data = {"claims": [row(1, q, rule.split(".")[0] + ".", ["p"])]}
+        self.assertEqual(_parse_claims(data, [q], [src])[0].text, data["claims"][0]["text"])
+
     def test_finding_from_another_question_cannot_be_grafted_onto_a_long_true_condition(self):
         step = source("a", "Тіркеу туралы өтінішті кеңсе қабылдайды.")
         delay = source("b", "Жаңбыр жауған жағдайда, ашық жарыс жабық залда өткізіледі.")

@@ -32,9 +32,61 @@ PROHIBIT = re.compile(r"\b(?:құқығы\s+жоқ|тыйым\s+салынады
 
 
 def explicitly_opposite(statement, provision):
+    # Older Kazakh acts use Latin i inside Cyrillic words. Only the comparison
+    # sees this normalized spelling; evidence offsets and displayed text stay exact.
+    statement, provision = map(comparison_spelling, (statement, provision))
     first = (bool(ALLOW.search(statement)), bool(PROHIBIT.search(statement)))
     second = (bool(ALLOW.search(provision)), bool(PROHIBIT.search(provision)))
     return first in {(True, False), (False, True)} and second == first[::-1]
+
+
+_LEGACY_I = re.compile(r"(?<=[а-яәіңғүұқөһ])i|i(?=[а-яәіңғүұқөһ])")
+_FINITE_POLARITY = re.compile(r"^(.{3,}?)(майды|мейді|байды|бейді|пайды|пейді|ады|еді|йды|йді)$")
+
+
+def comparison_spelling(text):
+    return _LEGACY_I.sub("і", text.casefold())
+
+
+def near_quoted_opposite(question, statement, evidence):
+    """A near-verbatim proposition cannot overturn a cited permission or prohibition."""
+    statement = comparison_spelling(statement)
+    provision = comparison_spelling(evidence.quote)
+    sentences = [s.strip() for s in re.split(r"[.!?;]+", provision) if s.strip()]
+    # The same rule can be allowed for one actor and denied to another.
+    # A verb cannot invalidate an exact sentence already present in the quote.
+    if statement.strip(" «».!?") in sentences:
+        return False
+
+    def final_verb(clause):
+        words = re.findall(r"[^\W\d_]+", clause)
+        verb = _FINITE_POLARITY.fullmatch(words[-1]) if words else None
+        if verb is None:
+            return None
+        return verb[1], len(verb[2]) > 3, words[:-1]
+
+    def subject_words(clause):
+        return set(terms(ALLOW.sub(" ", PROHIBIT.sub(" ", clause)))) - BOILERPLATE
+
+    asserted = subject_words(statement)
+    requested = set(terms(comparison_spelling(question)))
+    opposite = explicitly_opposite(statement, provision)
+    left = final_verb(statement)
+    for sentence in sentences:
+        if opposite and explicitly_opposite(statement, sentence):
+            subject = subject_words(sentence)
+            shared = asserted & subject
+            if (len(shared) >= 2 and shared & requested and
+                    len(shared) >= .75 * max(len(asserted), len(subject))):
+                return True
+        # Other finite verbs can be compared only on an otherwise identical
+        # clause. Keep token order and particles to preserve actors and exceptions.
+        right = final_verb(sentence)
+        if (len(sentences) == 1 and left and right and left[0] == right[0]
+                and left[1] != right[1] and left[2] == right[2]
+                and len(left[2]) >= 2 and requested & set(terms(" ".join(left[2])))):
+            return True
+    return False
 
 
 def facets(section):
@@ -190,6 +242,9 @@ class EvidenceAlignment:
     def check(self, section, text, state, evidence, *, model_part=""):
         if not evidence or state == "conflict":
             return text, state, evidence
+        if (state == "supported" and len(evidence) == 1
+                and near_quoted_opposite(section, text, evidence[0])):
+            return "«" + evidence[0].quote + "»", state, evidence
         qualified = preserve_exception(text, section, evidence)
         if qualified != text:
             return qualified, state, evidence
