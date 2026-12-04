@@ -47,12 +47,14 @@ def local_url(url: str) -> str:
 class Ollama:
     """Admit at most one active and one waiting inference request."""
 
-    def __init__(self, model=None, url=None, timeout=240):
+    def __init__(self, model=None, url=None, timeout=None):
         self.model = model or os.environ.get("DALEL_MODEL", DEFAULT_MODEL)
         if not self.model or self.model.lower().endswith((":cloud", "-cloud")):
             raise ValueError("A local installed model is required")
         self.url = local_url(url or os.environ.get("DALEL_OLLAMA_URL", DEFAULT_URL))
-        self.timeout = timeout
+        self.timeout = float(os.environ.get("DALEL_MODEL_TIMEOUT_S", "240")) if timeout is None else timeout
+        if not 1 <= self.timeout <= 1800:
+            raise ValueError("Model timeout must be between 1 and 1800 seconds")
         self._client = threading.local()
         self._admitted = threading.BoundedSemaphore(2)
         self._inference = threading.BoundedSemaphore(1)
@@ -170,7 +172,8 @@ class Ollama:
             details = info.get("details") or {}
             size = str(details.get("parameter_size", "")) if isinstance(details, dict) else ""
             count = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*([bmk])\s*", size, flags=re.I)
-            if not count or (count[2].lower() == "b" and float(count[1]) > 9):
+            unit = {"b": 1_000_000_000, "m": 1_000_000, "k": 1000}
+            if not count or not 0 < float(count[1]) * unit[count[2].lower()] <= 9_000_000_000:
                 raise ServiceError("model_size_unverified", "Модель параметрлерінің шегі расталмады.", 503)
             self._digest = digest
 

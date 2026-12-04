@@ -99,6 +99,11 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual(len(self.index.searches), 1)
         self.assertEqual(self.model.calls[0][0][-1]["content"], "Қазақша?")
 
+    def test_control_recognises_explicit_admission_without_treating_a_negative_answer_as_refusal(self):
+        for body, expected in [("Жеке нөміріңізді білмеймін.", True), ("Жоқ, мұндай міндет жоқ.", False)]:
+            self.model.custom = lambda *a: json.dumps({"answer": body, "abstain": False})
+            self.assertEqual(self.service.answer("Сұрақ?", "A").abstain, expected)
+
     def test_trials_remove_either_ground_and_preserve_found_without_new_search(self):
         app = WebApp(self.service)
         full = app.api("POST", "/trials", {}, {"question": "Бірінші ме? Екінші ме?"})
@@ -111,6 +116,9 @@ class AnswerTests(unittest.TestCase):
             self.assertFalse(result["answer"]["abstain"])
             self.assertNotIn(remove, result["answer"]["retrieved"])
             self.assertIn("T:3#0", result["answer"]["retrieved"])
+            grammar = self.model.calls[-1][1]["properties"]["claims"]["items"]["properties"]["refs"]
+            expected = "s1.2" if remove == "T:1#0" else "s2.1"
+            self.assertNotIn(expected, grammar["items"]["enum"])
         self.assertEqual(len(self.index.searches), 1)
         for body in ({"exclude_chunk_ids": ["Z"]}, {"exclude_chunk_ids": ["T:1#0"], "found": []}):
             with self.assertRaises(ServiceError):
@@ -153,12 +161,31 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual(answer.claims[1].evidence, [])
 
     def test_repealed_source_is_qualified_at_the_claim(self):
-        self.index.passages[0] = replace(self.index.passages[0], repealed_article=True)
+        self.index.passages = [replace(self.index.passages[0], repealed_article=True)]
         self.index.articles[0] = replace(self.index.articles[0], repealed_article=True)
         answer = self.service.answer("Бірінші?")
         self.assertEqual(answer.claims[0].status, "conditional")
         self.assertIn("Оқиға болған", answer.claims[0].text)
         self.assertEqual(answer.citations, ["T:1"])
+
+    def test_current_and_historical_queries_use_different_citable_keys_for_the_same_hits(self):
+        from dalel.answer import citation_sources
+        self.index.passages[1] = replace(self.index.passages[1], act_status="repealed")
+        self.index.articles[1] = replace(self.index.articles[1], act_status="repealed")
+        sources = self.service.context("Бүгін?", "C").sources
+        self.assertEqual(len(sources), 3)
+        self.assertEqual([s.passage.doc_id for s in citation_sources(sources, "Бүгін?")], ["T:1", "T:3"])
+        self.assertEqual(len(citation_sources(sources, "Бұрын 2011 жылы?")), 3)
+
+    def test_window_cut_mid_condition_cannot_be_cited_as_complete(self):
+        from dalel.answer import pack_sources
+        text = "Алдыңғы тармақтың жалғасы. Тұтас норма бар. Келесі шарт ұзақ."
+        a = replace(self.index.articles[0], text=text)
+        self.index.articles[0] = a
+        start, end = text.index("жалғасы"), text.index(" ұзақ")
+        p = replace(self.index.passages[0], start=start, end=end, text=text[start:end])
+        packed = pack_sources(self.index, [p], "Норма?")
+        self.assertEqual([e.quote for _, e in packed[0].units], ["Тұтас норма бар."])
 
     def test_numbered_point_keeps_number_and_text_in_the_same_quote(self):
         from dalel.answer import unit_ranges
@@ -392,6 +419,9 @@ class OllamaTransportTests(unittest.TestCase):
         with self.assertRaises(ServiceError) as size:
             client._check_local_weights()
         self.assertEqual(size.exception.code, "model_size_unverified")
+        info["details"]["parameter_size"] = "9200M"
+        with self.assertRaises(ServiceError):
+            client._check_local_weights()
 
     def test_truncated_answer_detected(self):
         client = Ollama()
