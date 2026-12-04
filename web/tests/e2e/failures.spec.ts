@@ -86,6 +86,7 @@ test("server unreachable is shown as such", async ({ page }) => {
   await expect(page.getByText("Жергілікті Дәлел сервері жауап бермейді.")).toBeVisible();
   await page.goto("./#/catalog");
   await expect(page.locator('[data-error-kind="network"]')).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "127.0.0.1:8070" })).toHaveCount(0);
   await scenario(page, { serverDown: false });
   await page.getByRole("button", { name: "Қайталау" }).click();
   await expect(page.locator(".result").first()).toBeVisible();

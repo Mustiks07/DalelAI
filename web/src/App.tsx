@@ -113,7 +113,7 @@ function HealthBanner() {
     return (
       <div className="health-banner tone-error" role="alert">
         <strong>Жергілікті Дәлел сервері жауап бермейді.</strong> Сұрақ жіберу, каталог және іздеу уақытша қолжетімсіз.
-        Сервердің (127.0.0.1:8070) іске қосылғанын тексеріңіз.{" "}
+        Қолданбаның жергілікті сервері іске қосылғанын тексеріңіз.{" "}
         <button type="button" className="link-button" onClick={() => void checkHealth()}>
           Қайта тексеру
         </button>

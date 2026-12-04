@@ -192,9 +192,12 @@ def handler_for(app):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            if self.command != "HEAD":
-                self.wfile.write(content)
+            try:
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(content)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                self.close_connection = True
 
         def _json(self, code, value):
             self._send(code, json.dumps(value, ensure_ascii=False, allow_nan=False).encode(), "application/json; charset=utf-8")
@@ -239,7 +242,7 @@ def handler_for(app):
                 file = app.static(path)
                 mime = {"js": "text/javascript", "css": "text/css", "html": "text/html"}.get(file.suffix[1:])
                 self._send(200, file.read_bytes(), mime or mimetypes.guess_type(file.name)[0] or "application/octet-stream")
-            except (BrokenPipeError, ConnectionResetError):
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
                 return
             except ServiceError as exc:
                 if exc.code != "client_disconnected":
@@ -255,6 +258,9 @@ def handler_for(app):
 
 
 class LocalServer(ThreadingHTTPServer):
+    # Chromium opens multiple loopback connections for the app, fonts and first API request.
+    # Keep that normal startup burst pending until the HTTP threads can accept it.
+    request_queue_size = 64
     # server_close waits for active users before their shared index is closed.
     daemon_threads = False
     block_on_close = True

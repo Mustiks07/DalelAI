@@ -3,6 +3,9 @@
 // articles and passages come from the real index. Generation depends on the
 // model behind the server; the specs branch on /api/v1/health.
 import { test as base, expect, type Page } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+import type { Answer, TrialResult } from "../../src/api/types";
+import type { SavedReport } from "../../src/state/session";
 
 const HOLIDAY =
   "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?";
@@ -19,15 +22,22 @@ interface Health {
 
 const test = base.extend<{ guard: void }>({
   guard: [
-    async ({ page }, use) => {
+    async ({ page }, use, info) => {
       const foreign: string[] = [];
       const errors: string[] = [];
+      const failedRequests: string[] = [];
+      page.on("requestfailed", (req) => {
+        failedRequests.push(`${req.method()} ${new URL(req.url()).pathname} ${req.failure()?.errorText}`);
+      });
       page.on("request", (req) => {
         const url = new URL(req.url());
         if (!["127.0.0.1", "localhost"].includes(url.hostname) && !["data:", "blob:"].includes(url.protocol)) foreign.push(req.url());
       });
       page.on("pageerror", (e) => errors.push(e.message));
       await use();
+      if (info.status !== info.expectedStatus && failedRequests.length) {
+        await info.attach("failed HTTP requests", { body: failedRequests.join("\n"), contentType: "text/plain" });
+      }
       expect(foreign, "no network resources outside the local origin").toEqual([]);
       expect(errors, "no uncaught page errors").toEqual([]);
     },
@@ -127,7 +137,10 @@ test("resident question on the real API: exact quotes, or a technical error with
   const h = await health(page);
   await page.goto("./");
   await page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз").fill(HOLIDAY);
-  await page.getByRole("button", { name: "Жауап алу" }).click();
+  const [response] = await Promise.all([
+    page.waitForResponse("**/api/v1/answers", { timeout: 600_000 }),
+    page.getByRole("button", { name: "Жауап алу" }).click(),
+  ]);
   const found = page.getByRole("list", { name: "Табылған үзінділер тізімі" }).locator("li");
   // The found list is open while waiting and folds into its summary once an answer arrives.
   await expect(page.locator("summary", { hasText: /Табылған үзінділер \(\d+\)/ })).toBeVisible();
@@ -147,12 +160,16 @@ test("resident question on the real API: exact quotes, or a technical error with
   }
 
   const claims = page.locator("article.claim");
+  expect(response.ok()).toBe(true);
+  const answer: Answer = await response.json();
   await expect(claims.first()).toBeVisible({ timeout: 600_000 });
-  expect(await claims.count()).toBeGreaterThanOrEqual(1);
+  await expect(claims).toHaveCount(answer.claims.length);
   // Every shown quote was checked against the article text by the UI.
   await expect(page.getByText(/дәйексөз бастапқы мәтіннің көрсетілген аралығымен сәйкес келмейді/)).toHaveCount(0);
   const withEvidence = claims.filter({ has: page.getByRole("link", { name: "Негізін ашу" }) });
-  if ((await withEvidence.count()) > 0) {
+  const citedClaims = answer.claims.filter((claim) => claim.evidence.length > 0);
+  await expect(withEvidence).toHaveCount(citedClaims.length);
+  if (citedClaims.length > 0) {
     const claim = withEvidence.first();
     const quote = (await claim.locator("blockquote").first().innerText()).trim();
     const claimId = await claim.getAttribute("id");
@@ -171,7 +188,10 @@ test("C trial on the real API: fixed found list, sent context, exclusion of a us
   await page.getByLabel("Сұрақ мәтіні (кез келген)").fill(HOLIDAY);
   await page.getByRole("button", { name: "Іздеуді салыстыру (B/C)" }).click();
   await expect(page.locator("table").nth(1).locator("tbody tr").first()).toBeVisible();
-  await page.getByRole("button", { name: "C сынағын бастау" }).click();
+  const [firstResponse] = await Promise.all([
+    page.waitForResponse("**/api/v1/trials", { timeout: 600_000 }),
+    page.getByRole("button", { name: "C сынағын бастау" }).click(),
+  ]);
 
   if (h.model_ready === false) {
     await expect(page.locator('[data-error-kind="model"]')).toContainText("model_unavailable");
@@ -185,13 +205,69 @@ test("C trial on the real API: fixed found list, sent context, exclusion of a us
   await expect(page.getByText(/Модельге берілген нақты мәтін: \d+ үзінді/).first()).toBeVisible();
 
   // Exclude the context of the first article the answer used.
-  const docButtons = page.getByRole("button", { name: /^[A-Za-z0-9_]+:[0-9A-Za-z-]+$/ });
-  if ((await docButtons.count()) === 0) return; // nothing cited: nothing to remove
-  await docButtons.first().click();
-  await page.getByRole("button", { name: /Белгіленгендерсіз қайта жауап алу/ }).click();
+  expect(firstResponse.ok()).toBe(true);
+  const first: TrialResult = await firstResponse.json();
+  if (first.generation?.digest?.startsWith("test-double-")) expect(first.answer.citations.length).toBeGreaterThan(0);
+  const docId = first.answer.citations[0];
+  if (!docId) return; // A real model may abstain. Missing UI controls cannot satisfy this check.
+  await page.getByRole("button", { name: docId, exact: true }).click();
+  const [secondResponse] = await Promise.all([
+    page.waitForResponse(`**/api/v1/trials/${first.trial_id}/ablate`, { timeout: 600_000 }),
+    page.getByRole("button", { name: /Белгіленгендерсіз қайта жауап алу/ }).click(),
+  ]);
+  expect(secondResponse.ok()).toBe(true);
+  const second: TrialResult = await secondResponse.json();
+  expect(second.trial_id).toBe(first.trial_id);
+  expect(second.found).toEqual(first.found);
+  const excluded = first.found.filter((hit) => hit.doc_id === docId && first.answer.retrieved.includes(hit.chunk_id));
+  expect(excluded.length).toBeGreaterThan(0);
+  for (const hit of excluded) {
+    expect(second.answer.retrieved).not.toContain(hit.chunk_id);
+    expect(second.answer.claims.flatMap((c) => c.evidence.map((e) => e.chunk_id))).not.toContain(hit.chunk_id);
+  }
   const result = page.locator("article", { has: page.getByRole("heading", { name: "Алынғаннан кейінгі жауап" }) }).first();
   const checks = result.getByRole("list", { name: "Тексерістер" });
   await expect(checks).toBeVisible({ timeout: 600_000 });
   await expect(checks.getByText("Иә")).toHaveCount(3);
   await noHorizontalOverflow(page);
+});
+
+test("the shipped case and an edited copy are audited against the real corpus", async ({ page }, info) => {
+  const posts: string[] = [];
+  page.on("request", (r) => { if (r.method() === "POST") posts.push(r.url()); });
+  const response = await page.request.get("./examples/holiday-case.json");
+  expect(response.ok()).toBe(true);
+  const saved: SavedReport = await response.json();
+  await page.goto("./#/lab");
+  await page.getByRole("button", { name: "Сақталған жауапты іс ретінде ашу" }).click();
+
+  for (const changed of [false, true]) {
+    if (changed) {
+      saved.case.versions[0]!.answer.data!.claims[0]!.evidence[0]!.quote += " (QA өзгерісі)";
+      await page.goto("./#/session");
+      await page.getByTestId("report-file").setInputFiles({
+        name: "edited-holiday.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(saved)),
+      });
+    }
+    await page.getByRole("link", { name: "Дәйексөздерді тексеру" }).filter({ visible: true }).first().click();
+    await expect(page.getByRole("status").filter({ hasText: changed ? "1 / 2" : "2 / 2" })).toBeVisible();
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Тексеру нәтижесін сақтау (JSON)" }).click();
+    const path = info.outputPath(changed ? "edited-evidence.json" : "archived-evidence.json");
+    await (await download).saveAs(path);
+    const report = JSON.parse(await readFile(path, "utf8"));
+    expect(report.snapshot_check).toBe("match");
+    expect(report.claims).toHaveLength(2);
+    const checks = changed ? ["mismatch", "match"] : ["match", "match"];
+    for (const [i, check] of checks.entries()) {
+      const original = saved.case.versions[0]!.answer.data!.claims[i]!.evidence[0]!;
+      expect(report.claims[i].evidence).toEqual([expect.objectContaining({
+        doc_id: original.doc_id, chunk_id: original.chunk_id, start: original.start, end: original.end,
+        quote: original.quote, original_text: check, saved_passage: check,
+        archived_metadata: "match", listed_in_answer: true,
+      })]);
+    }
+    await noHorizontalOverflow(page);
+  }
+  expect(posts).toEqual([]);
 });
