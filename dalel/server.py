@@ -22,6 +22,7 @@ from .answer import AnswerService, check_mode, question_text
 from .contracts import SNAPSHOT
 from .ollama import Ollama, ServiceError, is_loopback
 from .references import article_references
+from .voice import LocalVoice, MAX_AUDIO_BYTES, too_large
 
 API = "/api/v1"
 PROJECT = Path(__file__).resolve().parent.parent
@@ -96,14 +97,17 @@ def trial_wire(key, context, answer, model):
 
 
 class WebApp:
-    def __init__(self, service, dist=None):
+    def __init__(self, service, dist=None, *, voice=None):
         self.service = service
         self.trials = Trials()
+        self.voice = voice if voice is not None else LocalVoice(PROJECT / "data/voice")
         self.dist = Path(dist or PROJECT / "web" / "dist").resolve()
 
     def api(self, method, path, qs, body=None):
         service = self.service
         if method == "GET":
+            if path == "/voice/status":
+                return self.voice.status()
             if path == "/health":
                 model_ready = service.model.ready()
                 index_ready = service.index is not None
@@ -231,13 +235,25 @@ def handler_for(app):
                 if path.startswith("/api/") or path == "/api":
                     if not (path.startswith(API + "/") or path == API):
                         raise ServiceError("route_not_found", "Мұндай API жолы жоқ.", 404)
+                    route = path[len(API):]
+                    if self.command == "POST" and route == "/voice/transcribe":
+                        if self.headers.get_content_type() != "audio/wav":
+                            raise ServiceError("invalid_media_type", "WAV жазбасы қажет.", 415)
+                        size = self.headers.get("Content-Length", "")
+                        if not re.fullmatch(r"[0-9]{1,19}", size) or int(size) == 0:
+                            raise ServiceError("invalid_audio", "Дыбыс жазбасының өлшемі көрсетілмеген.", 400)
+                        if int(size) > MAX_AUDIO_BYTES:
+                            raise too_large()
+                        audio = self.rfile.read(int(size))
+                        if len(audio) != int(size):
+                            raise ServiceError("invalid_audio", "Дыбыс жазбасы толық жеткізілмеді.", 400)
+                        return self._json(200, app.voice.transcribe(audio, self._disconnected))
                     body = None
                     if self.command == "POST":
                         if self.headers.get_content_type() != "application/json":
                             raise ServiceError("invalid_media_type", "JSON қажет.", 415)
                         length = bounded_integer(self.headers.get("Content-Length"), 1, 32_768)
                         body = json.loads(self.rfile.read(length).decode("utf-8"))
-                    route = path[len(API):]
                     qs = parse_qs(parsed.query, max_num_fields=8)
                     bind_client = getattr(app.service.model, "client_connection", None)
                     with bind_client(self._disconnected) if bind_client else nullcontext():
@@ -285,7 +301,8 @@ def main():
     except ServiceError:
         index = None
     try:
-        app = WebApp(AnswerService(index, Ollama(model=args.model)), args.dist)
+        app = WebApp(AnswerService(index, Ollama(model=args.model)), args.dist,
+                     voice=LocalVoice(Path(args.index).resolve().parent / "voice"))
         with LocalServer((args.host, args.port), handler_for(app)) as server:
             print(f"DalelAI: http://{args.host}:{server.server_port}", flush=True)
             try:

@@ -24,6 +24,7 @@ from .ollama import DEFAULT_MODEL, DEFAULT_URL, Ollama, ServiceError, local_url
 from .prepare import FILES, digest, prepare
 from .retrieval import IndexError as SearchIndexError
 from .retrieval import LegalIndex, build_index
+from .voice import LocalVoice
 from .server import LocalServer, WebApp, handler_for
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -259,7 +260,8 @@ def main(argv=None):
             check_offline_data(data)
         with verified_runtime(args, data, dist, url) as (index, model):
             if args.action == "start":
-                with WindowsLocalServer(("127.0.0.1", args.port), handler_for(WebApp(AnswerService(index, model), dist))) as server:
+                app = WebApp(AnswerService(index, model), dist, voice=LocalVoice(data / "voice"))
+                with WindowsLocalServer(("127.0.0.1", args.port), handler_for(app)) as server:
                     print(f"DalelAI: http://127.0.0.1:{args.port}  |  Stop: Ctrl+C", flush=True)
                     server.serve_forever()
             elif args.action == "batch":
