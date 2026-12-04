@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import http.client
 import shutil
 import sys
 import tempfile
@@ -23,6 +24,21 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def download_verified(source_name: str, target: Path, expected: str) -> None:
+    url = f"{BASE_URL}/{source_name}"
+    for suffix in ("?download=true", ""):
+        try:
+            with urllib.request.urlopen(url + suffix, timeout=90) as response, target.open("wb") as stream:
+                shutil.copyfileobj(response, stream)
+            if digest(target) == expected:
+                return
+            raise ValueError(f"Downloaded bytes do not match SHA-256: {source_name}")
+        except (OSError, http.client.HTTPException, ValueError) as exc:
+            if not suffix:
+                raise ValueError(f"Cannot verify {source_name} after two download attempts: {exc}") from exc
+            print(f"Retrying pinned source {source_name} after {exc}", file=sys.stderr)
+
+
 def prepare(output: Path, *, offline: bool = False) -> None:
     for source_name, local_name, expected in FILES:
         dest = output / local_name
@@ -35,10 +51,7 @@ def prepare(output: Path, *, offline: bool = False) -> None:
         with tempfile.NamedTemporaryFile(dir=dest.parent, prefix=dest.name + ".", suffix=".part", delete=False) as tmp:
             tmp_path = Path(tmp.name)
         try:
-            with urllib.request.urlopen(f"{BASE_URL}/{source_name}", timeout=90) as response, tmp_path.open("wb") as stream:
-                shutil.copyfileobj(response, stream)
-            if digest(tmp_path) != expected:
-                raise ValueError(f"Downloaded bytes do not match SHA-256: {source_name}")
+            download_verified(source_name, tmp_path, expected)
             tmp_path.replace(dest)
             print(f"Prepared {dest}")
         finally:
