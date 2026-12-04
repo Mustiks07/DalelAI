@@ -56,12 +56,16 @@ body { font: 400 15px/22px var(--font-ui); hyphens: manual; }
 .ask-example-list small { display: block; font-size: 13px; line-height: 18px; color: var(--ink-3); }
 .ask-example-list svg { color: var(--ink-3); }
 .ask-fineprint { margin: 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+@media (hover: hover) and (pointer: fine) {
+  body:not(:has(:focus)) .ask-composer { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md); }
+}
 @media (max-width: 900px) {
   html, body { overscroll-behavior-x: none; }
   .ws-shell { grid-template-columns: minmax(0, 1fr); }
   .ws-main-wrap { grid-column: 1; }
   .ws-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 40; width: min(300px, 86vw); transform: translateX(-100%); transition: transform .34s var(--ease-sheet); padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
   .ws-shell[data-open="true"] .ws-sidebar { transform: translateX(0); box-shadow: var(--shadow-md); }
+  .ws-brand-row { padding-top: 4px; padding-bottom: 4px; }
   .ws-close { opacity: 1; width: 40px; height: 40px; }
   .ws-topbar { padding: env(safe-area-inset-top) 8px 0; height: calc(var(--topbar) + env(safe-area-inset-top)); }
   .ws-privacy { padding: 0 8px; } .ws-privacy span { display: none; }

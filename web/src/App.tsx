@@ -4,6 +4,7 @@ import { checkHealth, useHealth } from "./state/health";
 import { Workspace } from "./components/Workspace";
 import { shortSnapshot } from "./lib/labels";
 
+import { CheckEntry } from "./pages/CheckEntry";
 import { AskPage } from "./pages/AskPage";
 import { CasePage } from "./pages/CasePage";
 import { ReaderPage } from "./pages/ReaderPage";
@@ -28,7 +29,7 @@ const NAV = [
   {
     to: "/",
     label: "Сұрақ",
-    match: (r: Route) => r.path.length === 0 || r.path[0] === "ask" || r.path[0] === "case" || ["case", "found", "report", "audit"].includes(sourceFrom(r) ?? ""),
+    match: (r: Route) => r.path.length === 0 || r.path[0] === "ask" || r.path[0] === "check" || r.path[0] === "case" || ["case", "found", "report", "audit"].includes(sourceFrom(r) ?? ""),
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
@@ -40,7 +41,10 @@ function page(route: Route, askKey: number) {
   switch (head) {
     case undefined:
     case "ask":
+      if (route.path[1]) return <CasePage route={route} />;
       return <AskPage key={askKey} />;
+    case "check":
+      return <CheckEntry />;
     case "case":
       if (sub === "audit") return <AuditPage route={route} />;
       if (sub === "compare") return <ComparePage route={route} />;
@@ -71,6 +75,8 @@ function title(route: Route): string {
   if (route.path[0] === "lab" && route.path[1] === "abc") return "Бір сұрақ, үш жауап — Дәлел";
   if (route.path[0] === "lab" && route.path[1] === "pairs") return "Іздеу тұрақтылығы — Дәлел";
   const names: Record<string, string> = {
+    check: "Дәйексөздерді тексеру",
+    ask: route.path[1] ? "Жауап" : "Сұрақ қою",
     case: "Жауап",
     source: "Бап",
     catalog: "Каталог",
@@ -190,7 +196,7 @@ export function App() {
     heading?.focus({ preventScroll: true });
   }, [route.raw]);
 
-  const crumb = route.path.length === 0 || route.path[0] === "ask" ? "Жаңа сұрақ" : title(route).replace(/ — Дәлел$/, "");
+  const crumb = route.path.length === 0 || (route.path[0] === "ask" && !route.path[1]) ? "Жаңа сұрақ" : title(route).replace(/ — Дәлел$/, "");
 
   return (
     <>

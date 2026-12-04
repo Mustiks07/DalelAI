@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createCase } from "../state/session";
 import { EXAMPLES } from "../lib/examples";
 import { href, navigate } from "../lib/router";
@@ -16,7 +16,14 @@ export function AskPage() {
   const id = useId();
   const [text, setText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const field = area.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = Math.min(field.scrollHeight, window.innerHeight * .4) + "px";
+  }, [text]);
   const question = text.trim();
+  const count = codePointLength(question);
   const error = questionLengthError(question);
   const submit = () => {
     if (question && !error) navigate(href(`/case/${createCase(question)}`));
@@ -38,7 +45,7 @@ export function AskPage() {
           }
         }} />
       <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} />Осы құрылғыда өңделеді</span>
-        {text.length > 0 && <span className="ask-count">{codePointLength(question)} / {MAX_QUESTION}</span>}
+        {count > MAX_QUESTION * .8 && <span className="ask-count">{count} / {MAX_QUESTION}</span>}
         <button className="ask-send" aria-label="Жауап алу" disabled={!question || !!error}><span>Жауап алу</span><Icon name="up" size={18} /></button>
       </div>
       {error && <div id={id + "-error"} className="ask-error" role="alert">{error}</div>}
