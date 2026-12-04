@@ -19,7 +19,7 @@ test("records actual browser audio as mono 16 kHz WAV and appends editable Kazak
   await page.goto("./");
   const field = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
   await field.fill("Некені тіркеу.");
-  await page.getByRole("button", {name: "Қазақша дауыспен енгізу"}).click();
+  await page.getByRole("button", {name: "Дауыспен айту"}).click();
   await expect(page.getByRole("button", {name: "Жазуды аяқтау"})).toBeVisible();
   await expect(page.getByRole("button", {name: "Жауап алу"})).toBeDisabled();
   // Intervening edits must survive the asynchronous recognition response.
@@ -54,13 +54,13 @@ test("cancel discards microphone data and an unavailable model leaves the draft 
   await page.goto("./");
   const field = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
   await field.fill(question);
-  await page.getByRole("button", {name: "Қазақша дауыспен енгізу"}).click();
+  await page.getByRole("button", {name: "Дауыспен айту"}).click();
   await expect(page.getByRole("button", {name: "Жазуды аяқтау"})).toBeVisible();
   await page.getByRole("button", {name: "Жазбадан бас тарту"}).click();
   await expect(field).toHaveValue(question);
   await expect(page.getByRole("button", {name: "Жауап алу"})).toBeEnabled();
   ready = false;
-  await page.getByRole("button", {name: "Қазақша дауыспен енгізу"}).click();
+  await page.getByRole("button", {name: "Дауыспен айту"}).click();
   await expect(page.getByRole("status")).toContainText("дауысты тану модулі дайын емес");
   expect(uploads).toBe(0);
 });
@@ -71,7 +71,7 @@ test("manual stop, silence response and permission denial allow another attempt"
   await page.route("**/api/v1/voice/transcribe", route => route.fulfill({status: 422, json: {error: {code:"voice_no_speech",message:"silence"}}}));
   await page.goto("./");
   const field = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
-  const mic = page.getByRole("button", {name: "Қазақша дауыспен енгізу"});
+  const mic = page.getByRole("button", {name: "Дауыспен айту"});
   await field.fill(question);
   await mic.click();
   const stop = page.getByRole("button", {name: "Жазуды аяқтау"});
@@ -104,10 +104,10 @@ test("a late microphone permission is released when the composer has gone away",
       return stream;
     };
   });
-  await page.getByRole("button", {name: "Қазақша дауыспен енгізу"}).click();
+  await page.getByRole("button", {name: "Дауыспен айту"}).click();
   await page.waitForFunction(() => typeof (globalThis as PermissionGate).grantVoice === "function");
   await page.keyboard.press("Control+k");
-  await expect(page.getByRole("button", {name: "Қазақша дауыспен енгізу"})).toBeVisible();
+  await expect(page.getByRole("button", {name: "Дауыспен айту"})).toBeVisible();
   await page.evaluate(() => (globalThis as PermissionGate).grantVoice());
   await expect.poll(() => page.evaluate(() => (globalThis as PermissionGate).voiceTrack.readyState)).toBe("ended");
   expect(uploads).toBe(0);
@@ -128,7 +128,7 @@ test("cancelled recognition cannot append a late transcript or replace edits", a
   await page.goto("./");
   const field = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
   await field.fill(question);
-  await page.getByRole("button", {name: "Қазақша дауыспен енгізу"}).click();
+  await page.getByRole("button", {name: "Дауыспен айту"}).click();
   const stop = page.getByRole("button", {name: "Жазуды аяқтау"});
   await expect(stop).toContainText("0:01");
   const uploaded = page.waitForRequest("**/api/v1/voice/transcribe");
@@ -139,5 +139,86 @@ test("cancelled recognition cannot append a late transcript or replace edits", a
   releaseResponse();
   await responseHandled;
   await expect(field).toHaveValue("Жаңа сұрақ.");
+  await expect(page.getByRole("button", {name: "Жауап алу"})).toBeEnabled();
+});
+
+// UI test (fake browser microphone + recorded recogniser response), not a test of a real microphone.
+const spoken = "Мереке күні сегіз сағат жұмыс істедім, сағаттық ставкам екі мың теңге.";
+
+test("the voice action is labelled on the first screen, at both widths, and reachable from the keyboard", async ({page}) => {
+  await page.goto("./");
+  const mic = page.getByRole("button", {name: "Дауыспен айту"});
+  await expect(mic).toBeVisible();
+  await expect(mic).toHaveText("Дауыспен айту");
+  const box = (await mic.boundingBox())!;
+  expect(box.height).toBeGreaterThanOrEqual(page.viewportSize()!.width < 700 ? 44 : 40);
+  expect(box.width).toBeGreaterThan(120);
+  // Field, then the voice action, then send: the question stays first.
+  await page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз").focus();
+  await page.keyboard.press("Tab");
+  await expect(mic).toBeFocused();
+  await noHorizontalOverflow(page);
+});
+
+test("after dictation numbers and amounts are offered for checking, never converted, and one send asks once", async ({page, context}) => {
+  await context.grantPermissions(["microphone"]);
+  await page.route("**/api/v1/voice/status", route => route.fulfill({json: status}));
+  const transcripts = [spoken, "Демалыс он бесінші наурызда басталады."];
+  await page.route("**/api/v1/voice/transcribe", route => route.fulfill({json: {text: transcripts.shift(), language: "kk", model: status.model}}));
+  let asks = 0;
+  page.on("request", r => { if (r.method() === "POST" && r.url().endsWith("/answers")) asks++; });
+  await page.goto("./");
+  const field = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
+  await field.fill("Жағдайым:");
+  const mic = page.getByRole("button", {name: "Дауыспен айту"});
+  await mic.click();
+  const stop = page.getByRole("button", {name: "Жазуды аяқтау"});
+  await expect(stop).toContainText("Аяқтау");
+  await expect(page.getByRole("button", {name: "Жазбадан бас тарту"})).toBeVisible();
+  await noHorizontalOverflow(page);
+  await expect(stop).toContainText("0:01");
+  await stop.click();
+  await expect(field).toHaveValue("Жағдайым: " + spoken);
+  const check = page.getByRole("group", {name: /Сандарды тексеріңіз/});
+  await expect(check.getByRole("button")).toHaveText(["«сегіз сағат»", "«екі мың теңге»", "Тексердім"]);
+  await noHorizontalOverflow(page);
+  // A fragment is selected in place, so typing corrects exactly it.
+  await check.getByRole("button", {name: "«екі мың теңге»"}).click();
+  await expect(field).toBeFocused();
+  await page.keyboard.type("екі мың бес жүз теңге");
+  await expect(field).toHaveValue("Жағдайым: Мереке күні сегіз сағат жұмыс істедім, сағаттық ставкам екі мың бес жүз теңге.");
+  await expect(check.getByText("«екі мың теңге» өзгертілді")).toBeVisible();
+  // A second dictation appends and adds its own fragments; the draft and the first ones stay.
+  await mic.click();
+  await expect(stop).toContainText("0:01");
+  await stop.click();
+  await expect(field).toHaveValue("Жағдайым: Мереке күні сегіз сағат жұмыс істедім, сағаттық ставкам екі мың бес жүз теңге. Демалыс он бесінші наурызда басталады.");
+  await expect(check.getByRole("button", {name: "«он бесінші наурызда»"})).toBeVisible();
+  await expect(check.getByRole("button", {name: "«сегіз сағат»"})).toBeVisible();
+  // Permission refused afterwards: nothing written is lost.
+  await page.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException("Denied", "NotAllowedError"));
+  });
+  const before = await field.inputValue();
+  await mic.click();
+  await expect(page.getByRole("status")).toContainText("Микрофонға рұқсат берілмеді");
+  await expect(field).toHaveValue(before);
+  await page.getByRole("button", {name: "Тексердім"}).click();
+  await expect(check).toHaveCount(0);
+  expect(asks).toBe(0);
+  await page.getByRole("button", {name: "Жауап алу"}).click();
+  await expect(page.locator("article.claim").first()).toBeVisible();
+  expect(asks).toBe(1);
+  await expect(page.locator(".situation")).toContainText("екі мың бес жүз теңге");
+});
+
+test("no microphone in the browser: the draft stays and typing still works", async ({page}) => {
+  await page.addInitScript(() => { Object.defineProperty(navigator, "mediaDevices", {value: undefined}); });
+  await page.goto("./");
+  const field = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
+  await field.fill(question);
+  await page.getByRole("button", {name: "Дауыспен айту"}).click();
+  await expect(page.getByRole("status")).toContainText("Бұл браузерде микрофон қолжетімсіз");
+  await expect(field).toHaveValue(question);
   await expect(page.getByRole("button", {name: "Жауап алу"})).toBeEnabled();
 });

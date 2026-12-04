@@ -1,18 +1,50 @@
+/* Dictation in the composer: a labelled start button, a labelled stop with the timer,
+   a labelled cancel, and after recognition a short list of numbers to check. */
 .ask-voice-control, .ask-voice-stop {
   height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  gap: 8px; color: var(--accent); background: var(--panel); border: 1px solid var(--line);
-  border-radius: 12px; cursor: pointer;
+  gap: 8px; padding: 0 14px 0 12px; color: var(--accent-text); background: var(--panel);
+  border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 600;
+  white-space: nowrap;
 }
-.ask-voice-control { width: 40px; }
 .ask-voice-control:hover, .ask-voice-stop:hover { background: var(--accent-soft); }
-.ask-voice-stop { padding: 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ask-voice-start { background: var(--accent-soft); border-color: var(--accent-soft-hover); }
+.ask-voice-start:hover { background: var(--accent-soft-hover); }
+.ask-voice-stop { color: var(--ink); font-variant-numeric: tabular-nums; }
+.voice-timer { font-weight: 400; color: var(--ink-2); }
 .voice-stop-square { width: 10px; height: 10px; border-radius: 2px; background: var(--err); }
 .voice-message { font-size: 13px; line-height: 18px; color: var(--ink-2); }
 .voice-message:not(:empty) { margin-top: 8px; }
+
+.voice-check {
+  display: grid; gap: 8px; margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--line); font-size: 14px; line-height: 20px;
+}
+.voice-check p { margin: 0; color: var(--ink-2); }
+.voice-check p strong { color: var(--ink); }
+.voice-check-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.voice-fragment {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 12px;
+  border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  font: inherit; overflow-wrap: anywhere; text-align: left;
+}
+button.voice-fragment { cursor: pointer; }
+button.voice-fragment:hover { border-color: var(--accent); }
+.voice-fragment.is-changed { color: var(--ink-3); border-style: dashed; }
+.voice-check .link-button { justify-self: start; min-height: 32px; }
+
 @media (max-width: 700px) {
+  /* Two lines: dictation on the left, send on the right; the privacy note below them. */
+  .ask-composer-row { flex-wrap: wrap; row-gap: 10px; }
+  .ask-composer-row .ask-note { order: 9; flex-basis: 100%; margin-right: 0; }
+  .ask-voice-stop { order: 1; }
+  .ask-voice-control { order: 2; margin-right: auto; }
+  .ask-count { order: 3; }
+  .ask-send { order: 5; }
   .ask-voice-control, .ask-voice-stop { min-height: 44px; }
-  .ask-voice-control { width: 44px; }
-  .ask-composer-row:has(.ask-voice-stop, .ask-count) .ask-note span {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
-  }
+  .voice-fragment { min-height: 44px; }
+  .voice-check .link-button { min-height: 44px; }
+  /* While recording the row holds stop, cancel and send: cancel keeps its accessible
+     name ("Жазбадан бас тарту") and shows only the cross. */
+  .ask-voice-control:not(.ask-voice-start) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ask-voice-control:not(.ask-voice-start) { width: 44px; padding: 0; }
 }
