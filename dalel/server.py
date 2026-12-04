@@ -203,7 +203,8 @@ def handler_for(app):
             try:
                 ready, _, _ = select.select([self.connection], [], [], 0)
                 return bool(ready) and not self.connection.recv(1, socket.MSG_PEEK)
-            except OSError:
+            except (OSError, ValueError):
+                # A closing server may have detached the peer socket.
                 return True
 
         def _serve(self):
