@@ -53,6 +53,8 @@ export function ReaderPage({ route }: { route: Route }) {
   const parent = route.params.get("parent");
   const from = route.params.get("from") === "reference" && parent
     ? { label: "Сілтеме берілген бапқа оралу", fallback: href(`/source/${parent}`, { s: route.params.get("ps"), e: route.params.get("pe") }) }
+    : route.params.get("from") === "comparison" && parent
+    ? { label: "Салыстыруға оралу", fallback: href(`/source/${parent}/compare`, { with: route.params.get("peer") }) }
     : origin(route.params.get("from"));
   const s = route.params.get("s");
   const e = route.params.get("e");
@@ -65,6 +67,11 @@ export function ReaderPage({ route }: { route: Route }) {
           <Icon name="back" />
           {from.label}
         </button>
+        {state.state === "done" && state.article.doc_id === docId && (
+          <a className="btn" href={href(`/source/${docId}/compare`, Object.fromEntries(route.params))}>
+            Басқа баппен салыстыру
+          </a>
+        )}
       </div>
       {state.state === "loading" && (
         <div role="status" className="cluster">

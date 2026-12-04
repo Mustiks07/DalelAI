@@ -7,6 +7,7 @@ import { Logo } from "./components/Icon";
 import { AskPage } from "./pages/AskPage";
 import { CasePage } from "./pages/CasePage";
 import { ReaderPage } from "./pages/ReaderPage";
+import { SourceComparePage } from "./pages/SourceComparePage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { ComparePage } from "./pages/ComparePage";
 import { LetterPage } from "./pages/LetterPage";
@@ -25,7 +26,7 @@ const NAV = [
     label: "Сұрақ",
     match: (r: Route) => r.path.length === 0 || r.path[0] === "case" || ["case", "found", "report"].includes(sourceFrom(r) ?? ""),
   },
-  { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search"].includes(sourceFrom(r) ?? "") },
+  { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
   { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs"].includes(sourceFrom(r) ?? "") },
 ];
@@ -41,6 +42,7 @@ function page(route: Route) {
       if (sub === "report") return <ReportPage route={route} />;
       return <CasePage route={route} />;
     case "source":
+      if (sub === "compare") return <SourceComparePage key={route.path[1]} route={route} />;
       return <ReaderPage route={route} />;
     case "catalog":
       return <CatalogPage route={route} />;
@@ -65,6 +67,7 @@ function title(route: Route): string {
   };
   const head = route.path[0];
   const sub = route.path[2];
+  if (head === "source" && sub === "compare") return "Екі бапты салыстыру — Дәлел";
   if (sub === "letter") return "Өтініш жобасы — Дәлел";
   const name = sub === "report" ? "Анықтама" : sub === "compare" ? "Нұсқаларды салыстыру" : head ? names[head] : "Сұрақ қою";
   return `${name ?? "Дәлел"} — Дәлел`;
