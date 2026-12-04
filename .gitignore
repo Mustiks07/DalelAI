@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+data/
+runs/
+.env
+.env.*
+!.env.example
+*.gguf
+*.sqlite3*
+node_modules/
+web/dist/
+*.tsbuildinfo
+playwright-report/
+test-results/

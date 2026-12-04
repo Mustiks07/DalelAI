@@ -1,0 +1,139 @@
+{
+  "description": "Synthetic contract fixture only; never use as a legal source or prediction.",
+  "article": {
+    "doc_id": "DEMO:1",
+    "act_id": "DEMO",
+    "act_title_ru": "Учебный пример",
+    "article": "1",
+    "title": "Мысал",
+    "act_status": "in_force",
+    "repealed_article": false,
+    "valid_from": null,
+    "valid_until": null,
+    "text": "Бұл оқу мысалы."
+  },
+  "search": {
+    "mode": "C",
+    "items": [
+      {
+        "doc_id": "DEMO:1",
+        "chunk_id": "DEMO:1#0",
+        "start": 0,
+        "end": 15,
+        "text": "Бұл оқу мысалы.",
+        "title": "Мысал",
+        "act_status": "in_force",
+        "repealed_article": false,
+        "valid_from": null,
+        "valid_until": null,
+        "score": 1
+      }
+    ]
+  },
+  "answer": {
+    "question": "Бұл қандай мысал? Екінші сұраққа негіз бар ма?",
+    "mode": "C",
+    "status": "partial",
+    "answer": "Бұл оқу мысалы. Екінші бөлікке дерек жеткіліксіз.",
+    "claims": [
+      {
+        "part": "Бұл қандай мысал?",
+        "text": "Бұл оқу мысалы.",
+        "status": "supported",
+        "evidence": [
+          {
+            "doc_id": "DEMO:1",
+            "chunk_id": "DEMO:1#0",
+            "start": 0,
+            "end": 15,
+            "quote": "Бұл оқу мысалы."
+          }
+        ]
+      },
+      {
+        "part": "Екінші сұраққа негіз бар ма?",
+        "text": "Дерек жеткіліксіз.",
+        "status": "missing",
+        "evidence": []
+      }
+    ],
+    "retrieved": [
+      "DEMO:1#0"
+    ],
+    "citations": [
+      "DEMO:1"
+    ],
+    "abstain": false,
+    "latency_s": 0.1,
+    "llm_calls": 1,
+    "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935"
+  },
+  "trial": {
+    "trial_id": "sample",
+    "found": [
+      {
+        "doc_id": "DEMO:1",
+        "chunk_id": "DEMO:1#0",
+        "start": 0,
+        "end": 15,
+        "text": "Бұл оқу мысалы.",
+        "title": "Мысал",
+        "act_status": "in_force",
+        "repealed_article": false,
+        "valid_from": null,
+        "valid_until": null,
+        "score": 1
+      }
+    ],
+    "answer": {
+      "question": "Бұл қандай мысал? Екінші сұраққа негіз бар ма?",
+      "mode": "C",
+      "status": "partial",
+      "answer": "Бұл оқу мысалы. Екінші бөлікке дерек жеткіліксіз.",
+      "claims": [
+        {
+          "part": "Бұл қандай мысал?",
+          "text": "Бұл оқу мысалы.",
+          "status": "supported",
+          "evidence": [
+            {
+              "doc_id": "DEMO:1",
+              "chunk_id": "DEMO:1#0",
+              "start": 0,
+              "end": 15,
+              "quote": "Бұл оқу мысалы."
+            }
+          ]
+        },
+        {
+          "part": "Екінші сұраққа негіз бар ма?",
+          "text": "Дерек жеткіліксіз.",
+          "status": "missing",
+          "evidence": []
+        }
+      ],
+      "retrieved": [
+        "DEMO:1#0"
+      ],
+      "citations": [
+        "DEMO:1"
+      ],
+      "abstain": false,
+      "latency_s": 0.1,
+      "llm_calls": 1,
+      "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935"
+    }
+  },
+  "health": {
+    "status": "ok",
+    "index_ready": true,
+    "model": "qwen3.5:4b-q4_K_M",
+    "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935"
+  },
+  "error": {
+    "error": {
+      "code": "model_unavailable",
+      "message": "Модель қолжетімсіз."
+    }
+  }
+}
