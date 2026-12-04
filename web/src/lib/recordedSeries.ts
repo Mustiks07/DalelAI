@@ -33,7 +33,7 @@ export interface Recording {
   hashesVerified: boolean;
 }
 
-async function readOriginal(mode: Mode, signal: AbortSignal): Promise<Answer> {
+export async function readOriginal(mode: Mode, signal: AbortSignal): Promise<Answer> {
   const response = await fetch(responseFiles[mode], { signal });
   if (!response.ok) throw new Error(mode + ".json ашылмады.");
   const bytes = await response.arrayBuffer();
