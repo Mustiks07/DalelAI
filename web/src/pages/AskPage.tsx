@@ -26,8 +26,20 @@ export function AskPage() {
   useLayoutEffect(() => {
     const field = area.current;
     if (!field) return;
-    field.style.height = "auto";
-    field.style.height = Math.min(field.scrollHeight, window.innerHeight * .4) + "px";
+    const fit = () => {
+      field.style.height = "auto";
+      field.style.height = Math.min(field.scrollHeight, window.innerHeight * .4) + "px";
+    };
+    fit();
+    let width = field.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (field.clientWidth !== width) {
+        width = field.clientWidth;
+        fit();
+      }
+    });
+    observer.observe(field);
+    return () => observer.disconnect();
   }, [text]);
   const question = text.trim();
   const count = codePointLength(question);
