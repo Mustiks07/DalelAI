@@ -4,6 +4,8 @@
 
 **IT Fest Co-Pilot 2026 · Smart City · Vtiposhniki.**
 
+[Промежуточная версия · вопрос жителя, фактическая выдача и команды для проверки](docs/CHECKPOINT_02.md)
+
 ## Разработка
 
 [Техническое задание и контракты](docs/DEVELOPMENT.md) · [Продуктовая спецификация](docs/SMART_CITY_PRODUCT_SPEC.md) · [Чекпоинты, комплект сдачи и журнал ИИ](docs/COMPETITION.md) · [Пример структурированного ответа](contracts/examples.json)
