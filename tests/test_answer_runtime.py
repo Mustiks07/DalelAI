@@ -152,6 +152,28 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "invalid_model_response")
         self.assertEqual(len(self.model.calls), 2)
 
+    def test_truncated_grounded_response_retries_with_a_bounded_schema(self):
+        def truncated_once(messages, schema):
+            if len(self.model.calls) == 1:
+                raise ServiceError("incomplete_generation", "cut off", 502)
+            return json.dumps({"claims": [
+                {"section": 1, "status": "supported", "refs": ["s1.2"]},
+                {"section": 2, "status": "supported", "refs": ["s2.1"]},
+            ]})
+
+        self.model.custom = truncated_once
+        result = self.service.answer("Бірінші ме? Екінші ме?", "C")
+        self.assertEqual((result.llm_calls, result.status), (2, "complete"))
+        initial, retry = (call[1]["properties"]["claims"] for call in self.model.calls)
+        self.assertNotIn("maxItems", initial)
+        self.assertEqual(retry["maxItems"], 3)
+        short = retry["items"]["properties"]
+        self.assertNotIn("text", short)
+        self.assertNotIn("part", short)
+        for claim in result.claims:
+            self.assertIn(claim.evidence[0].quote, claim.text)
+        self.assertEqual(short["refs"]["items"], initial["items"]["properties"]["refs"]["items"])
+
     def test_invalid_reference_corrected_on_retry_and_calls_counted(self):
         def result(messages, schema):
             key = "alien" if len(self.model.calls) == 1 else "s1.2"

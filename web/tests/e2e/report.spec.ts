@@ -49,7 +49,7 @@ test("report preview, print media, PDF, save and reopen after clearing the sessi
     if (/\/api\/v1\/(resident\/)?answers/.test(r.url())) answered = true;
   });
   await page.getByTestId("report-file").setInputFiles(path);
-  await expect(page.getByText("Сақталған анықтама")).toBeVisible();
+  await expect(page.getByText("Сақталған анықтама", { exact: true })).toBeVisible();
   await expect(page.locator("article.claim")).toHaveCount(2);
   await expect(page.locator("article.claim blockquote").first()).toHaveText(saved.case.versions[0].answer.data.claims[0].evidence[0].quote);
   expect(answered).toBe(false);

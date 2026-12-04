@@ -130,3 +130,23 @@ def omitted_quantity(section, text, evidence):
         if CARDINAL.search(body) or FORMULA.search(body):
             return unit
     return None
+
+
+# An unspecified personal rate changes the amount in tenge, not the statutory multiplier.
+_RATE_DEPENDENCE = re.compile(r"мөлшерлеме\w*\s+байланысты,?\s+(?:бірақ|алайда)\b")
+_NUMBER_WORD = (r"(?:бір|екі|үш|төрт|бес|алты|жеті|сегіз|тоғыз|он|жиырма|отыз|қырық|елу|алпыс|"
+                r"жетпіс|сексен|тоқсан|жүз|мың|миллион|жарым)")
+_MIN_FACTOR = re.compile(rf"\b(\d+(?:[.,]\d+)?|{_NUMBER_WORD}(?:\s+{_NUMBER_WORD})*)\s+еседен\s+төмен\s+болма\w*")
+
+
+def confirmed_minimum_rate(section, text, evidence):
+    """Keep an explicitly stated minimum when the model qualified only the base rate."""
+    question = section.casefold()
+    if (len(evidence) != 1 or not ASK.search(question) or CONCRETE_SUM.search(question)
+            or "ең төменгі" not in question or not _RATE_DEPENDENCE.search(text.casefold())):
+        return None
+    stated = _MIN_FACTOR.search(text.casefold())
+    sourced = _MIN_FACTOR.search(evidence[0].quote.casefold())
+    if stated and sourced and stated[1] == sourced[1]:
+        return evidence[0]
+    return None

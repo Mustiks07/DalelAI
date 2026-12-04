@@ -170,13 +170,19 @@ test("switching pairs while the answer is pending: the late answer is not attach
   const seen = posts(page);
   let release!: () => void;
   const hold = new Promise<void>(resolve => { release = resolve; });
+  let received!: () => void;
+  let delivered!: () => void;
+  const firstReceived = new Promise<void>(resolve => { received = resolve; });
+  const firstDelivered = new Promise<void>(resolve => { delivered = resolve; });
   let held = 0;
   await page.route("**/api/v1/trials", async route => {
     if (++held === 1) {
       // The first answer is late: it arrives only after the jury has moved to D-019.
       const response = await route.fetch();
+      received();
       await hold;
       await route.fulfill({response}).catch(() => {});
+      delivered();
     } else await route.continue();
   });
   try {
@@ -185,10 +191,11 @@ test("switching pairs while the answer is pending: the late answer is not attach
     await answer.getByRole("button", {name: "C жауабын модельден алу"}).click();
     await expect(answer.getByRole("status")).toHaveText("Орындалуда…");
     await expect(page.getByText("Басқа жұпты таңдасаңыз, күтіліп тұрған сұрау тоқтатылады.")).toBeVisible();
+    await firstReceived;
     await choose(page, "D-019");
     await expect(answer.getByRole("heading")).toHaveText("Таңдалған сұраққа C жауабы · D-019");
     release();
-    await page.waitForTimeout(300);
+    await firstDelivered;
     await expect(page.locator("[data-result-case]")).toHaveCount(0);
     const between = await report(page);
     expect(between.answer.case_id).toBe("D-019");

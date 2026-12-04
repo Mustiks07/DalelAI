@@ -41,6 +41,20 @@ class OmittedQuantityTests(unittest.TestCase):
         self.assertEqual(concrete.status, "conditional")
 
 
+    def test_personal_base_rate_does_not_make_the_stated_statutory_multiplier_conditional(self):
+        question = "Ең төменгі мөлшері қанша?"
+        quote = "Сыйақы мөлшері сағаттық мөлшерлеменің екі еседен төмен болмайтын мөлшерінде белгіленеді."
+        stated = "Сыйақы жұмыскердің мөлшерлемесіне байланысты, бірақ ол екі еседен төмен болмауы тиіс."
+        for q, text, status in [(question, stated, "supported"),
+                                ("Маған нақты қанша теңге төленеді?", stated, "conditional"),
+                                (question, stated.replace("екі", "он екі"), "conditional"),
+                                (question, stated.replace("екі", "үш"), "conditional")]:
+            got = parse(q, [row(text, ["G"], "conditional")], [source("G", quote)])
+            self.assertEqual(got.status, status)
+            if status == "supported":
+                self.assertEqual(got.text, "«" + quote + "»")
+
+
 class ExplicitGroundsTests(unittest.TestCase):
     clean = "Лицензияны тоқтатудың негіздері қандай?"
     noisy = "Лицензияны токтатудын негиздери кандай?"
