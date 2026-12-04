@@ -166,3 +166,39 @@ test("UI test (API double): the part action appears only where a part needs a fa
   await expect(claims.nth(1)).toBeFocused();
   await expect(claims.nth(1).getByText("Нақтылауға таңдалды")).toHaveCount(0);
 });
+
+test("an edit outside the selected part remains a whole-question change", async ({page}) => {
+  await ask(page, QUESTION);
+  await page.getByRole("button", {name:"Осы бөлікті нақтылау"}).click();
+  const area=page.getByLabel("Нақтыланған мән-жай");
+  const edited=QUESTION.replace("Мереке күні","Дүйсенбі күні");
+  await area.fill(edited);
+  await expect(page.getByRole("button", {name:"Жаңа нұсқаны тексеру"})).toBeDisabled();
+  await area.press("Control+Enter");
+  await expect(page.getByRole("button",{name:"2-нұсқа"})).toHaveCount(0);
+  await page.getByRole("button", {name:"Толық сұрақты нақтылау"}).click();
+  await expect(area).toHaveValue(edited);
+  await page.getByRole("button",{name:"Жаңа нұсқаны тексеру"}).click();
+  await expect(page.getByRole("button",{name:"2-нұсқа"})).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator(".refined-part")).toHaveCount(0);
+});
+
+test("a revised answer omitting the selected section cannot borrow the next claim's status", async ({page}) => {
+  await page.route("**/api/v1/answers",async route => {
+    if (route.request().postDataJSON().question !== REFINED) return route.continue();
+    const response=await route.fetch();
+    const answer=await response.json();
+    answer.claims[1]={...answer.claims[0], section:3, part:"Мүлде басқа сұрақ"};
+    await route.fulfill({response,json:answer});
+  });
+  await ask(page,QUESTION);
+  await page.getByRole("button",{name:"Осы бөлікті нақтылау"}).click();
+  const area=page.getByLabel("Нақтыланған мән-жай");
+  await area.fill(REFINED);
+  await page.getByRole("button",{name:"Жаңа нұсқаны тексеру"}).click();
+  const banner=page.locator(".refined-part");
+  await expect(banner).toContainText("Жауапта бұл бөлік бөлек көрсетілмеген");
+  await expect(banner.getByRole("button",{name:"Осы бөліктің тұжырымына өту"})).toHaveCount(0);
+  await expect(page.getByText("Осы нұсқада нақтыланған бөлік")).toHaveCount(0);
+  await expect(page.locator("article.claim").first().getByText("Расталды")).toBeVisible();
+});

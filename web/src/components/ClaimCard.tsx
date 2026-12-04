@@ -64,7 +64,7 @@ export function ClaimCard({
     >
       <div className="claim-head">
         <Badge tone={st.tone}>{st.label}</Badge>
-        <span className="small muted">{index + 1}-бөлік</span>
+        <span className="small muted">{claim.section || index + 1}-бөлік</span>
         {selected && <span className="tag tag-focus">Нақтылауға таңдалды</span>}
         {refined && <span className="tag tag-focus">Осы нұсқада нақтыланған бөлік</span>}
       </div>

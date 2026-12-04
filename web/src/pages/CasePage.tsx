@@ -11,7 +11,7 @@ import { Badge, Banner, ErrorPanel } from "../components/Status";
 import { DiffText } from "../components/DiffText";
 import { Icon } from "../components/Icon";
 import { questionLengthError } from "../lib/question";
-import { locatePart, type PartRange } from "../lib/parts";
+import { locatePart, matchRefinedClaim, staysInPart, type PartRange } from "../lib/parts";
 import { NotFound } from "./NotFound";
 
 export function CasePage({ route }: { route: Route }) {
@@ -320,7 +320,8 @@ function AnswerBody({
   remember: (claim: number | null) => () => void;
 }) {
   const st = answerStatus(answer.status);
-  const refinedIndex = v.refined ? refinedClaimIndex(answer, v.refined) : null;
+  const base = c.versions.find(version => version.index === v.basedOn);
+  const refinedIndex = v.refined ? matchRefinedClaim(base?.answer.data?.claims, answer.claims, v.refined) : null;
   const missing = answer.claims.filter((x) => x.status === "missing" || x.status === "conditional").length;
   return (
     <>
@@ -434,24 +435,12 @@ interface PartFocus {
   nonce: number;
 }
 
-/** The claim of `answer` that stands for the part an earlier version asked to clarify. */
-function refinedClaimIndex(answer: Answer, r: RefinedPart): number | null {
-  if (r.section !== null) {
-    const i = answer.claims.findIndex((x) => x.section === r.section);
-    if (i !== -1) return i;
-  }
-  const norm = (t: string) => t.replace(/\s+/gu, " ").trim();
-  const j = answer.claims.findIndex((x) => norm(x.part) === norm(r.part));
-  if (j !== -1) return j;
-  return r.claim < answer.claims.length ? r.claim : null;
-}
-
 function RefinedPartBanner({ c, v, onShowClaim }: { c: CaseRecord; v: CaseVersion; onShowClaim: (index: number) => void }) {
   const r = v.refined!;
   const first = c.versions[0]!;
   const base = v.basedOn !== null ? c.versions.find((x) => x.index === v.basedOn) : undefined;
   const answer = v.answer.state === "done" ? v.answer.data : undefined;
-  const now = answer ? refinedClaimIndex(answer, r) : null;
+  const now = answer ? matchRefinedClaim(base?.answer.data?.claims, answer.claims, r) : null;
   const before = claimStatus(r.status);
   const after = answer && now !== null ? shownClaimStatus(answer.claims[now]!) : null;
   return (
@@ -460,7 +449,7 @@ function RefinedPartBanner({ c, v, onShowClaim }: { c: CaseRecord; v: CaseVersio
         Нақтыланған бөлік
       </h2>
       <p style={{ margin: 0 }}>
-        <span className="muted">{r.claim + 1}-бөлік:</span> <q lang="kk">{r.part}</q>
+        <span className="muted">{r.section || r.claim + 1}-бөлік:</span> <q lang="kk">{r.part}</q>
       </p>
       <dl className="meta">
         <dt>{base ? versionLabel(base.index, base.basedOn) : "Алдыңғы нұсқа"}</dt>
@@ -519,12 +508,17 @@ function RefineForm({
   const busy = v.answer.state === "pending";
   const answer = v.answer.state === "done" ? v.answer.data : undefined;
   const chosen = focus && answer ? answer.claims[focus.claim] : undefined;
+  const originalRange = chosen ? locatePart(v.question, chosen.part, chosen.section) : null;
+  const ambiguous = originalRange?.how === "section" && answer?.claims.some((other, i) =>
+    i !== focus?.claim && other.section === chosen?.section);
+  const targetRange = ambiguous ? null : originalRange;
+  const outside = Boolean(chosen && (!targetRange || !staysInPart(v.question, text, targetRange)));
 
   // Prepare the form for the chosen part: keep every other circumstance as written and
   // put the caret just before that part, so an added fact stays within it.
   useEffect(() => {
     if (!focus || !chosen) return;
-    const range = locatePart(text, chosen.part, chosen.section);
+    const range = targetRange ? locatePart(text, chosen.part, chosen.section) : null;
     setPlaced(range);
     sectionRef.current?.scrollIntoView({ block: "start" });
     const el = textareaRef.current;
@@ -537,7 +531,7 @@ function RefineForm({
   }, [focus?.nonce]);
 
   const submit = () => {
-    if (!changed || busy) return;
+    if (!changed || busy || outside) return;
     const refined: RefinedPart | undefined =
       focus && chosen
         ? { claim: focus.claim, part: chosen.part, section: chosen.section ?? null, status: chosen.status }
@@ -586,6 +580,11 @@ function RefineForm({
           }}
         />
       </div>
+      {chosen && outside && <div className="panel small" role="status">
+        <p>{targetRange ? "Өзгеріс таңдалған бөліктің шегінен шықты. Басқа бөліктерді бастапқы қалпына келтіріңіз немесе толық сұрақты нақтылаңыз."
+          : "Бөліктің шекарасы анықталмады. Мәтінді толық сұрақ ретінде нақтылауға болады."}</p>
+        <button type="button" className="link-button" onClick={() => { onClearFocus(); textareaRef.current?.focus(); }}>Толық сұрақты нақтылау</button>
+      </div>}
       {tooLong && <p id={id + "-length"} role="alert">{tooLong}</p>}
       {changed && (
         <div className="panel small" aria-live="polite">
@@ -596,7 +595,7 @@ function RefineForm({
         </div>
       )}
       <div className="cluster">
-        <button type="button" className="btn btn-primary" disabled={!changed || busy} onClick={submit}>
+        <button type="button" className="btn btn-primary" disabled={!changed || busy || outside} onClick={submit}>
           Жаңа нұсқаны тексеру
         </button>
         {changed && (
@@ -637,15 +636,15 @@ function PartMap({
         <p className="eyebrow">Нақтыланатын бөлік</p>
         <p className="claim-head" style={{ justifyContent: "flex-start", marginBottom: "var(--space-1)" }}>
           <Badge tone={st.tone}>{st.label}</Badge>
-          <span className="small muted">{chosen + 1}-бөлік</span>
+          <span className="small muted">{part.section || chosen + 1}-бөлік</span>
         </p>
         <p className="situation" lang="kk" style={{ marginBottom: "var(--space-2)" }}>
           <q>{part.part}</q>
         </p>
         <p className="small" id={hintId} style={{ margin: 0 }}>
           {placed
-            ? "Курсор мәтіндегі осы бөліктің алдына қойылды. Осы бөлікке қатысты фактіні жазыңыз; қалған мән-жайлар өзгеріссіз сақталады."
-            : "Бұл бөлік мәтіннен дәл табылмады. Фактіні сұрақтың тиісті жеріне жазыңыз; қалған мән-жайлар өзгеріссіз сақталады."}
+            ? "Курсор мәтіндегі осы бөліктің алдына қойылды. Осы бөлікке қатысты фактіні қосыңыз. Қалған сұрақтар жаңа нұсқаға бастапқы мәтінімен өтеді."
+            : "Таңдалған бөліктің мәтіндегі орны анықталмады."}
         </p>
       </div>
       <div>
@@ -658,7 +657,7 @@ function PartMap({
               <li key={i} className={i === chosen ? "is-chosen" : undefined}>
                 <Badge tone={s.tone}>{s.label}</Badge>
                 <span className="part-map-text">
-                  <span className="muted">{i + 1}-бөлік:</span> <q lang="kk">{claim.part}</q>
+                  <span className="muted">{claim.section || i + 1}-бөлік:</span> <q lang="kk">{claim.part}</q>
                   <span className="small part-map-note">
                     {i === chosen
                       ? "Осы бөлік нақтыланады"
@@ -669,7 +668,7 @@ function PartMap({
                 </span>
                 <button type="button" className="btn btn-small btn-ghost" onClick={() => onShowClaim(i)}>
                   Тұжырымды көру
-                  <span className="visually-hidden">: {i + 1}-бөлік</span>
+                  <span className="visually-hidden">: {claim.section || i + 1}-бөлік</span>
                 </button>
               </li>
             );
