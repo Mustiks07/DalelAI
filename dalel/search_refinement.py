@@ -133,7 +133,7 @@ def _facet_winner(part: str, candidates: list[_Candidate]) -> Passage | None:
         ]
         frequency.update(terms.intersection(set.union(*segments)))
         profiles.append((title, segments))
-    weights = {t: 0.4 + log1p((len(candidates) + 0.5) / (frequency[t] + 0.5)) for t in terms}
+    weights = {t: 0.4 + log1p((len(candidates) + 0.5) / (frequency[t] + 0.5)) for t in sorted(terms)}
     total = sum(weights.values())
 
     def coverage(tokens):
@@ -154,8 +154,10 @@ def _facet_winner(part: str, candidates: list[_Candidate]) -> Passage | None:
 
 
 def refine(index: LegalIndex, parts: list[str], initial: list[Passage], limit: int) -> list[Passage]:
-    if len(parts) < 2 or limit <= 1 or not initial:
+    if len(parts) < 2 or not initial:
         return initial[:limit]
+    if limit == 1:
+        return [replace(initial[0], score=1.0)]
     proposals = []
     for part in parts:
         candidate = _facet_winner(part, _candidate_pool(index, part, initial))

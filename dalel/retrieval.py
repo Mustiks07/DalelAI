@@ -282,7 +282,7 @@ class LegalIndex:
             return self._base(question, limit)
         # Explicit source identifiers, historical dates and single questions keep
         # their original deterministic or time-aware ranking.
-        if limit == 1 or DOC_ID.search(question) or HISTORIC.search(question):
+        if DOC_ID.search(question) or HISTORIC.search(question):
             return self._improved(question, limit)
         parts = question_parts(question)
         if not parts:
