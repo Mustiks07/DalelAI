@@ -9,6 +9,7 @@ from .answer_grounding import EvidenceAlignment, repair_sections
 from .answer_quantity import missing_quantity
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
 from .ollama import Ollama, ServiceError
+from .personal_records import record_sections, with_record_gaps
 
 MAX_QUESTION = 1800
 MAX_CONTEXT_BYTES = 4800
@@ -318,6 +319,7 @@ class AnswerService:
         sources = ()
         sections = blocks(question)
         if mode != "A":
+            sections = record_sections(sections)
             context = self.context(question, mode) if context is None else context
             sources = tuple(s for s in context.sources if s.passage.chunk_id not in excluded)
         calls = 0
@@ -355,6 +357,7 @@ class AnswerService:
                         else:
                             claims = _parse_claims(data, sections, eligible, recover_evidence=bool(attempt),
                                                    alignment=alignment)
+                            claims = with_record_gaps(claims, sections)
                             states = {c.status for c in claims}
                             abstain = states == {"missing"}
                             status = "insufficient" if abstain else ("complete" if states == {"supported"} else "partial")

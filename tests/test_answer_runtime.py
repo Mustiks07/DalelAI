@@ -100,6 +100,17 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual(len(self.index.searches), 1)
         self.assertEqual(self.model.calls[0][0][-1]["content"], "Қазақша?")
 
+    def test_private_identifier_in_a_compound_question_with_nonempty_retrieval(self):
+        from dalel.personal_records import PERSONAL_RECORD_MISSING
+        for mode in ("B", "C"):
+            result = self.service.answer("Бірінші ме? Авиабилетімнің нөмірі қандай?", mode)
+            self.assertTrue(result.retrieved)
+            self.assertEqual((result.status, result.abstain), ("partial", False))
+            self.assertEqual([c.status for c in result.claims], ["supported", "missing"])
+            self.assertEqual(result.claims[1].text, PERSONAL_RECORD_MISSING)
+            self.assertEqual(result.claims[1].evidence, [])
+            self.assertEqual(result.citations, ["T:1"])
+
     def test_control_recognises_explicit_admission_without_treating_a_negative_answer_as_refusal(self):
         for body, expected in [("Жеке нөміріңізді білмеймін.", True), ("Жоқ, мұндай міндет жоқ.", False)]:
             self.model.custom = lambda *a: json.dumps({"answer": body, "abstain": False})
