@@ -98,3 +98,35 @@ def missing_quantity(section, part, text, evidence):
     if time_question:
         return "Берілген үзіндіде сұралған мерзім немесе оны есептеу ережесі көрсетілмеген."
     return "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген."
+
+
+# A request for the resident's own concrete sum cannot be answered by a rate or formula alone.
+CONCRETE_SUM = re.compile(r"теңге\w*|\bтг\b|₸|\bсома(?:сы|м|мыз)?\b|нақты\s+(?:сома|қанша)|тенге|сумм\w*", re.I)
+
+
+def _quantity_body(section, quote):
+    body = ORDINAL_REF.sub(" ", REFERENCE.sub(" ", ACT_DATE.sub(" ", quote.casefold())))
+    if MONEY.search(section.casefold()) and not TIME_ASK.search(section.casefold()):
+        body = ANCILLARY_DEADLINE.sub(" ", body)
+    return body
+
+
+def omitted_quantity(section, text, evidence):
+    """Return the cited unit whose quantity answers the question when the conclusion omits it.
+
+    The asked quantity, or its formula, is in the cited text but not in the stated conclusion
+    (for example: "depends on the rate" while the quote sets "not less than one and a half
+    times the rate"). The caller then publishes that unit verbatim. A request for the
+    resident's concrete sum is left alone: a rate does not give it.
+    """
+    original = section.casefold()
+    if not ASK.search(original) or CONCRETE_SUM.search(original):
+        return None
+    stated = REFERENCE.sub(" ", text.casefold())
+    if CARDINAL.search(stated) or FORMULA.search(stated):
+        return None
+    for unit in evidence:
+        body = _quantity_body(section, unit.quote)
+        if CARDINAL.search(body) or FORMULA.search(body):
+            return unit
+    return None

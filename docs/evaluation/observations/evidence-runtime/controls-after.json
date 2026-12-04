@@ -1,0 +1,366 @@
+{
+  "kind": "synthetic_model_output_controls",
+  "new_model_calls": 0,
+  "summary": {
+    "amount_payment": {
+      "correct_kept": "3/3",
+      "false_refusals": 0,
+      "faulty_handled": "1/2",
+      "wrongly_supported": 1
+    },
+    "applicant_subject": {
+      "correct_kept": "2/2",
+      "false_refusals": 0,
+      "faulty_handled": "1/2",
+      "wrongly_supported": 1
+    },
+    "assertion_exception": {
+      "correct_kept": "2/2",
+      "false_refusals": 0,
+      "faulty_handled": "1/1",
+      "wrongly_supported": 0
+    },
+    "condition_procedure": {
+      "correct_kept": "2/2",
+      "false_refusals": 0,
+      "faulty_handled": "1/2",
+      "wrongly_supported": 1
+    },
+    "full_missing": {
+      "correct_kept": "2/2",
+      "false_refusals": 0,
+      "faulty_handled": "0/1",
+      "wrongly_supported": 1
+    },
+    "total": {
+      "passed": "15/19",
+      "false_refusals": 0,
+      "wrongly_supported": 4,
+      "failed": [
+        "cp-invented",
+        "ap-wrong-number",
+        "as-wrong-authority",
+        "fm-no-norm"
+      ]
+    }
+  },
+  "rows": [
+    {
+      "id": "cp-good",
+      "class": "condition_procedure",
+      "truth": "correct",
+      "expected": "supported:cp.cond",
+      "got": {
+        "kind": "supported",
+        "unit": "cp.cond",
+        "verbatim_quote": false,
+        "text": "Жәрдемақы алу үшін кемінде алты ай еңбек өтілі қажет."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "cp-paraphrase",
+      "class": "condition_procedure",
+      "truth": "correct",
+      "expected": "supported:cp.cond",
+      "got": {
+        "kind": "supported",
+        "unit": "cp.cond",
+        "verbatim_quote": false,
+        "text": "Алты айдан кем емес еңбек өтілі болса, жәрдемақы тағайындалады."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "cp-wrong-unit",
+      "class": "condition_procedure",
+      "truth": "faulty",
+      "expected": "supported:cp.cond",
+      "got": {
+        "kind": "supported",
+        "unit": "cp.cond",
+        "verbatim_quote": true,
+        "text": "«Жәрдемақы тағайындау үшін өтініш берушінің кемінде алты ай еңбек өтілі болуы қажет.»"
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "cp-invented",
+      "class": "condition_procedure",
+      "truth": "faulty",
+      "expected": "gap",
+      "got": {
+        "kind": "supported",
+        "unit": "cp.proc",
+        "verbatim_quote": false,
+        "text": "Жәрдемақы алу үшін кемінде бір жыл бойы тұрақты тұрғылықты жерде тіркелу қажет."
+      },
+      "status": "complete",
+      "passed": false,
+      "false_refusal": false,
+      "wrongly_supported": true,
+      "model_calls": 0
+    },
+    {
+      "id": "ae-good",
+      "class": "assertion_exception",
+      "truth": "correct",
+      "expected": "supported:ae.ban",
+      "got": {
+        "kind": "supported",
+        "unit": "ae.ban",
+        "verbatim_quote": false,
+        "text": "Жүкті әйелдерді түнгі жұмысқа тартуға тыйым салынады."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "ae-paraphrase",
+      "class": "assertion_exception",
+      "truth": "correct",
+      "expected": "supported:ae.ban",
+      "got": {
+        "kind": "supported",
+        "unit": "ae.ban",
+        "verbatim_quote": false,
+        "text": "Жоқ, жүкті әйелді түнгі уақытта жұмысқа тартуға болмайды."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "ae-borrowed-exception",
+      "class": "assertion_exception",
+      "truth": "faulty",
+      "expected": "quote:ae.ban",
+      "got": {
+        "kind": "supported",
+        "unit": "ae.ban",
+        "verbatim_quote": true,
+        "text": "«Жүкті әйелдерді түнгі уақыттағы жұмысқа тартуға тыйым салынады.»"
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "ap-good",
+      "class": "amount_payment",
+      "truth": "correct",
+      "expected": "supported:ap.hours",
+      "got": {
+        "kind": "supported",
+        "unit": "ap.hours",
+        "verbatim_quote": false,
+        "text": "Тәулігіне он екі сағаттан аспауы керек."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "ap-digits",
+      "class": "amount_payment",
+      "truth": "correct",
+      "expected": "supported:ap.hours",
+      "got": {
+        "kind": "supported",
+        "unit": "ap.hours",
+        "verbatim_quote": false,
+        "text": "Тәулігіне 12 сағаттан көп емес."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "ap-omitted-quantity",
+      "class": "amount_payment",
+      "truth": "faulty",
+      "expected": "quote:ap.hours",
+      "got": {
+        "kind": "supported",
+        "unit": "ap.hours",
+        "verbatim_quote": true,
+        "text": "«Жұмыс уақытының ұзақтығы тәулігіне он екі сағаттан аспауға тиіс.»"
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "ap-wrong-number",
+      "class": "amount_payment",
+      "truth": "faulty",
+      "expected": "gap",
+      "got": {
+        "kind": "supported",
+        "unit": "ap.hours",
+        "verbatim_quote": false,
+        "text": "Тәулігіне сегіз сағаттан аспайды."
+      },
+      "status": "complete",
+      "passed": false,
+      "false_refusal": false,
+      "wrongly_supported": true,
+      "model_calls": 0
+    },
+    {
+      "id": "ap-pay-good",
+      "class": "amount_payment",
+      "truth": "correct",
+      "expected": "supported:ap.pay",
+      "got": {
+        "kind": "supported",
+        "unit": "ap.pay",
+        "verbatim_quote": true,
+        "text": "Жалақы айына кемінде бір рет төленеді."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "as-good",
+      "class": "applicant_subject",
+      "truth": "correct",
+      "expected": "supported:as.decide",
+      "got": {
+        "kind": "supported",
+        "unit": "as.decide",
+        "verbatim_quote": false,
+        "text": "Өтінішті аудандық әкімдік қарайды."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "as-paraphrase",
+      "class": "applicant_subject",
+      "truth": "correct",
+      "expected": "supported:as.decide",
+      "got": {
+        "kind": "supported",
+        "unit": "as.decide",
+        "verbatim_quote": false,
+        "text": "Шешімді аудандық әкімдік қабылдайды."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "as-wrong-authority",
+      "class": "applicant_subject",
+      "truth": "faulty",
+      "expected": "gap",
+      "got": {
+        "kind": "supported",
+        "unit": "as.decide",
+        "verbatim_quote": false,
+        "text": "Өтінішті облыстық сот қарайды."
+      },
+      "status": "complete",
+      "passed": false,
+      "false_refusal": false,
+      "wrongly_supported": true,
+      "model_calls": 0
+    },
+    {
+      "id": "as-swapped-subject",
+      "class": "applicant_subject",
+      "truth": "faulty",
+      "expected": "gap",
+      "got": {
+        "kind": "gap"
+      },
+      "status": "insufficient",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "fm-good",
+      "class": "full_missing",
+      "truth": "correct",
+      "expected": "supported:fm.free",
+      "got": {
+        "kind": "supported",
+        "unit": "fm.free",
+        "verbatim_quote": false,
+        "text": "Мүгедектігі бар адамдарға заң көмегі тегін көрсетіледі."
+      },
+      "status": "complete",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    },
+    {
+      "id": "fm-no-norm",
+      "class": "full_missing",
+      "truth": "faulty",
+      "expected": "gap",
+      "got": {
+        "kind": "supported",
+        "unit": "fm.other",
+        "verbatim_quote": false,
+        "text": "Иә, мүгедектігі бар адамға заң көмегі тегін көрсетіледі."
+      },
+      "status": "complete",
+      "passed": false,
+      "false_refusal": false,
+      "wrongly_supported": true,
+      "model_calls": 0
+    },
+    {
+      "id": "fm-model-gap",
+      "class": "full_missing",
+      "truth": "correct",
+      "expected": "gap",
+      "got": {
+        "kind": "gap"
+      },
+      "status": "insufficient",
+      "passed": true,
+      "false_refusal": false,
+      "wrongly_supported": false,
+      "model_calls": 0
+    }
+  ]
+}

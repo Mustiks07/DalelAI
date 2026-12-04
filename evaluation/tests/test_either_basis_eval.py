@@ -55,9 +55,11 @@ class ArchiveRecheckTests(unittest.TestCase):
         marriage = rows[("marriage", "reverse")]["recheck"]
         self.assertTrue(marriage["score"]["correct_partial"])
         holiday = rows[("holiday", "reverse")]["recheck"]
-        # The misplaced payment rule is gone from the day-off part; the kept part stays conditional as generated.
-        self.assertFalse(holiday["score"]["correct_partial"])
-        self.assertEqual([c["status"] for c in holiday["claims"]], ["missing", "conditional"])
+        # The misplaced payment rule is gone from the day-off part, and the kept minimum, generated as
+        # "depends on the rate", is shown as the verbatim article-109 sentence with the 1.5 multiplier.
+        self.assertTrue(holiday["score"]["correct_partial"])
+        self.assertEqual([c["status"] for c in holiday["claims"]], ["missing", "supported"])
+        self.assertIn("бір жарым еседен", holiday["claims"][1]["text"])
 
 
 if __name__ == "__main__":

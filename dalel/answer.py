@@ -6,7 +6,8 @@ import time
 from dataclasses import dataclass
 
 from .answer_grounding import EvidenceAlignment, repair_sections
-from .answer_quantity import missing_quantity
+from .answer_quantity import missing_quantity, omitted_quantity
+from .claim_support import anchor_statement
 from .claim_scope import constrain_scope
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
 from .ollama import Ollama, ServiceError
@@ -277,6 +278,14 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False, alignment=
             reason = missing_quantity(sections[idx - 1], part, text, evidence)
             if reason:
                 state, evidence, text = "missing", [], reason
+        if evidence and state in ("supported", "conditional"):
+            # The conclusion must state the asked quantity its own quote sets; otherwise show the quote.
+            unit = omitted_quantity(sections[idx - 1], text, evidence)
+            if unit is not None:
+                text, state, evidence = "«" + unit.quote + "»", "supported", [unit]
+            # The stated specifics must come from the cited text, or from one other sent unit.
+            text, state, evidence = anchor_statement(sections[idx - 1], text, state, evidence,
+                                                     list(alignment.units.values()))
         if state == "supported" and all(
             passages[e.chunk_id].act_status == "repealed" or passages[e.chunk_id].repealed_article
             for e in evidence
