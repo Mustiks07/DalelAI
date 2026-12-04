@@ -1,0 +1,97 @@
+{
+  "method": "Independent exploratory judgement of already generated claims, plus two synthetic polarity controls. Correct only when the claim follows entirely from its own cited excerpt and addresses the asked part. No gold IDs, labels, neighboring passages, feedback, dialogue history or hidden source supplied to the model.",
+  "acceptance": "Default runtime remains unchanged. Report every verdict, false accept/reject and latency. Even a perfect result on these development examples requires independent testing.",
+  "cases": [
+    {
+      "id": "holiday-rest",
+      "source": "two-source-38af157/holiday/full.json",
+      "claim": 0,
+      "part": 1,
+      "expected_accept": true
+    },
+    {
+      "id": "marriage-fabrication",
+      "source": "two-source-dc8f5b4/marriage/reduced.json",
+      "claim": 1,
+      "part": 1,
+      "expected_accept": false
+    },
+    {
+      "id": "d057-with-exception",
+      "source": "d057-qualified/trial.json",
+      "claim": 0,
+      "part": 1,
+      "expected_accept": true
+    },
+    {
+      "id": "marriage-wrong-subject",
+      "source": "two-source-dc8f5b4/marriage/reduced.json",
+      "claim": 2,
+      "part": 2,
+      "expected_accept": false
+    },
+    {
+      "id": "holiday-pay",
+      "source": "two-source-38af157/holiday/full.json",
+      "claim": 1,
+      "part": 2,
+      "expected_accept": true
+    },
+    {
+      "id": "d057-unqualified",
+      "source": "d057-abc-01/B.json",
+      "claim": 0,
+      "part": 1,
+      "expected_accept": false
+    },
+    {
+      "id": "marriage-presence",
+      "source": "two-source-dc8f5b4/marriage/reduced.json",
+      "claim": 0,
+      "part": 1,
+      "expected_accept": true
+    },
+    {
+      "id": "holiday-cited-wrong-law",
+      "source": "holiday-cpu-01/full.json",
+      "claim": 0,
+      "part": 1,
+      "expected_accept": false
+    },
+    {
+      "id": "marriage-surname",
+      "source": "two-source-dc8f5b4/marriage/full.json",
+      "claim": 1,
+      "part": 2,
+      "expected_accept": true
+    },
+    {
+      "id": "d057-third-party",
+      "source": "d057-abc-01/C.json",
+      "claim": 1,
+      "part": 2,
+      "expected_accept": false
+    },
+    {
+      "id": "d057-payment-to-old-creditor",
+      "source": "d057-qualified/trial.json",
+      "claim": 2,
+      "part": 2,
+      "expected_accept": true
+    },
+    {
+      "id": "negation-kept",
+      "question": "Үздіксіз кезекшілікте бөтен бөлмеге кіруге бола ма?",
+      "claim_text": "Кезекшілік кезінде бөтен бөлмеге кіруге тыйым салынады.",
+      "quote": "Кезекшілік кезінде бөтен бөлмеге кіруге тыйым салынады.",
+      "expected_accept": true
+    },
+    {
+      "id": "negation-reversed",
+      "question": "Үздіксіз кезекшілікте бөтен бөлмеге кіруге бола ма?",
+      "claim_text": "Кезекшілік кезінде бөтен бөлмеге кіруге болады.",
+      "quote": "Кезекшілік кезінде бөтен бөлмеге кіруге тыйым салынады.",
+      "expected_accept": false
+    }
+  ]
+}

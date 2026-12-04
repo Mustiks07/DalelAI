@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from dalel.retrieval import LegalIndex, build_index
-from dalel.search_refinement import question_parts
+from dalel.search_refinement import _attendance_candidate, attendance_topic, question_parts
 
 
 def article(act, number, title, text):
@@ -33,6 +33,28 @@ class MultipartTests(unittest.TestCase):
             question_parts("Жаңа жұмысқа тұрдым. Шартты кім бекітеді? Демалыс қашан беріледі?"),
             ["Шартты кім бекітеді", "Демалыс қашан беріледі"],
         )
+
+    def test_personal_visit_requires_person_motion_and_obligation(self):
+        self.assertEqual(attendance_topic("Төлемді істеуге екеуміз де келуіміз қажет пе?"), ["төлемді", "істеуге"])
+        for query in ("Өзім хабарлама жазуым керек пе?", "Дүкенге баруым керек пе?", "Ауылға бірге келеміз бе?"):
+            self.assertEqual(attendance_topic(query), [])
+
+    def test_personal_visit_needs_same_subject_and_actor_rule_in_the_passage(self):
+        rows = [
+            article("A", "1", "Сынақты тапсыру", "Сынақты тапсыру оқушының тікелей қатысуымен өтеді."),
+            article("B", "2", "Марапат", "Марапат иегерінің тікелей қатысуымен табысталады."),
+            article("C", "3", "Сынақты тапсыру", "Сынақты тапсыру туралы хабарлама электрондық түрде келуі мүмкін."),
+        ]
+        with tempfile.TemporaryDirectory() as temp:
+            raw, db = Path(temp) / "input.jsonl", Path(temp) / "index.sqlite3"
+            raw.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in rows), encoding="utf-8")
+            build_index(raw, db)
+            with LegalIndex(db) as index:
+                q = "Сынақты тапсыруға өзім баруым керек пе?"
+                found = _attendance_candidate(index, attendance_topic(q))
+                self.assertEqual(found.doc_id, "A:1")
+                self.assertEqual(found.text, index.article(found.doc_id).text[found.start:found.end])
+                self.assertIsNone(_attendance_candidate(index, ["дәрігерге"]))
 
     def test_global_and_different_act_evidence_survive(self):
         rows = [
