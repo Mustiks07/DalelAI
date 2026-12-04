@@ -55,6 +55,7 @@ class Ollama:
         self.timeout = float(os.environ.get("DALEL_MODEL_TIMEOUT_S", "240")) if timeout is None else timeout
         if not 1 <= self.timeout <= 1800:
             raise ValueError("Model timeout must be between 1 and 1800 seconds")
+        self.cpu_only = os.environ.get("DALEL_CPU_ONLY") == "1"
         self._client = threading.local()
         self._admitted = threading.BoundedSemaphore(2)
         self._inference = threading.BoundedSemaphore(1)
@@ -187,6 +188,8 @@ class Ollama:
             "model": self.model, "messages": messages, "stream": False, "think": False,
             "options": {"seed": 42, "temperature": 0, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
         }
+        if self.cpu_only:
+            data["options"]["num_gpu"] = 0
         if schema:
             data["format"] = schema
         value = self._request("/api/chat", data, timeout=self.timeout)
