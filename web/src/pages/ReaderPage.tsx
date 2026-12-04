@@ -1,5 +1,6 @@
+import "./CaseSource.css";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Article } from "../api/types";
+import type { Article, Evidence } from "../api/types";
 import { useArticle } from "../state/articles";
 import { getCase } from "../state/session";
 import { useHealth } from "../state/health";
@@ -14,7 +15,7 @@ import { linkedArticleText, useArticleLinks } from "../components/ArticleReferen
 interface Origin {
   label: string;
   fallback: string;
-  expectedQuote?: string;
+  expected?: Evidence;
   snapshot?: string;
 }
 
@@ -29,8 +30,8 @@ function origin(from: string | null): Origin {
     const evidence = data?.claims[Number(claim)]?.evidence[Number(ev)];
     return {
       label: "Тұжырымға оралу",
-      fallback: href(`/case/${caseId}`, { v, claim }),
-      expectedQuote: evidence?.quote,
+      fallback: href(`/case/${caseId}`, { v, claim, src: parts[5] === "panel" ? claim + "." + ev : null }),
+      expected: evidence,
       snapshot: data?.snapshot,
     };
   }
@@ -64,7 +65,7 @@ export function ReaderPage({ route }: { route: Route }) {
   const range = s !== null && e !== null ? { start: Number(s), end: Number(e) } : null;
 
   return (
-    <div className="page">
+    <div className="law-reader-page">
       <div className="toolbar">
         <button type="button" className="btn" onClick={() => back(from.fallback)}>
           <Icon name="back" />
@@ -99,7 +100,7 @@ export function ReaderPage({ route }: { route: Route }) {
             <ErrorPanel error={state.error} onRetry={() => setAttempt((n) => n + 1)} />
           </>
         ))}
-      {state.state === "done" && <Reader article={state.article} range={range} from={from} />}
+      {state.state === "done" && state.article.doc_id === docId && <Reader article={state.article} range={range} from={from} />}
     </div>
   );
 }
@@ -113,7 +114,9 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
   const renderText = linkedArticleText(article, references.links);
   const hl: Utf16Range | null = useMemo(() => (range ? toUtf16Range(text, range) : null), [text, range?.start, range?.end]);
   const slice = range && hl ? sliceCodePoints(text, range.start, range.end) : null;
-  const quoteOk = from.expectedQuote === undefined ? null : slice === from.expectedQuote;
+  const expected = from.expected;
+  const quoteOk = !expected ? null : article.doc_id === expected.doc_id &&
+    range?.start === expected.start && range?.end === expected.end && expected.quote.trim().length > 0 && slice === expected.quote;
   const snapshot = from.snapshot ?? (health.state === "ready" || health.state === "degraded" ? health.snapshot : "");
 
   const blocks = useMemo(() => (split ? displayBlocks(text) : [{ from: 0, to: text.length, kind: "plain" as const }]), [text, split]);
@@ -158,7 +161,8 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
   let firstMark = true;
 
   return (
-    <article aria-labelledby="reader-title">
+    <article className="reader-grid" aria-labelledby="reader-title">
+      <div className="reader-heading">
       <p className="eyebrow" lang="ru">
         {article.act_title_ru}
       </p>
@@ -169,7 +173,9 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
         <SourceTags meta={article} />
       </div>
 
-      <details className="disclosure panel" style={{ marginBottom: "var(--space-4)" }}>
+      </div>
+      <aside className="reader-meta" aria-label="Баптың деректері">
+      <details open className="disclosure">
         <summary>Дереккөз туралы толық мәлімет</summary>
         <dl className="meta" style={{ marginTop: "var(--space-3)" }}>
           <dt>Акт</dt>
@@ -203,7 +209,8 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
           Күндер актінің метадеректерінен алынған. Олар әр тармақтың барлық редакциясын көрсетпейді.
         </p>
       </details>
-
+      </aside>
+      <div className="reader-body">
       {range && (
         <div className="stack" style={{ marginBottom: "var(--space-4)" }}>
           {hl ? (
@@ -214,7 +221,7 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
               </p>
               {quoteOk === true && <p className="small">Тұжырымдағы дәйексөз осы аралықпен дәл сәйкес келеді.</p>}
               {quoteOk === false && (
-                <p className="small">Назар аударыңыз: тұжырымдағы дәйексөз бұл аралықтағы мәтінмен сәйкес келмейді.</p>
+                <p className="small">Назар аударыңыз: тұжырымдағы дәйексөздің құжаты, аралығы немесе мәтіні сәйкес келмейді.</p>
               )}
               <button type="button" className="btn btn-small" onClick={jump}>
                 Үзіндіге өту
@@ -254,7 +261,7 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
           <p className="small">Бұл жазбаның мәтіні корпуста бос. Одан дәйексөз алынбайды.</p>
         </Banner>
       ) : (
-        <div className={`law-text${split ? "" : " law-raw"}`} lang="kk">
+        <div className={`law-text${split ? "" : " law-raw"}`} data-check={quoteOk === false ? "different" : undefined} lang="kk">
           {blocks.map((b) => (
             <p key={b.from} className={`law-block law-${b.kind}`}>
               {pieces(b.from, b.to, hl, null).map((p) => {
@@ -277,6 +284,7 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
           ))}
         </div>
       )}
+      </div>
     </article>
   );
 }

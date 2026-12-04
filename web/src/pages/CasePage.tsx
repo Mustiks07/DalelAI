@@ -6,6 +6,8 @@ import { hasChanges, wordDiff } from "../lib/diff";
 import { href, navigate, rememberInCurrentEntry, type Route } from "../lib/router";
 import { useElapsed } from "../lib/useElapsed";
 import { ClaimCard, claimDomId, needsClarification, shownClaimStatus } from "../components/ClaimCard";
+import { CitationChip, SourceDrawer, type CaseSource } from "../components/SourceDrawer";
+import "./CaseSource.css";
 import { PassageItem } from "../components/Source";
 import { Badge, Banner, ErrorPanel } from "../components/Status";
 import { DiffText } from "../components/DiffText";
@@ -18,12 +20,14 @@ export function CasePage({ route }: { route: Route }) {
   const caseId = route.path[1];
   const c = useCase(caseId);
   if (!c) return <NotFound what="Бұл сұрақ осы сессияда жоқ. Мүмкін, сессия тазаланған немесе қойынды жабылған." />;
-  return <CaseView c={c} route={route} />;
+  return <CaseView key={c.id + ":" + (route.params.get("v") ?? "")} c={c} route={route} />;
 }
 
 function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
   const requested = Number(route.params.get("v"));
   const current = c.versions.find((v) => v.index === requested) ?? c.versions[c.versions.length - 1]!;
+  const [sourceKey, setSourceKey] = useState(route.params.get("src"));
+  const sourceOrigin = useRef(route.params.get("origin") === "card" ? "card" : "chip");
   const targetClaim = route.params.has("claim") ? Number(route.params.get("claim")) : null;
   const refineRef = useRef<HTMLTextAreaElement>(null);
 
@@ -32,7 +36,7 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
 
   // Returning from a source: bring the conclusion it was opened from back into view.
   useEffect(() => {
-    if (targetClaim === null || current.answer.state !== "done") return;
+    if (route.params.has("src") || targetClaim === null || current.answer.state !== "done") return;
     const el = document.getElementById(claimDomId(current.index, targetClaim));
     if (el) {
       el.scrollIntoView({ block: "center" });
@@ -62,16 +66,34 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
   };
 
   const answer = current.answer.data;
+  const sources: CaseSource[] = useMemo(() => answer?.claims.flatMap((claim, ci) =>
+    claim.evidence.map((evidence, ei) => ({
+      key: ci + "." + ei, claim: ci, evidence, from: `case.${c.id}.${current.index}.${ci}.${ei}`,
+    }))) ?? [], [answer, c.id, current.index]);
+  const active = sources.findIndex(item => item.key === sourceKey);
+  const selectSource = (item: CaseSource, origin?: "chip" | "card") => {
+    if (origin) sourceOrigin.current = origin;
+    setSourceKey(item.key);
+    rememberInCurrentEntry(caseHref({ src: item.key, claim: item.claim, origin: sourceOrigin.current === "card" ? "card" : null }));
+  };
+  const closeSource = () => {
+    const item = sources[active];
+    setSourceKey(null);
+    rememberInCurrentEntry(caseHref({ claim: item?.claim ?? null }));
+    const attribute = sourceOrigin.current === "card" ? "data-citation-card" : "data-citation-key";
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[${attribute}="${item?.key}"]`)?.focus());
+  };
   const st = answer ? answerStatus(answer.status) : null;
   const previous = current.basedOn !== null ? c.versions.find((v) => v.index === current.basedOn) : undefined;
 
   return (
-    <div className="page">
-      <p className="eyebrow">
+    <div className={`case-workspace${active >= 0 ? " case-source-open" : ""}`}>
+    <div className="case-column">
+      <p className="case-edition">
         {versionLabel(current.index, current.basedOn)} · {formatDateTime(current.createdAt)}
         {c.imported ? " · файлдан ашылған анықтама" : ""}
       </p>
-      <h1 tabIndex={-1} data-page-heading>
+      <h1 className="visually-hidden" tabIndex={-1} data-page-heading>
         Жағдайыңыз бойынша жауап
       </h1>
 
@@ -104,10 +126,10 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
         </Banner>
       )}
 
-      <div className="split" style={{ marginTop: "var(--space-4)" }}>
+      <div className="case-layout">
         <div className="stack">
-          <section className="card" aria-labelledby="situation-h">
-            <h2 id="situation-h" className="eyebrow" style={{ fontSize: "0.8125rem" }}>
+          <section className="case-question" aria-labelledby="situation-h">
+            <h2 id="situation-h" className="visually-hidden">
               Сіздің сөзіңіз
             </h2>
             <p className="situation" lang="kk">
@@ -129,10 +151,11 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
             selectedPart={partFocus?.claim ?? null}
             targetClaim={targetClaim}
             caseHref={caseHref}
+            citations={{ sources, active: sourceKey, open: (item, origin = "chip") => item.key === sourceKey ? closeSource() : selectSource(item, origin) }}
           />
 
           {current.answer.state === "done" && (
-            <div className="mobile-actions cluster">
+            <div className="case-actions cluster">
               <a className="btn" href={href(`/case/${c.id}/audit`, { v: current.index })}>Дәйексөздерді тексеру</a>
               <a className="btn btn-primary" href={href(`/case/${c.id}/report`, { v: current.index })}>
                 <Icon name="print" />
@@ -160,34 +183,11 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
           )}
         </div>
 
-        <aside className="stack" aria-label="Әрекеттер мен мәліметтер">
-          <section className="panel stack">
-            <h2 style={{ fontSize: "var(--step-0)", margin: 0 }}>Әрекеттер</h2>
-            {current.answer.state === "done" && <a className="btn" href={href(`/case/${c.id}/audit`, { v: current.index })}>Дәйексөздерді тексеру</a>}
-            <a
-              className="btn btn-primary"
-              href={href(`/case/${c.id}/report`, { v: current.index })}
-              aria-disabled={current.answer.state !== "done"}
-              onClick={(e) => current.answer.state !== "done" && e.preventDefault()}
-            >
-              <Icon name="print" />
-              Анықтаманы қарау және басып шығару
-            </a>
-            {current.answer.state === "done" && (
-              <a className="btn" href={href(`/case/${c.id}/letter`, { v: current.index })}>Өтініш жобасын әзірлеу</a>
-            )}
-            {!c.imported && (
-              <button type="button" className="btn" onClick={focusRefine}>
-                Мән-жайды нақтылау
-              </button>
-            )}
-            <a className="btn btn-ghost" href={href("/")}>
-              Жаңа сұрақ
-            </a>
-          </section>
+        <aside className="case-details" aria-label="Әрекеттер мен мәліметтер">
+          <a href={href("/")}>Жаңа сұрақ</a>
           {answer && st && (
-            <section className="panel small">
-              <h2 style={{ fontSize: "var(--step-0)" }}>Техникалық мәліметтер</h2>
+            <details className="disclosure small">
+              <summary>Техникалық мәліметтер</summary>
               <dl className="meta">
                 <dt>Нәтиже</dt>
                 <dd>{st.label}</dd>
@@ -204,12 +204,20 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
                   <code title={answer.snapshot}>{shortSnapshot(answer.snapshot)}</code>
                 </dd>
               </dl>
-            </section>
+            </details>
           )}
         </aside>
       </div>
     </div>
+    {active >= 0 && <SourceDrawer sources={sources} index={active} onSelect={selectSource} onClose={closeSource} />}
+    </div>
   );
+}
+
+interface CitationActions {
+  sources: CaseSource[];
+  active: string | null;
+  open: (item: CaseSource, origin?: "chip" | "card") => void;
 }
 
 function AnswerSection({
@@ -219,12 +227,14 @@ function AnswerSection({
   selectedPart,
   targetClaim,
   caseHref,
+  citations,
 }: {
   c: CaseRecord;
   v: CaseVersion;
   onRefinePart?: (claim: number) => void;
   selectedPart: number | null;
   targetClaim: number | null;
+  citations: CitationActions;
   caseHref: (extra?: Record<string, string | number | null>) => string;
 }) {
   const a = v.answer;
@@ -241,7 +251,7 @@ function AnswerSection({
       </h2>
       <div aria-live="polite" className="stack">
         {pending && (
-          <div className="card" role="status">
+          <div className="case-progress" role="status">
             <p className="banner-title" style={{ color: "var(--ink)" }}>
               <span className="spinner" aria-hidden="true" />
               Жауап дайындалуда · {seconds(elapsed)}
@@ -251,7 +261,7 @@ function AnswerSection({
                 <Icon name="supported" size={16} /> Сұрақ қабылданды
               </li>
               <li className={v.search.state === "done" ? "step-done" : undefined}>
-                {v.search.state === "done" ? <Icon name="supported" size={16} /> : <span className="spinner" aria-hidden="true" />}
+                {v.search.state === "error" ? <Icon name="error" size={16} /> : v.search.state === "done" ? <Icon name="supported" size={16} /> : <span className="spinner" aria-hidden="true" />}
                 {v.search.state === "done"
                   ? `Заңнан ${v.search.items.length} үзінді табылды — оларды төменде қазір ашуға болады`
                   : v.search.state === "error"
@@ -259,8 +269,7 @@ function AnswerSection({
                     : "Заңнан үзінділер ізделуде"}
               </li>
               <li>
-                <span className="spinner" aria-hidden="true" /> Жергілікті модель жауап дайындап жатыр. Осы кезде төменнен
-                табылған баптарды ашып оқуға болады.
+                <span className="spinner" aria-hidden="true" /> Серверден жауап күтілуде.
               </li>
             </ol>
             <div className="cluster" style={{ marginTop: "var(--space-3)" }}>
@@ -293,6 +302,7 @@ function AnswerSection({
             selectedPart={selectedPart}
             targetClaim={targetClaim}
             remember={remember}
+            citations={citations}
           />
         )}
       </div>
@@ -310,7 +320,9 @@ function AnswerBody({
   selectedPart,
   targetClaim,
   remember,
+  citations,
 }: {
+  citations: CitationActions;
   answer: Answer;
   c: CaseRecord;
   v: CaseVersion;
@@ -325,7 +337,7 @@ function AnswerBody({
   const missing = answer.claims.filter((x) => x.status === "missing" || x.status === "conditional").length;
   return (
     <>
-      <div className={`banner tone-${st.tone}`}>
+      <div className={`case-verdict tone-${st.tone}`}>
         <p className="banner-title">
           <Badge tone={st.tone}>{st.label}</Badge>
         </p>
@@ -338,13 +350,15 @@ function AnswerBody({
       </div>
 
       {answer.answer && (
-        <section className="card" aria-labelledby={`short-${v.index}`}>
-          <h2 id={`short-${v.index}`} className="eyebrow" style={{ fontSize: "0.8125rem" }}>
+        <section className="case-narrative" aria-labelledby={`short-${v.index}`}>
+          <h2 id={`short-${v.index}`} className="visually-hidden">
             Қысқа жауап
           </h2>
-          <p style={{ fontSize: "var(--step-1)", marginBottom: 0 }}>{answer.answer}</p>
+          <AnswerNarrative answer={answer} citations={citations} />
         </section>
       )}
+
+      {!answer.answer && <AnswerNarrative answer={answer} citations={citations} />}
 
       {answer.claims.length > 0 && (
         <section aria-labelledby={`claims-${v.index}`} className="stack">
@@ -363,6 +377,10 @@ function AnswerBody({
               from={(ev) => `case.${c.id}.${v.index}.${i}.${ev}`}
               articles={c.articles}
               onOpenSource={remember(i)}
+              onPreview={ei => {
+                const item = citations.sources.find(source => source.key === i + "." + ei);
+                if (item) citations.open(item, "card");
+              }}
               onRefinePart={onRefinePart && needsClarification(claim) ? () => onRefinePart(i) : undefined}
               selected={selectedPart === i}
               refined={refinedIndex === i}
@@ -372,6 +390,21 @@ function AnswerBody({
       )}
     </>
   );
+}
+
+function AnswerNarrative({ answer, citations }: { answer: Answer; citations: CitationActions }) {
+  const chips = (items: CaseSource[]) => items.map(item =>
+    <CitationChip key={item.key} item={item} active={citations.active === item.key} onOpen={citations.open} />);
+  const texts = answer.claims.map(c => c.text.trim());
+  const normalize = (s: string) => s.trim().replace(/\s+/g, " ");
+  if (texts.length && texts.every(Boolean) && normalize(texts.join(" ")) === normalize(answer.answer)) {
+    return <div className="case-narrative-text">{texts.map((text, i) => <p key={i}>
+      {text} {chips(citations.sources.filter(item => item.claim === i))}
+    </p>)}</div>;
+  }
+  return <>{answer.answer && <p className="case-narrative-text">{answer.answer}</p>}
+    {citations.sources.length > 0 && <div className="case-chip-list" aria-label="Тұжырымдардың дереккөздері">
+      {chips(citations.sources)}</div>}</>;
 }
 
 function FoundPassages({

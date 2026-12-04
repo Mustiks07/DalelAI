@@ -30,6 +30,7 @@ export function ClaimCard({
   target,
   articles,
   onOpenSource,
+  onPreview,
   onRefinePart,
   selected = false,
   refined = false,
@@ -42,6 +43,7 @@ export function ClaimCard({
   target: boolean;
   articles?: Record<string, ArticleSummary>;
   onOpenSource: () => void;
+  onPreview: (index: number) => void;
   /** Only passed when the case supports a refinement and this part needs one. */
   onRefinePart?: () => void;
   /** This part is the one being clarified in the refinement form. */
@@ -63,20 +65,15 @@ export function ClaimCard({
       aria-labelledby={`${claimDomId(version, index)}-t`}
     >
       <div className="claim-head">
+        <span className="small muted">{claim.section || index + 1}-бөлік{claim.part && <> · <q id={partId}>{claim.part}</q></>}</span>
         <Badge tone={st.tone}>{st.label}</Badge>
-        <span className="small muted">{claim.section || index + 1}-бөлік</span>
         {selected && <span className="tag tag-focus">Нақтылауға таңдалды</span>}
         {refined && <span className="tag tag-focus">Осы нұсқада нақтыланған бөлік</span>}
       </div>
-      {claim.part && (
-        <p className="claim-part" id={partId}>
-          Сұрақтың бөлігі: <q>{claim.part}</q>
-        </p>
-      )}
       <p className="claim-text" id={`${claimDomId(version, index)}-t`}>
         {claim.text}
       </p>
-      <p className="small muted">{st.hint}</p>
+      <p className="claim-hint small muted">{st.hint}</p>
       {unbacked && <p className="check-note">Сервер бұл тұжырымды расталды деп белгіледі, бірақ дәйексөз бермеді.</p>}
       {claim.status === "conflict" && claim.evidence.length > 1 && (
         <p className="small">Төмендегі нормаларды қатар оқыңыз: олардың қайсысы сіздің жағдайыңызға қолданылатыны мән-жайға байланысты.</p>
@@ -91,6 +88,8 @@ export function ClaimCard({
               inContext={answer.retrieved.length === 0 || retrieved.has(ev.chunk_id)}
               saved={articles?.[ev.doc_id]}
               onOpen={onOpenSource}
+              previewKey={index + "." + i}
+              onPreview={() => onPreview(i)}
             />
           ))}
         </ul>

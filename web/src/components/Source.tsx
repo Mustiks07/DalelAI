@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ArticleSummary, Evidence, Passage } from "../api/types";
 import { loadArticle } from "../state/articles";
-import { sliceCodePoints } from "../lib/codepoints";
+import { quoteMatches } from "../lib/evidenceAudit";
 import { actStatus, formatDate } from "../lib/labels";
 import { href } from "../lib/router";
 import { Icon } from "./Icon";
@@ -48,27 +48,25 @@ export interface EvidenceInfo {
  * the server's quote with the original text at the given code point range.
  */
 export function useEvidenceInfo(ev: Evidence, saved?: ArticleSummary): EvidenceInfo {
-  const [info, setInfo] = useState<EvidenceInfo>(() => ({
-    title: saved?.title ?? null,
-    actTitle: saved?.act_title_ru ?? null,
-    meta: saved ?? null,
-    check: "pending",
-  }));
+  const [result, setResult] = useState<{ evidence: Evidence; info: EvidenceInfo }>();
+  const pending: EvidenceInfo = {
+    title: saved?.title ?? null, actTitle: saved?.act_title_ru ?? null, meta: saved ?? null, check: "pending",
+  };
   useEffect(() => {
     let alive = true;
     loadArticle(ev.doc_id).then(
       (a) => {
         if (!alive) return;
-        const slice = sliceCodePoints(a.text, ev.start, ev.end);
-        setInfo({ title: a.title, actTitle: a.act_title_ru, meta: a, check: slice === ev.quote ? "ok" : "mismatch" });
+        const matches = a.doc_id === ev.doc_id && quoteMatches(a.text, ev);
+        setResult({ evidence: ev, info: { title: a.title, actTitle: a.act_title_ru, meta: a, check: matches ? "ok" : "mismatch" } });
       },
-      () => alive && setInfo((i) => ({ ...i, check: "unavailable" })),
+      () => { if (alive) setResult({ evidence: ev, info: {
+        title: saved?.title ?? null, actTitle: saved?.act_title_ru ?? null, meta: saved ?? null, check: "unavailable",
+      } }); },
     );
-    return () => {
-      alive = false;
-    };
-  }, [ev.doc_id, ev.start, ev.end, ev.quote]);
-  return info;
+    return () => { alive = false; };
+  }, [ev, saved]);
+  return result?.evidence === ev ? result.info : pending;
 }
 
 export function EvidenceItem({
@@ -76,12 +74,16 @@ export function EvidenceItem({
   from,
   inContext,
   saved,
+  previewKey,
+  onPreview,
   onOpen,
 }: {
   ev: Evidence;
   from: string;
   inContext: boolean;
   saved?: ArticleSummary;
+  previewKey: string;
+  onPreview: () => void;
   onOpen?: () => void;
 }) {
   const info = useEvidenceInfo(ev, saved);
@@ -89,7 +91,7 @@ export function EvidenceItem({
     <li>
       <span className="law-label">Заң мәтіні</span>
       <blockquote className="quote" lang="kk">
-        {ev.quote}
+        {info.check === "ok" ? <mark>{ev.quote}</mark> : ev.quote}
       </blockquote>
       <div className="source-line">
         <span>
@@ -115,6 +117,7 @@ export function EvidenceItem({
         </p>
       )}
       <div className="claim-actions">
+        <button type="button" className="btn btn-small" data-citation-card={previewKey} onClick={onPreview}>Дереккөзді қарау</button>
         <a
           className="btn btn-small"
           href={sourceHref({ docId: ev.doc_id, start: ev.start, end: ev.end, from })}
