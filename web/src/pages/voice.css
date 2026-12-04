@@ -1,0 +1,18 @@
+.ask-voice-control, .ask-voice-stop {
+  height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; color: var(--accent); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; cursor: pointer;
+}
+.ask-voice-control { width: 40px; }
+.ask-voice-control:hover, .ask-voice-stop:hover { background: var(--accent-soft); }
+.ask-voice-stop { padding: 0 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.voice-stop-square { width: 10px; height: 10px; border-radius: 2px; background: var(--err); }
+.voice-message { font-size: 13px; line-height: 18px; color: var(--ink-2); }
+.voice-message:not(:empty) { margin-top: 8px; }
+@media (max-width: 700px) {
+  .ask-voice-control, .ask-voice-stop { min-height: 44px; }
+  .ask-voice-control { width: 44px; }
+  .ask-composer-row:has(.ask-voice-stop, .ask-count) .ask-note span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+}

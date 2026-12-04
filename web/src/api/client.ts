@@ -126,6 +126,12 @@ const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
 
 export const api = {
   health: (signal?: AbortSignal) => request<Health>("/health", { signal }),
+  voiceStatus: (signal?: AbortSignal) => request<{
+    ready: boolean; language: string; model: string; max_seconds: number; sample_rate_hz: number
+  }>("/voice/status", { signal }),
+  transcribe: (wav: Blob, signal?: AbortSignal) => request<{text: string; language: string; model: string}>(
+    "/voice/transcribe", {method: "POST", headers: {"Content-Type": "audio/wav"}, body: wav, signal},
+  ),
 
   catalog: (q: string, offset: number, limit: number, signal?: AbortSignal, status?: "all" | "active" | "repealed") =>
     request<CatalogPage>(
