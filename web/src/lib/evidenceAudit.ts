@@ -15,7 +15,9 @@ export function eventWindow(day: string, meta: ArticleSummary): string {
   if (first && day < first) return "Оқиға корпустағы басталу күнінен бұрын.";
   if (last && day > last) return "Оқиға корпустағы аяқталу күнінен кейін.";
   if (day === last || day === first) return "Оқиға корпустағы шекаралық күнге сәйкес келеді.";
-  if (!first || !last) return "Корпуста мерзімнің екі шегі де көрсетілмеген.";
+  if (!first && !last) return "Корпуста мерзімнің басталу және аяқталу күндері көрсетілмеген.";
+  if (!first) return "Корпуста мерзімнің басталу күні көрсетілмеген.";
+  if (!last) return "Корпуста мерзімнің аяқталу күні көрсетілмеген.";
   return "Оқиға корпуста көрсетілген екі күннің арасында.";
 }
 
