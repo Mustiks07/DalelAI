@@ -37,6 +37,7 @@ export function sourceHref({ docId, start, end, from }: SourceLink): string {
 export type QuoteCheck = "pending" | "ok" | "mismatch" | "unavailable";
 
 export interface EvidenceInfo {
+  article: string | null;
   title: string | null;
   actTitle: string | null;
   meta: Meta | null;
@@ -50,7 +51,7 @@ export interface EvidenceInfo {
 export function useEvidenceInfo(ev: Evidence, saved?: ArticleSummary): EvidenceInfo {
   const [result, setResult] = useState<{ evidence: Evidence; info: EvidenceInfo }>();
   const pending: EvidenceInfo = {
-    title: saved?.title ?? null, actTitle: saved?.act_title_ru ?? null, meta: saved ?? null, check: "pending",
+    article: saved?.article ?? null, title: saved?.title ?? null, actTitle: saved?.act_title_ru ?? null, meta: saved ?? null, check: "pending",
   };
   useEffect(() => {
     let alive = true;
@@ -58,10 +59,10 @@ export function useEvidenceInfo(ev: Evidence, saved?: ArticleSummary): EvidenceI
       (a) => {
         if (!alive) return;
         const matches = a.doc_id === ev.doc_id && quoteMatches(a.text, ev);
-        setResult({ evidence: ev, info: { title: a.title, actTitle: a.act_title_ru, meta: a, check: matches ? "ok" : "mismatch" } });
+        setResult({ evidence: ev, info: { article: a.article, title: a.title, actTitle: a.act_title_ru, meta: a, check: matches ? "ok" : "mismatch" } });
       },
       () => { if (alive) setResult({ evidence: ev, info: {
-        title: saved?.title ?? null, actTitle: saved?.act_title_ru ?? null, meta: saved ?? null, check: "unavailable",
+        article: saved?.article ?? null, title: saved?.title ?? null, actTitle: saved?.act_title_ru ?? null, meta: saved ?? null, check: "unavailable",
       } }); },
     );
     return () => { alive = false; };
@@ -93,19 +94,6 @@ export function EvidenceItem({
       <blockquote className="quote" lang="kk">
         {info.check === "ok" ? <mark>{ev.quote}</mark> : ev.quote}
       </blockquote>
-      <div className="source-line">
-        <span>
-          {info.title ? <strong style={{ color: "var(--ink-2)" }}>{info.title}</strong> : null}
-          {info.actTitle ? (
-            <>
-              {" · "}
-              <span lang="ru">{info.actTitle}</span>
-            </>
-          ) : null}
-        </span>
-        <code>{ev.chunk_id}</code>
-        {info.meta && <SourceTags meta={info.meta} showDates={false} />}
-      </div>
       {info.check === "mismatch" && (
         <p className="check-note" role="note">
           Назар аударыңыз: дәйексөз бастапқы мәтіннің көрсетілген аралығымен сәйкес келмейді.
@@ -116,17 +104,31 @@ export function EvidenceItem({
           Назар аударыңыз: бұл үзінді модельге берілген контексте жоқ.
         </p>
       )}
-      <div className="claim-actions">
-        <button type="button" className="btn btn-small" data-citation-card={previewKey} onClick={onPreview}>Дереккөзді қарау</button>
+      <div className="source-evidence-bar">
+        <details className="evidence-provenance"><summary>{info.article ? info.article + "-бап · " : ""}Дерек туралы</summary>
+          <div className="source-line">
+            <span>
+              {info.title ? <strong style={{ color: "var(--ink-2)" }}>{info.title}</strong> : null}
+              {info.actTitle ? (
+                <>
+                  {" · "}
+                  <span lang="ru">{info.actTitle}</span>
+                </>
+              ) : null}
+            </span>
+            <code>{ev.chunk_id}</code>
+            {info.meta && <SourceTags meta={info.meta} showDates={false} />}
+          </div>
+          {info.check === "ok" && <span className="small muted">Дәйексөз бастапқы мәтінмен дәл сәйкес</span>}
+        </details>
+        <button type="button" className="card-preview" data-citation-card={previewKey} onClick={onPreview}>Дереккөзді қарау</button>
         <a
-          className="btn btn-small"
+          className="card-full-link" aria-label="Негізін ашу" title="Негізін ашу"
           href={sourceHref({ docId: ev.doc_id, start: ev.start, end: ev.end, from })}
           onClick={onOpen}
         >
           <Icon name="open" size={16} />
-          Негізін ашу
         </a>
-        {info.check === "ok" && <span className="small muted">Дәйексөз бастапқы мәтінмен дәл сәйкес</span>}
       </div>
     </li>
   );

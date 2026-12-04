@@ -35,16 +35,29 @@ function DrawerArticle({ article, ev }: { article: Article; ev: Evidence }) {
   const matches = article.doc_id === ev.doc_id && quoteMatches(article.text, ev);
   const blocks = split ? displayBlocks(article.text) : [{ from: 0, to: article.text.length, kind: "plain" }];
   const jump = () => {
-    const container = area.current;
-    const mark = container?.querySelector("mark");
+    const container = area.current?.closest<HTMLElement>(".drawer-scroll");
+    const mark = area.current?.querySelector("mark");
     if (!container || !mark) return;
     const top = mark.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
-    container.scrollTop = Math.max(0, top - Math.min(36, container.clientHeight / 6));
+    const context = Math.min(76, container.clientHeight / 5);
+    container.scrollTop = Math.max(0, top - context);
   };
   useLayoutEffect(() => {
     if (!range) return;
-    const frame = requestAnimationFrame(jump);
-    return () => cancelAnimationFrame(frame);
+    const pane = area.current!.closest<HTMLElement>(".drawer-scroll")!;
+    let follow = true;
+    const recenter = () => { if (follow) jump(); };
+    const stop = () => { follow = false; };
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    const frame = requestAnimationFrame(recenter);
+    // Local typefaces can finish loading after a deep range has been positioned.
+    document.fonts.ready.then(recenter);
+    for (const event of events) pane.addEventListener(event, stop, {passive: true});
+    return () => {
+      stop();
+      cancelAnimationFrame(frame);
+      for (const event of events) pane.removeEventListener(event, stop);
+    };
   }, [article.doc_id, ev.start, ev.end, split]);
   return <>
     <p className="drawer-act" lang="ru">{article.act_title_ru}</p>
@@ -64,7 +77,7 @@ function DrawerArticle({ article, ev }: { article: Article; ev: Evidence }) {
       </div>
       {range && <button className="link-button" onClick={jump}>Үзіндіге өту</button>}
     </div>
-    <div ref={area} className="drawer-law" data-check={matches ? "match" : "different"} lang="kk" tabIndex={0} role="region" aria-label="Баптың түпнұсқа мәтіні">{blocks.map(b => <p key={b.from} className={`law-${b.kind}`}>
+    <div ref={area} className="drawer-law" data-check={matches ? "match" : "different"} lang="kk">{blocks.map(b => <p key={b.from} className={`law-${b.kind}`}>
       {pieces(b.from, b.to, range, null).map(p => p.mark
         ? <mark className="hl" key={p.from}>{article.text.slice(p.from, p.to)}</mark>
         : <span key={p.from}>{article.text.slice(p.from, p.to)}</span>)}
@@ -122,23 +135,36 @@ export function SourceDrawer({ sources, index, onSelect, onClose }: {
         if (event.pointerType !== "touch" || !event.isPrimary || (event.target as Element).closest("button") ||
           !window.matchMedia("(max-width: 700px)").matches) return;
         swipe.current = { x: event.clientX, y: event.clientY, pointer: event.pointerId };
+        ref.current!.classList.add("is-dragging");
         event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={event => {
+        const start = swipe.current;
+        if (!start || event.pointerId !== start.pointer) return;
+        const dy = Math.max(0, event.clientY - start.y);
+        ref.current!.style.transform = `translateY(${dy}px)`;
       }}
       onPointerUp={event => {
         const start = swipe.current;
         swipe.current = null;
         if (!start || event.pointerId !== start.pointer) return;
+        ref.current!.classList.remove("is-dragging");
+        ref.current!.style.removeProperty("transform");
         const dy = event.clientY - start.y;
         if (dy >= 64 && dy > 1.5 * Math.abs(event.clientX - start.x)) onClose();
       }}
-      onPointerCancel={() => { swipe.current = null; }}>
+      onPointerCancel={() => {
+        swipe.current = null;
+        ref.current!.classList.remove("is-dragging");
+        ref.current!.style.removeProperty("transform");
+      }}>
     <div className="drawer-grip" aria-hidden="true" />
     <header className="drawer-nav"><span aria-live="polite">Дереккөз · {index + 1} / {sources.length}</span>
       <div><button type="button" aria-label="Алдыңғы дереккөз" disabled={!index} onClick={() => onSelect(sources[index - 1]!)}>‹</button>
         <button type="button" aria-label="Келесі дереккөз" disabled={index + 1 === sources.length} onClick={() => onSelect(sources[index + 1]!)}>›</button>
         <button type="button" aria-label="Дереккөзді жабу" onClick={onClose}>×</button></div></header>
     </div>
-    <div className="drawer-scroll" ref={scroller}><DrawerContent key={item.key} item={item} /></div>
+    <div className="drawer-scroll" ref={scroller} tabIndex={0} role="region" aria-label="Баптың түпнұсқа мәтіні"><DrawerContent key={item.key} item={item} /></div>
     <footer><a className="btn" href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: item.from + ".panel" })}>
       <Icon name="open" size={16} /> Бапты толық ашу</a></footer>
   </dialog>;

@@ -9,7 +9,7 @@ import { ClaimCard, claimDomId, needsClarification, shownClaimStatus } from "../
 import { CitationChip, SourceDrawer, type CaseSource } from "../components/SourceDrawer";
 import "./CaseSource.css";
 import { PassageItem } from "../components/Source";
-import { Badge, Banner, ErrorPanel } from "../components/Status";
+import { Badge, ErrorPanel } from "../components/Status";
 import { DiffText } from "../components/DiffText";
 import { Icon } from "../components/Icon";
 import { questionLengthError } from "../lib/question";
@@ -89,10 +89,6 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
   return (
     <div className={`case-workspace${active >= 0 ? " case-source-open" : ""}`}>
     <div className="case-column">
-      <p className="case-edition">
-        {versionLabel(current.index, current.basedOn)} · {formatDateTime(current.createdAt)}
-        {c.imported ? " · файлдан ашылған анықтама" : ""}
-      </p>
       <h1 className="visually-hidden" tabIndex={-1} data-page-heading>
         Жағдайыңыз бойынша жауап
       </h1>
@@ -117,15 +113,6 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
         </nav>
       )}
 
-      {c.imported && (
-        <Banner tone="neutral" title="Сақталған анықтама">
-          <p className="small">
-            Бұл анықтама «{c.imported.fileName}» файлынан ашылды ({formatDateTime(c.imported.savedAt)} сақталған). Тұжырымдар мен
-            дәйексөздер сол кездегі күйінде көрсетілген және қайта есептелмейді.
-          </p>
-        </Banner>
-      )}
-
       <div className="case-layout">
         <div className="stack">
           <section className="case-question" aria-labelledby="situation-h">
@@ -142,6 +129,11 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
             )}
           </section>
 
+          {c.imported && <details className="case-archive">
+            <summary><span>Сақталған анықтама</span></summary>
+            <p>Бұл анықтама «{c.imported.fileName}» файлынан ашылды ({formatDateTime(c.imported.savedAt)} сақталған).
+              Тұжырымдар мен дәйексөздер сол кездегі күйінде көрсетілген және қайта есептелмейді.</p>
+          </details>}
           {current.refined && <RefinedPartBanner c={c} v={current} onShowClaim={showClaim} />}
 
           <AnswerSection
@@ -171,6 +163,8 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
           )}
 
           {!c.imported && (
+            <details className="case-refine-disclosure" open={current.answer.state !== "pending" || undefined}>
+            <summary hidden={current.answer.state !== "pending"}>Мән-жайды нақтылау</summary>
             <RefineForm
               key={`${c.id}:${current.index}`}
               c={c}
@@ -180,14 +174,19 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
               onClearFocus={() => setPartFocus(null)}
               onShowClaim={showClaim}
             />
+            </details>
           )}
         </div>
 
-        <aside className="case-details" aria-label="Әрекеттер мен мәліметтер">
+        <aside hidden={!answer} className="case-details" aria-label="Әрекеттер мен мәліметтер">
           <a href={href("/")}>Жаңа сұрақ</a>
           {answer && st && (
             <details className="disclosure small">
               <summary>Техникалық мәліметтер</summary>
+              <p className="case-edition">
+                {versionLabel(current.index, current.basedOn)} · {formatDateTime(current.createdAt)}
+                {c.imported ? " · файлдан ашылған анықтама" : ""}
+              </p>
               <dl className="meta">
                 <dt>Нәтиже</dt>
                 <dd>{st.label}</dd>
@@ -421,7 +420,7 @@ function FoundPassages({
   const s = v.search;
   const cited = new Set(answer?.citations ?? []);
   const given = new Set(answer?.retrieved ?? []);
-  const open = v.answer.state !== "done";
+  const open = v.answer.state === "error";
   if (s.state === "idle") return null;
   return (
     <details className="disclosure card" open={open || undefined} id={`found-${v.index}`}>
