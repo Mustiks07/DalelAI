@@ -87,7 +87,7 @@ export function errorText(e: ApiErrorInfo): { title: string; body: string } {
     case "network":
       return {
         title: "Жергілікті сервер жауап бермейді",
-        body: "Дәлел серверінің (127.0.0.1:8070) іске қосылғанын тексеріп, қайталаңыз.",
+        body: "Қолданбаның жергілікті сервері іске қосылғанын тексеріп, қайталаңыз.",
       };
     case "aborted":
       return e.code === "interrupted"

@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
+from unittest.mock import Mock
 
 from dalel.answer import AnswerService, blocks
 from dalel.contracts import Article, ArticleSummary, Passage
@@ -272,6 +273,17 @@ class AnswerTests(unittest.TestCase):
 
 
 class HTTPTests(unittest.TestCase):
+    def test_windows_disconnect_while_writing_headers_or_body(self):
+        handler_type = handler_for(WebApp(AnswerService(TestIndex(), TestModel()), None))
+        for stage in ("headers", "body"):
+            with self.subTest(stage=stage):
+                handler = Mock(command="GET", close_connection=False)
+                write = handler.end_headers if stage == "headers" else handler.wfile.write
+                write.side_effect = ConnectionAbortedError(10053, "client disconnected")
+                handler_type._send(handler, 200, b"article", "text/plain")
+                self.assertTrue(handler.close_connection)
+                handler.send_response.assert_called_once_with(200)
+
     def test_routes_static_and_errors_over_http(self):
         with tempfile.TemporaryDirectory() as directory:
             dist = Path(directory)

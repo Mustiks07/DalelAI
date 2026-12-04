@@ -96,6 +96,48 @@ def focus(section):
     return sentences[-1] if sentences else section
 
 
+def repair_sections(items, sections, units):
+    """Resolve an isolated duplicate section only with distinct local evidence on both sides."""
+    if len(sections) < 2:
+        return {}
+    count = Counter(item.get("section") for item in items if isinstance(item, dict) and type(item.get("section")) is int)
+    vacant = [i for i in range(1, len(sections) + 1) if i not in count]
+    if not vacant or all(n < 2 for n in count.values()):
+        return {}
+    topics = [set(terms(focus(s))) for s in sections]
+    anchors = [t - set().union(*[u for j, u in enumerate(topics) if i != j]) for i, t in enumerate(topics)]
+    scores, labels = {}, {}
+    for i, item in enumerate(items):
+        if not isinstance(item, dict) or item.get("status") != "supported":
+            continue
+        refs = item.get("refs")
+        if not isinstance(refs, list) or len(refs) != 1 or not isinstance(refs[0], str) or refs[0] not in units:
+            continue
+        if not isinstance(item.get("text"), str) or not isinstance(item.get("part"), str):
+            continue
+        agreement = set(terms(item["text"])) & set(terms(units[refs[0]].quote))
+        scores[i] = [len(agreement & anchor) for anchor in anchors]
+        labels[i] = set(terms(item["part"]))
+    proposals = {}
+    for i, overlap in scores.items():
+        old = items[i].get("section")
+        if type(old) is not int or not 1 <= old <= len(sections) or count[old] < 2:
+            continue
+        target = max(range(len(sections)), key=overlap.__getitem__)
+        if target + 1 not in vacant or not labels[i] & anchors[target]:
+            continue
+        runner_up = max(value for j, value in enumerate(overlap) if j != target)
+        if overlap[target] < 2 or overlap[target] < runner_up + 2:
+            continue
+        # Leave a distinct, independently grounded claim in the originally declared section.
+        if any(j != i and items[j].get("section") == old and other[old - 1] >= 2
+               and other[old - 1] > max(v for k, v in enumerate(other) if k != old - 1)
+               for j, other in scores.items()):
+            proposals[i] = target + 1
+    proposed = Counter(proposals.values())
+    return {i: target for i, target in proposals.items() if proposed[target] == 1}
+
+
 @dataclass(frozen=True)
 class Match:
     key: str
