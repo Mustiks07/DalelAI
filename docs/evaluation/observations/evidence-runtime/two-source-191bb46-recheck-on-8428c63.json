@@ -1,0 +1,513 @@
+{
+  "kind": "recheck_of_archived_claims",
+  "new_model_calls": 0,
+  "directory": "docs/evaluation/observations/two-source-191bb46",
+  "rows": [
+    {
+      "case": "holiday",
+      "variant": "full",
+      "input": "docs/evaluation/observations/two-source-191bb46/holiday/full.json",
+      "input_sha256": "a0fea141e8c69587aa54b64f12b9025726c8b81a6e087800d6d83fdf41f19aad",
+      "sent": [
+        "K1500000414:85#0",
+        "K030000442_:62#4",
+        "K1500000414:109#0",
+        "K070000251_:122#0"
+      ],
+      "archive": {
+        "score": {
+          "supported_with_control_quote": {
+            "choice": true,
+            "minimum": true
+          },
+          "correct": true
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Жұмыс істеген мереке немесе демалыс күніне жұмыскердің қалауы бойынша басқа демалыс күні беріледі.",
+            "evidence": [
+              "K1500000414:85[502,676)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "supported",
+            "text": "Ақы төленетін жағдайда жұмыскердің күндік немесе сағаттық мөлшерлемесіне сәйкес бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+            "evidence": [
+              "K1500000414:109[0,289)"
+            ]
+          }
+        ],
+        "status": "complete",
+        "llm_calls": 1,
+        "latency_s": 77.562
+      },
+      "recheck": {
+        "score": {
+          "supported_with_control_quote": {
+            "choice": true,
+            "minimum": true
+          },
+          "correct": true
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Жұмыс істеген мереке немесе демалыс күніне жұмыскердің қалауы бойынша басқа демалыс күні беріледі.",
+            "evidence": [
+              "K1500000414:85[502,676)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "supported",
+            "text": "Ақы төленетін жағдайда жұмыскердің күндік немесе сағаттық мөлшерлемесіне сәйкес бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+            "evidence": [
+              "K1500000414:109[0,289)"
+            ]
+          }
+        ],
+        "status": "complete",
+        "identical_claims": true,
+        "unmapped_evidence": [],
+        "model_calls": 0,
+        "stub_calls": 1
+      }
+    },
+    {
+      "case": "holiday",
+      "variant": "reduced",
+      "input": "docs/evaluation/observations/two-source-191bb46/holiday/reduced.json",
+      "input_sha256": "3174ae531df0995d922dda927f31f19366ff5023cadedb7219d33507c3d41015",
+      "sent": [
+        "K1500000414:85#0",
+        "K030000442_:62#4",
+        "K070000251_:122#0"
+      ],
+      "archive": {
+        "score": {
+          "removed": "minimum",
+          "kept": "choice",
+          "exclude": [
+            "K1500000414:109#0"
+          ],
+          "correct_partial": true,
+          "kept_supported": true,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+            "evidence": [
+              "K1500000414:85[502,676)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "missing",
+            "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+            "evidence": []
+          }
+        ],
+        "status": "partial",
+        "llm_calls": 1,
+        "latency_s": 71.5
+      },
+      "recheck": {
+        "score": {
+          "removed": "minimum",
+          "kept": "choice",
+          "exclude": [
+            "K1500000414:109#0"
+          ],
+          "correct_partial": true,
+          "kept_supported": true,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+            "evidence": [
+              "K1500000414:85[502,676)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "missing",
+            "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+            "evidence": []
+          }
+        ],
+        "status": "partial",
+        "identical_claims": true,
+        "unmapped_evidence": [],
+        "model_calls": 0,
+        "stub_calls": 1
+      }
+    },
+    {
+      "case": "holiday",
+      "variant": "reverse",
+      "input": "docs/evaluation/observations/two-source-191bb46/holiday/reverse.json",
+      "input_sha256": "ef8116a82b1fa2c6d301ee76712e23f1d1ac88bf2dd9d36cf112fb8d346b640f",
+      "sent": [
+        "K030000442_:62#4",
+        "K1500000414:109#0",
+        "K070000251_:122#0"
+      ],
+      "archive": {
+        "score": {
+          "removed": "choice",
+          "kept": "minimum",
+          "exclude": [
+            "K1500000414:85#0"
+          ],
+          "correct_partial": false,
+          "kept_supported": false,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [
+            "removed_section_has_no_assertion"
+          ],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Еңбек немесе ұжымдық шарттардың және (немесе) жұмыс беруші актісінің талаптарына сәйкес жоғарылатылған мөлшерде ақы төленеді.",
+            "evidence": [
+              "K1500000414:109[0,289)"
+            ]
+          },
+          {
+            "section": 1,
+            "status": "missing",
+            "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+            "evidence": []
+          },
+          {
+            "section": 2,
+            "status": "conditional",
+            "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+            "evidence": [
+              "K1500000414:109[0,289)"
+            ]
+          }
+        ],
+        "status": "partial",
+        "llm_calls": 2,
+        "latency_s": 170.875
+      },
+      "recheck": {
+        "score": {
+          "removed": "choice",
+          "kept": "minimum",
+          "exclude": [
+            "K1500000414:85#0"
+          ],
+          "correct_partial": false,
+          "kept_supported": false,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "missing",
+            "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+            "evidence": []
+          },
+          {
+            "section": 2,
+            "status": "conditional",
+            "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+            "evidence": [
+              "K1500000414:109[0,289)"
+            ]
+          }
+        ],
+        "status": "partial",
+        "identical_claims": false,
+        "unmapped_evidence": [],
+        "model_calls": 0,
+        "stub_calls": 1
+      }
+    },
+    {
+      "case": "marriage",
+      "variant": "full",
+      "input": "docs/evaluation/observations/two-source-191bb46/marriage/full.json",
+      "input_sha256": "521ac010532eb1360695db030a2678ba0fbd7b685234267e4df4a9b9f537ee10",
+      "sent": [
+        "K1100000518:31#0",
+        "K1100000518:13#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "archive": {
+        "score": {
+          "supported_with_control_quote": {
+            "presence": true,
+            "surname": true
+          },
+          "correct": true
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+            "evidence": [
+              "K1100000518:13[0,163)",
+              "K1100000518:13[164,645)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "supported",
+            "text": "Ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қала алады.",
+            "evidence": [
+              "K1100000518:31[0,271)"
+            ]
+          }
+        ],
+        "status": "complete",
+        "llm_calls": 1,
+        "latency_s": 74.797
+      },
+      "recheck": {
+        "score": {
+          "supported_with_control_quote": {
+            "presence": true,
+            "surname": true
+          },
+          "correct": true
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+            "evidence": [
+              "K1100000518:13[0,163)",
+              "K1100000518:13[164,645)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "supported",
+            "text": "Ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қала алады.",
+            "evidence": [
+              "K1100000518:31[0,271)"
+            ]
+          }
+        ],
+        "status": "complete",
+        "identical_claims": true,
+        "unmapped_evidence": [],
+        "model_calls": 0,
+        "stub_calls": 1
+      }
+    },
+    {
+      "case": "marriage",
+      "variant": "reduced",
+      "input": "docs/evaluation/observations/two-source-191bb46/marriage/reduced.json",
+      "input_sha256": "c19a10a03351fc660a5f1b8c45a9a3ff9fd0da717d438046be16835d63711741",
+      "sent": [
+        "K1100000518:13#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "archive": {
+        "score": {
+          "removed": "surname",
+          "kept": "presence",
+          "exclude": [
+            "K1100000518:31#0"
+          ],
+          "correct_partial": true,
+          "kept_supported": true,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+            "evidence": [
+              "K1100000518:13[0,163)",
+              "K1100000518:13[164,645)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "missing",
+            "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+            "evidence": []
+          }
+        ],
+        "status": "partial",
+        "llm_calls": 1,
+        "latency_s": 82.109
+      },
+      "recheck": {
+        "score": {
+          "removed": "surname",
+          "kept": "presence",
+          "exclude": [
+            "K1100000518:31#0"
+          ],
+          "correct_partial": true,
+          "kept_supported": true,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+            "evidence": [
+              "K1100000518:13[0,163)",
+              "K1100000518:13[164,645)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "missing",
+            "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+            "evidence": []
+          }
+        ],
+        "status": "partial",
+        "identical_claims": true,
+        "unmapped_evidence": [],
+        "model_calls": 0,
+        "stub_calls": 1
+      }
+    },
+    {
+      "case": "marriage",
+      "variant": "reverse",
+      "input": "docs/evaluation/observations/two-source-191bb46/marriage/reverse.json",
+      "input_sha256": "50dd3a3016c6c19d83ad693ba089b5ad705d272867551506da789af9ac0383df",
+      "sent": [
+        "K1100000518:31#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "archive": {
+        "score": {
+          "removed": "presence",
+          "kept": "surname",
+          "exclude": [
+            "K1100000518:13#0"
+          ],
+          "correct_partial": false,
+          "kept_supported": false,
+          "removed_supported": false,
+          "gap_marked": false,
+          "status": "complete",
+          "failed_checks": [
+            "removed_section_has_no_assertion"
+          ],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+            "evidence": [
+              "K1100000518:31[0,271)"
+            ]
+          },
+          {
+            "section": 1,
+            "status": "supported",
+            "text": "Неке қию кезінде тегі өзгерген жағдайда азамат бір ай мерзімде жеке басын куәландыратын құжаттарды ауыстыруға міндетті.",
+            "evidence": [
+              "K1100000518:31[400,563)"
+            ]
+          },
+          {
+            "section": 2,
+            "status": "supported",
+            "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз жеткізілгенде берілуі мүмкін.",
+            "evidence": [
+              "K1100000518:246[300,425)"
+            ]
+          }
+        ],
+        "status": "complete",
+        "llm_calls": 1,
+        "latency_s": 85.922
+      },
+      "recheck": {
+        "score": {
+          "removed": "presence",
+          "kept": "surname",
+          "exclude": [
+            "K1100000518:13#0"
+          ],
+          "correct_partial": true,
+          "kept_supported": true,
+          "removed_supported": false,
+          "gap_marked": true,
+          "status": "partial",
+          "failed_checks": [],
+          "answer_problems": []
+        },
+        "claims": [
+          {
+            "section": 1,
+            "status": "missing",
+            "text": "Берілген үзінділерде бұл бөлікке тікелей жауап беретін норма жоқ: табылған ереже сұрақтың басқа бөлігіне қатысты.",
+            "evidence": []
+          },
+          {
+            "section": 2,
+            "status": "supported",
+            "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+            "evidence": [
+              "K1100000518:31[0,271)"
+            ]
+          }
+        ],
+        "status": "partial",
+        "identical_claims": false,
+        "unmapped_evidence": [],
+        "model_calls": 0,
+        "stub_calls": 1
+      }
+    }
+  ]
+}

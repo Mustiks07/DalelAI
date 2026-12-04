@@ -1,0 +1,13 @@
+{
+  "commit": "191bb4693911c82ebe78a8549739df57dfc8ab85",
+  "utc": "2026-12-04T17:00:03.468273+00:00",
+  "selected_ids": [
+    "D-019",
+    "D-019_nokz"
+  ],
+  "case": "marriage",
+  "unknown": "Менің атым Меруерт Қанатқызы. Қонақүйдегі брондау нөмірім қандай?",
+  "cpu_only": true,
+  "model": "qwen3.5:4b-q4_K_M",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04"
+}

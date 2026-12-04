@@ -1,0 +1,532 @@
+{
+ "description": "SYNTHETIC semantic controls in Kazakh. Sources, questions and model outputs are invented test inputs, unrelated to D-019 or the dev set; no Ollama. Evaluator-only. Expectations fixed before the logic change. 'correct' cases must survive (false refusal otherwise); 'faulty' cases must not stay supported as generated.",
+ "units": {
+  "cp.proc": {
+   "doc_id": "CTRL:cp.proc",
+   "start": 0,
+   "end": 77,
+   "quote": "Өтінішті қарау мерзімі ол тіркелген күннен бастап он бес жұмыс күнін құрайды.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "cp.cond": {
+   "doc_id": "CTRL:cp.cond",
+   "start": 0,
+   "end": 83,
+   "quote": "Жәрдемақы тағайындау үшін өтініш берушінің кемінде алты ай еңбек өтілі болуы қажет.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "ae.ban": {
+   "doc_id": "CTRL:ae.ban",
+   "start": 0,
+   "end": 63,
+   "quote": "Жүкті әйелдерді түнгі уақыттағы жұмысқа тартуға тыйым салынады.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "ae.general": {
+   "doc_id": "CTRL:ae.general",
+   "start": 0,
+   "end": 81,
+   "quote": "Жұмыскердің жазбаша келісімімен оны түнгі уақыттағы жұмысқа тартуға жол беріледі.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "ap.hours": {
+   "doc_id": "CTRL:ap.hours",
+   "start": 0,
+   "end": 64,
+   "quote": "Жұмыс уақытының ұзақтығы тәулігіне он екі сағаттан аспауға тиіс.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "ap.pay": {
+   "doc_id": "CTRL:ap.pay",
+   "start": 0,
+   "end": 38,
+   "quote": "Жалақы айына кемінде бір рет төленеді.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "as.decide": {
+   "doc_id": "CTRL:as.decide",
+   "start": 0,
+   "end": 82,
+   "quote": "Жер учаскесін беру туралы өтінішті аудандық әкімдік қарайды және шешім қабылдайды.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "as.apply": {
+   "doc_id": "CTRL:as.apply",
+   "start": 0,
+   "end": 58,
+   "quote": "Өтінішті жер учаскесін алуға ниет білдірген азамат береді.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "fm.free": {
+   "doc_id": "CTRL:fm.free",
+   "start": 0,
+   "end": 80,
+   "quote": "Мемлекет кепілдік берген заң көмегі мүгедектігі бар адамдарға тегін көрсетіледі.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "fm.other": {
+   "doc_id": "CTRL:fm.other",
+   "start": 0,
+   "end": 36,
+   "quote": "Адвокаттың қызметі заңмен реттеледі.",
+   "title": "Бақылау",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  }
+ },
+ "cases": [
+  {
+   "id": "cp-good",
+   "class": "condition_procedure",
+   "truth": "correct",
+   "question": "Жәрдемақы алу үшін қандай шарт қажет?",
+   "context": [
+    "cp.proc",
+    "cp.cond"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жәрдемақы шарты",
+     "units": [
+      "cp.cond"
+     ],
+     "status": "supported",
+     "text": "Жәрдемақы алу үшін кемінде алты ай еңбек өтілі қажет."
+    }
+   ],
+   "expected": "supported:cp.cond"
+  },
+  {
+   "id": "cp-paraphrase",
+   "class": "condition_procedure",
+   "truth": "correct",
+   "question": "Жәрдемақы алу үшін қандай шарт қажет?",
+   "context": [
+    "cp.proc",
+    "cp.cond"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жәрдемақы шарты",
+     "units": [
+      "cp.cond"
+     ],
+     "status": "supported",
+     "text": "Алты айдан кем емес еңбек өтілі болса, жәрдемақы тағайындалады."
+    }
+   ],
+   "expected": "supported:cp.cond"
+  },
+  {
+   "id": "cp-wrong-unit",
+   "class": "condition_procedure",
+   "truth": "faulty",
+   "question": "Жәрдемақы алу үшін қандай шарт қажет?",
+   "context": [
+    "cp.proc",
+    "cp.cond"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жәрдемақы шарты",
+     "units": [
+      "cp.proc"
+     ],
+     "status": "supported",
+     "text": "Жәрдемақы алу үшін кемінде алты ай еңбек өтілі қажет."
+    }
+   ],
+   "expected": "supported:cp.cond"
+  },
+  {
+   "id": "cp-invented",
+   "class": "condition_procedure",
+   "truth": "faulty",
+   "question": "Жәрдемақы алу үшін қандай шарт қажет?",
+   "context": [
+    "cp.proc",
+    "cp.cond"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жәрдемақы шарты",
+     "units": [
+      "cp.proc"
+     ],
+     "status": "supported",
+     "text": "Жәрдемақы алу үшін кемінде бір жыл бойы тұрақты тұрғылықты жерде тіркелу қажет."
+    }
+   ],
+   "expected": "gap"
+  },
+  {
+   "id": "ae-good",
+   "class": "assertion_exception",
+   "truth": "correct",
+   "question": "Жүкті әйелді түнгі жұмысқа тартуға бола ма?",
+   "context": [
+    "ae.ban",
+    "ae.general"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "түнгі жұмыс",
+     "units": [
+      "ae.ban"
+     ],
+     "status": "supported",
+     "text": "Жүкті әйелдерді түнгі жұмысқа тартуға тыйым салынады."
+    }
+   ],
+   "expected": "supported:ae.ban"
+  },
+  {
+   "id": "ae-paraphrase",
+   "class": "assertion_exception",
+   "truth": "correct",
+   "question": "Жүкті әйелді түнгі жұмысқа тартуға бола ма?",
+   "context": [
+    "ae.ban",
+    "ae.general"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "түнгі жұмыс",
+     "units": [
+      "ae.ban"
+     ],
+     "status": "supported",
+     "text": "Жоқ, жүкті әйелді түнгі уақытта жұмысқа тартуға болмайды."
+    }
+   ],
+   "expected": "supported:ae.ban"
+  },
+  {
+   "id": "ae-borrowed-exception",
+   "class": "assertion_exception",
+   "truth": "faulty",
+   "question": "Жүкті әйелді түнгі жұмысқа тартуға бола ма?",
+   "context": [
+    "ae.ban",
+    "ae.general"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "түнгі жұмыс",
+     "units": [
+      "ae.ban"
+     ],
+     "status": "supported",
+     "text": "Жүкті әйелді оның жазбаша келісімімен түнгі жұмысқа тартуға болады."
+    }
+   ],
+   "expected": "quote:ae.ban",
+   "note": "Expectation corrected after the first run on unchanged logic: the existing polarity check already publishes the verbatim prohibition, which is a correct answer."
+  },
+  {
+   "id": "ap-good",
+   "class": "amount_payment",
+   "truth": "correct",
+   "question": "Тәулігіне неше сағаттан артық жұмыс істетуге болмайды?",
+   "context": [
+    "ap.hours",
+    "ap.pay"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жұмыс уақыты",
+     "units": [
+      "ap.hours"
+     ],
+     "status": "supported",
+     "text": "Тәулігіне он екі сағаттан аспауы керек."
+    }
+   ],
+   "expected": "supported:ap.hours"
+  },
+  {
+   "id": "ap-digits",
+   "class": "amount_payment",
+   "truth": "correct",
+   "question": "Тәулігіне неше сағаттан артық жұмыс істетуге болмайды?",
+   "context": [
+    "ap.hours",
+    "ap.pay"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жұмыс уақыты",
+     "units": [
+      "ap.hours"
+     ],
+     "status": "supported",
+     "text": "Тәулігіне 12 сағаттан көп емес."
+    }
+   ],
+   "expected": "supported:ap.hours"
+  },
+  {
+   "id": "ap-omitted-quantity",
+   "class": "amount_payment",
+   "truth": "faulty",
+   "question": "Тәулігіне неше сағаттан артық жұмыс істетуге болмайды?",
+   "context": [
+    "ap.hours",
+    "ap.pay"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жұмыс уақыты",
+     "units": [
+      "ap.hours"
+     ],
+     "status": "conditional",
+     "text": "Ұзақтығы жұмыс режиміне байланысты, оны нақтылау қажет."
+    }
+   ],
+   "expected": "quote:ap.hours"
+  },
+  {
+   "id": "ap-wrong-number",
+   "class": "amount_payment",
+   "truth": "faulty",
+   "question": "Тәулігіне неше сағаттан артық жұмыс істетуге болмайды?",
+   "context": [
+    "ap.hours",
+    "ap.pay"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жұмыс уақыты",
+     "units": [
+      "ap.hours"
+     ],
+     "status": "supported",
+     "text": "Тәулігіне сегіз сағаттан аспайды."
+    }
+   ],
+   "expected": "gap"
+  },
+  {
+   "id": "ap-pay-good",
+   "class": "amount_payment",
+   "truth": "correct",
+   "question": "Жалақы айына неше рет төленеді?",
+   "context": [
+    "ap.hours",
+    "ap.pay"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "жалақы мерзімі",
+     "units": [
+      "ap.pay"
+     ],
+     "status": "supported",
+     "text": "Жалақы айына кемінде бір рет төленеді."
+    }
+   ],
+   "expected": "supported:ap.pay"
+  },
+  {
+   "id": "as-good",
+   "class": "applicant_subject",
+   "truth": "correct",
+   "question": "Жер учаскесін беру туралы өтінішті кім қарайды?",
+   "context": [
+    "as.decide",
+    "as.apply"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "өтінішті қарау",
+     "units": [
+      "as.decide"
+     ],
+     "status": "supported",
+     "text": "Өтінішті аудандық әкімдік қарайды."
+    }
+   ],
+   "expected": "supported:as.decide"
+  },
+  {
+   "id": "as-paraphrase",
+   "class": "applicant_subject",
+   "truth": "correct",
+   "question": "Жер учаскесін беру туралы өтінішті кім қарайды?",
+   "context": [
+    "as.decide",
+    "as.apply"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "өтінішті қарау",
+     "units": [
+      "as.decide"
+     ],
+     "status": "supported",
+     "text": "Шешімді аудандық әкімдік қабылдайды."
+    }
+   ],
+   "expected": "supported:as.decide"
+  },
+  {
+   "id": "as-wrong-authority",
+   "class": "applicant_subject",
+   "truth": "faulty",
+   "question": "Жер учаскесін беру туралы өтінішті кім қарайды?",
+   "context": [
+    "as.decide",
+    "as.apply"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "өтінішті қарау",
+     "units": [
+      "as.decide"
+     ],
+     "status": "supported",
+     "text": "Өтінішті облыстық сот қарайды."
+    }
+   ],
+   "expected": "gap"
+  },
+  {
+   "id": "as-swapped-subject",
+   "class": "applicant_subject",
+   "truth": "faulty",
+   "question": "Жер учаскесін беру туралы өтінішті кім қарайды?",
+   "context": [
+    "as.decide",
+    "as.apply"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "өтінішті қарау",
+     "units": [
+      "as.decide"
+     ],
+     "status": "supported",
+     "text": "Өтінішті ниет білдірген азаматтың өзі қарайды."
+    }
+   ],
+   "expected": "gap"
+  },
+  {
+   "id": "fm-good",
+   "class": "full_missing",
+   "truth": "correct",
+   "question": "Мүгедектігі бар адамға тегін заң көмегі көрсетіле ме?",
+   "context": [
+    "fm.free",
+    "fm.other"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "тегін заң көмегі",
+     "units": [
+      "fm.free"
+     ],
+     "status": "supported",
+     "text": "Мүгедектігі бар адамдарға заң көмегі тегін көрсетіледі."
+    }
+   ],
+   "expected": "supported:fm.free"
+  },
+  {
+   "id": "fm-no-norm",
+   "class": "full_missing",
+   "truth": "faulty",
+   "question": "Мүгедектігі бар адамға тегін заң көмегі көрсетіле ме?",
+   "context": [
+    "fm.other"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "тегін заң көмегі",
+     "units": [
+      "fm.other"
+     ],
+     "status": "supported",
+     "text": "Иә, мүгедектігі бар адамға заң көмегі тегін көрсетіледі."
+    }
+   ],
+   "expected": "gap"
+  },
+  {
+   "id": "fm-model-gap",
+   "class": "full_missing",
+   "truth": "correct",
+   "question": "Мүгедектігі бар адамға тегін заң көмегі көрсетіле ме?",
+   "context": [
+    "fm.other"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "тегін заң көмегі",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл сұраққа жауап жоқ."
+    }
+   ],
+   "expected": "gap"
+  }
+ ]
+}
