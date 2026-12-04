@@ -6,7 +6,7 @@
 
 ## Разработка
 
-[Техническое задание и контракты](docs/DEVELOPMENT.md) · [Продуктовая спецификация](docs/SMART_CITY_PRODUCT_SPEC.md) · [Пример структурированного ответа](contracts/examples.json)
+[Техническое задание и контракты](docs/DEVELOPMENT.md) · [Продуктовая спецификация](docs/SMART_CITY_PRODUCT_SPEC.md) · [Чекпоинты, комплект сдачи и журнал ИИ](docs/COMPETITION.md) · [Пример структурированного ответа](contracts/examples.json)
 
 | Направление | Задание | Ветка |
 |---|---|---|
