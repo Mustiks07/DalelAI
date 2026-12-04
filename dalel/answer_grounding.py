@@ -47,6 +47,48 @@ def terms(text):
     return [w[:4] for w in words if len(w) >= 3 and w not in STOP and not w.startswith(AUX)]
 
 
+# Narrow default-rule exception: the actual sentence says that another provision
+# can override this rule. This differs from recognizing arbitrary "if" language.
+ALTERNATIVE = re.compile(r"\b(?:өзгеше|өзгедей|басқаша|өзге\s+(?:тәртіп|мерзім|талап|ереже)\w*|"
+                         r"басқа\s+(?:тәртіп|мерзім|талап|ереже)\w*|иное|иной\s+порядок)\b", re.I)
+OVERRIDE = re.compile(r"көзде(?:лме|ме)\w*|белгіле(?:нбе|ме)\w*|көрсет(?:ілме|пе)\w*|айқындалма\w*|болма(?:са|ған)\w*|"
+                      r"не\s+(?:установлен\w*|предусмотрен\w*|определен\w*|оговорен\w*)", re.I)
+AUTHORITY = re.compile(r"\b(?:заң\w*|кодекс\w*|шарт\w*|келісім\w*|ереже\w*|акт\w*|"
+                       r"закон\w*|кодекс\w*|договор\w*|соглашен\w*|правил\w*)\b", re.I)
+DEFAULT_IF = re.compile(r"\b(?:егер|если)\b|(?:маса|месе|баса|бесе|паса|песе)\b|"
+                        r"(?:маған|меген|баған|беген|паған|пеген)\s+(?:жағдайда|кезде|болса)\b", re.I)
+BOILERPLATE = {"тала", "етіл", "тиіс", "құқы", "кере", "бола", "қаже", "обяз", "може", "долж", "если"}
+ABSOLUTE = re.compile(r"\b(?:әрқашан|сөзсіз|қандай\s+жағдайда\s+да|всегда|безусловно|в\s+любом\s+случае)\b", re.I)
+
+
+def preserve_exception(text, section, evidence):
+    """Restore only the same proposition in a sentence explicitly subject to an override."""
+    if ALTERNATIVE.search(text) or (ALTERNATIVE.search(section) and OVERRIDE.search(section)):
+        return text
+    split = r"(?<=[.!?;])\s+"
+    candidates = []
+    for ev in evidence:
+        for sentence in re.split(split, ev.quote):
+            clauses = sentence.split(",")
+            for i, clause in enumerate(clauses):
+                if all(pattern.search(clause) for pattern in (ALTERNATIVE, AUTHORITY, OVERRIDE, DEFAULT_IF)):
+                    main_rule = set(terms(" ".join(clauses[:i] + clauses[i + 1:])))
+                    if main_rule:
+                        candidates.append((sentence, main_rule))
+                    break
+    if not candidates:
+        return text
+    original = re.split(split, text)
+    rendered = []
+    for claim in original:
+        stated = set(terms(ABSOLUTE.sub(" ", claim)))
+        # Shared subject nouns cannot bridge a different action or recipient.
+        matches = {s for s, rule in candidates
+                   if len(stated) >= 3 and len(stated - BOILERPLATE) >= 2 and stated <= rule}
+        rendered.append("«" + next(iter(matches)) + "»" if len(matches) == 1 else claim)
+    return " ".join(rendered) if rendered != original else text
+
+
 def focus(section):
     # First-person background sometimes precedes the actual request. The original
     # section is still sent verbatim to the model and used to assess its conditions.
@@ -104,7 +146,12 @@ class EvidenceAlignment:
         return results
 
     def check(self, section, text, state, evidence, *, model_part=""):
-        if not evidence or state == "conflict" or ASK.search(section.casefold()):
+        if not evidence or state == "conflict":
+            return text, state, evidence
+        qualified = preserve_exception(text, section, evidence)
+        if qualified != text:
+            return qualified, state, evidence
+        if ASK.search(section.casefold()):
             return text, state, evidence
         parts = facets(section)
         if len(parts) > 1:
