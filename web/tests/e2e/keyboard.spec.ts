@@ -43,7 +43,7 @@ test("theme choice: dark, then system", async ({ page }) => {
   await page.getByLabel("Түс тақырыбы").selectOption("dark");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bg).toBe("rgb(15, 20, 26)");
+  expect(bg).toBe("rgb(15, 17, 19)");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.getByLabel("Түс тақырыбы").selectOption("system");
@@ -60,5 +60,5 @@ test("browser back from a source returns to the same conclusion", async ({ page 
   await expect(page.locator("#claim-0-1")).toBeFocused();
   await expect(page.locator("#claim-0-1")).toBeInViewport();
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен сипаттаңыз");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен айтыңыз");
 });

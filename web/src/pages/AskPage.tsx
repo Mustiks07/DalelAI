@@ -1,165 +1,53 @@
 import { useId, useRef, useState } from "react";
-import { createCase, useCases } from "../state/session";
-import { useHealth } from "../state/health";
+import { createCase } from "../state/session";
 import { EXAMPLES } from "../lib/examples";
 import { href, navigate } from "../lib/router";
-import { formatDateTime } from "../lib/labels";
-import { Icon } from "../components/Icon";
+import { MAX_QUESTION, questionLengthError } from "../lib/question";
+import { codePointLength } from "../lib/codepoints";
+import { WorkspaceIcon as Icon } from "../components/WorkspaceIcon";
 
-import { questionLengthError } from "../lib/question";
+const examples = [
+  ["Мереке күнгі жұмыс", "Еңбек кодексі"],
+  ["Некені тіркеу", "Неке (ерлі-зайыптылық) және отбасы туралы кодекс"],
+  ["Демалыс ақысы", "Еңбек кодексі"],
+];
 
 export function AskPage() {
   const id = useId();
   const [text, setText] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
-  const cases = useCases();
-  const health = useHealth();
-  const modelDown = health.state !== "checking" && health.state !== "unreachable" && health.modelReady === false;
-
+  const question = text.trim();
+  const error = questionLengthError(question);
   const submit = () => {
-    const q = text.trim();
-    if (!q) {
-      setError("Алдымен сұрағыңызды жазыңыз.");
-      area.current?.focus();
-      return;
-    }
-    const tooLong = questionLengthError(q);
-    if (tooLong) { setError(tooLong); area.current?.focus(); return; }
-    setError(null);
-    const caseId = createCase(q);
-    navigate(href(`/case/${caseId}`));
+    if (question && !error) navigate(href(`/case/${createCase(question)}`));
   };
-
-  return (
-    <div className="page">
-      <div className="split">
-        <div>
-          <p className="eyebrow">Құқықтық анықтама</p>
-          <h1 tabIndex={-1} data-page-heading>
-            Жағдайыңызды өз сөзіңізбен сипаттаңыз
-          </h1>
-          <p className="lead">
-            Дәлел сұрағыңызды бөліктерге бөліп, әр тұжырымға заңнан нақты үзінді көрсетеді. Үзіндіні бастапқы бап
-            ішінен ашып, өзіңіз тексере аласыз.
-          </p>
-
-          <form
-            className="card stack"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit();
-            }}
-          >
-            <div className="field">
-              <label htmlFor={`${id}-q`}>Сіздің жағдайыңыз немесе сұрағыңыз</label>
-              <textarea
-                id={`${id}-q`}
-                ref={area}
-                className="textarea"
-                rows={6}
-                value={text}
-                aria-describedby={`${id}-hint${error ? ` ${id}-err` : ""}`}
-                aria-invalid={error ? true : undefined}
-                placeholder="Мысалы: Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін ала аламын ба?"
-                onChange={(e) => setText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                    e.preventDefault();
-                    submit();
-                  }
-                }}
-              />
-              <span className="hint" id={`${id}-hint`}>
-                Латын әрпімен немесе диакритикасыз жазсаңыз да болады. Жіберу: <span className="kbd">Ctrl</span>+
-                <span className="kbd">Enter</span>.
-              </span>
-              {error && (
-                <span id={`${id}-err`} role="alert" style={{ color: "var(--error-ink)", fontWeight: 600 }}>
-                  {error}
-                </span>
-              )}
-            </div>
-            {modelDown && (
-              <p className="small" style={{ color: "var(--missing-ink)" }}>
-                Тіл моделі қазір қолжетімсіз: сұрақ жіберсеңіз, табылған баптар көрсетіледі, ал жауапты кейін қайталауға
-                болады.
-              </p>
-            )}
-            <div className="cluster">
-              <button type="submit" className="btn btn-primary">
-                Жауап алу
-              </button>
-              {text && (
-                <button type="button" className="btn btn-ghost" onClick={() => setText("")}>
-                  Мәтінді өшіру
-                </button>
-              )}
-            </div>
-          </form>
-
-          <h2 style={{ marginTop: "var(--space-6)" }}>Мысалдар</h2>
-          <p className="small muted">Мысалды таңдасаңыз, мәтін өрісіне қойылады. Оны өзгертіп барып жіберуге болады.</p>
-          <ul className="examples">
-            {EXAMPLES.map((ex) => (
-              <li key={ex.topic}>
-                <button
-                  type="button"
-                  className="example"
-                  onClick={() => {
-                    setText(ex.text);
-                    setError(null);
-                    area.current?.focus();
-                  }}
-                >
-                  <span className="example-topic">{ex.topic}</span>
-                  <span className="example-text">{ex.text}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <aside className="stack" aria-label="Қосымша">
-          <section className="panel">
-            <h2 className="small" style={{ fontSize: "var(--step-0)" }}>
-              Заңдар каталогы
-            </h2>
-            <p className="small">Белгілі бір кодекс пен бапты атауы не нөмірі бойынша табыңыз. Каталог тіл моделінсіз де жұмыс істейді.</p>
-            <a className="btn" href={href("/catalog")}>
-              <Icon name="search" />
-              Каталогты ашу
-            </a>
-          </section>
-          <section className="panel small">
-            <h2 style={{ fontSize: "var(--step-0)" }}>Дәлел нені біледі</h2>
-            <p>
-              Жауаптар тек конкурстық корпустағы 41 нормативтік актіге сүйенеді. Жеке ісіңіздің мәліметтері, брондау
-              нөмірлері немесе корпуста жоқ тәртіп туралы басқа дереккөз керек.
-            </p>
-            <p>Бұл заң кеңесі емес. Маңызды шешім алдында заңгермен ақылдасыңыз.</p>
-            <p className="muted">
-              Сұрағыңыз тек осы компьютердегі жергілікті Дәлел серверіне жіберіледі және осы қойындыда ғана сақталады.
-            </p>
-          </section>
-          {cases.length > 0 && (
-            <section className="panel">
-              <h2 style={{ fontSize: "var(--step-0)" }}>Осы сессиядағы сұрақтар</h2>
-              <ul className="plain-list stack small">
-                {cases.slice(0, 5).map((c) => (
-                  <li key={c.id}>
-                    <a href={href(`/case/${c.id}`)}>{c.versions[0]?.question.slice(0, 90)}{(c.versions[0]?.question.length ?? 0) > 90 ? "…" : ""}</a>
-                    <span className="muted"> · {formatDateTime(c.createdAt)}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="small" style={{ marginTop: "var(--space-3)", marginBottom: 0 }}>
-                <a href={href("/session")}>Барлығы және сессияны тазалау</a>
-              </p>
-            </section>
-          )}
-        </aside>
-      </div>
+  return <section className="ask-hero"><div className="ask-col">
+    <div className="ask-intro">
+      <h1 data-page-heading tabIndex={-1}>Жағдайыңызды өз сөзіңізбен айтыңыз</h1>
+      <p>Дәлел жауапты бөліктерге бөледі де, әр бөлігін Қазақстан заңының нақты бабымен растайды.</p>
     </div>
-  );
+    <form className="ask-composer" onSubmit={e => { e.preventDefault(); submit(); }}>
+      <label htmlFor={id} className="visually-hidden">Сіздің жағдайыңыз немесе сұрағыңыз</label>
+      <textarea id={id} ref={area} data-composer rows={3} value={text} aria-invalid={!!error}
+        aria-describedby={error ? id + "-error" : id + "-note"}
+        placeholder="Мысалы: мереке күні жұмыс істедім, орнына демалыс аламын ба?"
+        onChange={e => setText(e.target.value)} onKeyDown={e => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing &&
+              (e.ctrlKey || e.metaKey || matchMedia("(hover: hover) and (pointer: fine)").matches)) {
+            e.preventDefault(); submit();
+          }
+        }} />
+      <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} />Осы құрылғыда өңделеді</span>
+        {text.length > 0 && <span className="ask-count">{codePointLength(question)} / {MAX_QUESTION}</span>}
+        <button className="ask-send" aria-label="Жауап алу" disabled={!question || !!error}><span>Жауап алу</span><Icon name="up" size={18} /></button>
+      </div>
+      {error && <div id={id + "-error"} className="ask-error" role="alert">{error}</div>}
+    </form>
+    <div className="ask-example-list"><h2>Мысалдар</h2>
+      {examples.map(([name, act], i) => <button type="button" key={name} onClick={() => { setText(EXAMPLES[i]!.text); area.current?.focus(); }}>
+        <span><strong>{name}</strong><small>{act}</small></span><Icon name="arrow" size={18} />
+      </button>)}
+    </div>
+    <p className="ask-fineprint">Дәлел — ақпараттық анықтама, заң кеңесі емес. Корпус: 41 акт, 12 277 бап · KazLegalQA, CC BY 4.0</p>
+  </div></section>;
 }

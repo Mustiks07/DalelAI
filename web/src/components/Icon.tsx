@@ -1,3 +1,4 @@
+import { WorkspaceIcon } from "./WorkspaceIcon";
 import type { Tone } from "../lib/labels";
 
 // Inline icons: no icon font, no network, identical on every system.
@@ -41,11 +42,5 @@ export function Icon({ name, size = 18 }: { name: keyof typeof PATHS | Tone; siz
 }
 
 export function Logo() {
-  return (
-    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect width="64" height="64" rx="14" fill="var(--brand)" />
-      <path d="M18 16h10v6h-4v20h4v6H18zM46 16H36v6h4v20h-4v6h10z" fill="var(--paper)" />
-      <rect x="27" y="28" width="10" height="8" rx="2" fill="var(--gold)" />
-    </svg>
-  );
+  return <WorkspaceIcon name="mark" size={32} />;
 }

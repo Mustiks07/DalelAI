@@ -4,7 +4,10 @@ test("model unavailable: catalog and found passages still work, retry succeeds",
   await scenario(page, { model: "down", answerDelayMs: 50 });
   await page.goto("./");
   await expect(page.getByText("Тіл моделі қолжетімсіз").first()).toBeVisible();
+  const menu = page.getByRole("button", {name: "Мәзір", exact: true});
+  if (await menu.isVisible()) await menu.click();
   await expect(page.getByRole("button", { name: /Жүйе күйі: Модель қолжетімсіз/ })).toBeVisible();
+  if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");
 
   await ask(page, QUESTIONS.marriage);
   const err = page.locator('[data-error-kind="model"]');
@@ -95,5 +98,8 @@ test("server unreachable is shown as such", async ({ page }) => {
 test("health without an explicit model flag still separates a degraded model", async ({ page }) => {
   await scenario(page, { model: "down", healthShape: "status" });
   await page.goto("./");
+  const menu = page.getByRole("button", {name: "Мәзір", exact: true});
+  if (await menu.isVisible()) await menu.click();
   await expect(page.getByRole("button", { name: /Модель қолжетімсіз/ })).toBeVisible();
+  if (await page.getByRole("dialog").isVisible()) await page.keyboard.press("Escape");
 });

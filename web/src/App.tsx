@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { href, lastNavigation, navigate, useRoute, type Route } from "./lib/router";
 import { checkHealth, useHealth } from "./state/health";
-import { setTheme, useTheme, type ThemeChoice } from "./state/theme";
+import { Workspace } from "./components/Workspace";
 import { shortSnapshot } from "./lib/labels";
-import { Logo } from "./components/Icon";
+
 import { AskPage } from "./pages/AskPage";
 import { CasePage } from "./pages/CasePage";
 import { ReaderPage } from "./pages/ReaderPage";
@@ -28,18 +28,19 @@ const NAV = [
   {
     to: "/",
     label: "Сұрақ",
-    match: (r: Route) => r.path.length === 0 || r.path[0] === "case" || ["case", "found", "report", "audit"].includes(sourceFrom(r) ?? ""),
+    match: (r: Route) => r.path.length === 0 || r.path[0] === "ask" || r.path[0] === "case" || ["case", "found", "report", "audit"].includes(sourceFrom(r) ?? ""),
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
   { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs", "jury", "four"].includes(sourceFrom(r) ?? "") },
 ];
 
-function page(route: Route) {
+function page(route: Route, askKey: number) {
   const [head, , sub] = route.path;
   switch (head) {
     case undefined:
-      return <AskPage />;
+    case "ask":
+      return <AskPage key={askKey} />;
     case "case":
       if (sub === "audit") return <AuditPage route={route} />;
       if (sub === "compare") return <ComparePage route={route} />;
@@ -102,13 +103,13 @@ function HealthChip() {
   return (
     <button
       type="button"
-      className="health-chip"
+      className="ws-device"
       onClick={() => void checkHealth()}
       title="Күйді қайта тексеру"
       aria-label={`Жүйе күйі: ${text}. Қайта тексеру`}
     >
       <span className={dot} aria-hidden="true" />
-      {text}
+      <span><strong>{text}</strong><small>{h.state === "ready" || h.state === "degraded" ? [h.modelName, shortSnapshot(h.snapshot)].filter(Boolean).join(" · ") : "Жергілікті сервис"}</small></span>
     </button>
   );
 }
@@ -142,23 +143,21 @@ function HealthBanner() {
   return null;
 }
 
-function ThemePicker() {
-  const t = useTheme();
-  return (
-    <label className="small" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-      <span className="visually-hidden">Түс тақырыбы</span>
-      <select className="theme-select" value={t} onChange={(e) => setTheme(e.target.value as ThemeChoice)} aria-label="Түс тақырыбы">
-        <option value="system">Жүйедегідей</option>
-        <option value="light">Жарық</option>
-        <option value="dark">Қараңғы</option>
-      </select>
-    </label>
-  );
-}
-
 export function App() {
   const route = useRoute();
-  const h = useHealth();
+  const [askKey, setAskKey] = useState(0);
+  function newQuestion() {
+    setAskKey(k => k + 1);
+    navigate(href("/"));
+    requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>("[data-composer]")?.focus());
+  }
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); newQuestion(); }
+    };
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
 
   useEffect(() => {
     document.title = title(route);
@@ -191,7 +190,7 @@ export function App() {
     heading?.focus({ preventScroll: true });
   }, [route.raw]);
 
-  const snapshot = h.state === "ready" || h.state === "degraded" ? h.snapshot : "";
+  const crumb = route.path.length === 0 || route.path[0] === "ask" ? "Жаңа сұрақ" : title(route).replace(/ — Дәлел$/, "");
 
   return (
     <>
@@ -201,45 +200,10 @@ export function App() {
       }}>
         Негізгі мазмұнға өту
       </a>
-      <header className="site-header">
-        <div className="header-inner">
-          <a className="brand" href={href("/")} aria-label="Дәлел — басты бет">
-            <Logo />
-            <span>
-              <span className="brand-name">Дәлел</span>
-              <span className="brand-tag">Қазақстан заңдары бойынша дәйексөзі бар анықтама</span>
-            </span>
-          </a>
-          <nav className="main-nav" aria-label="Негізгі бөлімдер">
-            <ul>
-              {NAV.map((n) => (
-                <li key={n.to}>
-                  <a href={href(n.to)} aria-current={n.match(route) ? "page" : undefined}>
-                    {n.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="header-tools">
-            <HealthChip />
-            <ThemePicker />
-          </div>
-        </div>
-      </header>
-      <HealthBanner />
-      <main id="main" tabIndex={-1}>
-        {page(route)}
-      </main>
-      <footer className="site-footer">
-        <div className="footer-inner">
-          <span>Дәлел · DalelAI · ақпараттық анықтама, заң кеңесі емес</span>
-          <span>
-            Корпус: 41 акт, KazLegalQA негізінде, CC BY 4.0 · нұсқа <code>{shortSnapshot(snapshot)}</code>
-          </span>
-          <span>Деректер осы құрылғыдан шықпайды</span>
-        </div>
-      </footer>
+      <Workspace route={route} nav={NAV} crumb={crumb} health={<HealthChip />} onNew={newQuestion}>
+        <HealthBanner />
+        <main id="main" className="workspace-view" tabIndex={-1}>{page(route, askKey)}</main>
+      </Workspace>
     </>
   );
 }
