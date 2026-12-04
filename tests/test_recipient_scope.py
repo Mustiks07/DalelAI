@@ -68,4 +68,3 @@ class RecipientScopeTests(unittest.TestCase):
         item = row(1, "Сұрақ", general.units[0][1].quote, ["a", "b"])
         out, = _parse_claims({"claims": [item]}, ["Билетімді ауыстыра аламын ба?"], [general, scoped])
         self.assertEqual((out.status, out.evidence), ("supported", [general.units[0][1], scoped.units[0][1]]))
-

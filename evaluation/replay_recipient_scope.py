@@ -46,4 +46,3 @@ if __name__ == "__main__":
     with args.out.open("x", encoding="utf-8") as stream:
         json.dump(capture(), stream, ensure_ascii=False, indent=2)
         stream.write("\n")
-

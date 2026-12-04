@@ -71,6 +71,24 @@
       "flagged": true
     }
   ],
+  "subsequent_examples": [
+    {
+      "id": "minor-short-age",
+      "question": "Мен он жетідемін. Билетімді ауыстыра аламын ба?",
+      "quote": "Кәмелетке толмаған оқушының билеті мектепте ауыстырылады.",
+      "expected": false,
+      "flagged": false,
+      "original_flagged": true
+    },
+    {
+      "id": "owner-without-suffix",
+      "question": "Жолдама өз атымда. Оны ауыстыра аламын ба?",
+      "quote": "Қамқоршы өтініш берген кезде оның қамқорлығындағы баланың жолдамасы рәсімделеді.",
+      "expected": true,
+      "flagged": true,
+      "original_flagged": false
+    }
+  ],
   "observed_M2": [
     {
       "section": 1,

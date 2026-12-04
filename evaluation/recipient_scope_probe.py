@@ -7,6 +7,7 @@ from dalel.answer import AnswerService
 from dalel.answer_grounding import terms
 from dalel.retrieval import LegalIndex
 from dalel.recipient_scope import dependent_holder, personal_objects
+from .replay_recipient_scope import OBS, replay
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,10 +19,9 @@ def recipient_mismatch(question, excerpt):
 def capture(index, questions):
     fixtures = json.loads((ROOT / "evaluation/cases/recipient_scope_probe.json").read_bytes())["cases"]
     results = [{**r, "flagged": recipient_mismatch(r["question"], r["quote"])} for r in fixtures]
-    m2 = json.loads((ROOT / "docs/evaluation/observations/two-source-c319f03/extra-m2/full.json").read_bytes())["answer"]
+    m2 = replay(OBS / "two-source-c319f03/extra-m2/full.json")
     actual = [{"section": c["section"], "cited": [e["doc_id"] for e in c["evidence"]],
-               "flagged": any(recipient_mismatch(m2["question"], e["quote"]) for e in c["evidence"])}
-              for c in m2["claims"]]
+               "flagged": c not in m2["after"]} for c in m2["before"]]
     service = AnswerService(index, None)
     n, flagged = 0, []
     for row in questions:
