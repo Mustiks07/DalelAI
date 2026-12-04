@@ -2,7 +2,7 @@ import JSZip from "jszip";
 import { describe, expect, it, vi } from "vitest";
 import type { Answer, Article } from "../../src/api/types";
 import { makeLetterDocx } from "../../src/lib/letterDocx";
-import { blankLetter, checkLetterSources, letterParagraphs } from "../../src/lib/residentLetter";
+import { blankLetter, checkLetterSources, hasHolidayChoice, letterParagraphs } from "../../src/lib/residentLetter";
 
 const quote = "Әр адам өз сұрағын қоя алады.";
 const article: Article = {
@@ -17,6 +17,19 @@ const answer: Answer = {
 };
 
 describe("resident's editable letter", () => {
+  it("offers the holiday election only with a relevant question and an active verified choice of both remedies", () => {
+    const source = {id:"CASE:9", reference:"", quote:"Мереке күніндегі жұмыс үшін жұмыскердің қалауы бойынша басқа демалыс күні беріледі немесе ақы төленеді."};
+    const checked = {key:"unit", docId:source.id, source, active:true};
+    const work = "В выходной я работал. Могу взять отгул?";
+    expect(hasHolidayChoice(work,[checked])).toBe(true);
+    expect(hasHolidayChoice("Мереке күні жұмыс істедім.",[checked])).toBe(true);
+    expect(hasHolidayChoice("Жыл сайынғы демалыс кезінде мереке күндері есептеле ме? Демалыс ақысы қашан төленеді?",[checked])).toBe(false);
+    expect(hasHolidayChoice("Некені қалай тіркеймін?",[checked])).toBe(false);
+    expect(hasHolidayChoice(work,[{...checked, active:false}])).toBe(false);
+    expect(hasHolidayChoice(work,[{...checked,source:{...source,quote:"Мереке күндеріндегі жұмыс үшін ақы төленеді."}}])).toBe(false);
+    expect(hasHolidayChoice(work,[])).toBe(false);
+  });
+
   it("checks against the original article using code point offsets and includes the actual identifier", async () => {
     const [entry] = await checkLetterSources(answer, async () => article);
     expect(entry && "source" in entry && entry.source.quote).toBe(quote);
