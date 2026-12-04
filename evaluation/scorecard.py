@@ -19,20 +19,25 @@ import argparse
 import html
 import json
 import sys
+from urllib.parse import quote
 from pathlib import Path
 from typing import Any
 
 from .common import atomic_write_text, read_jsonl, sha256_file
 from .gold import OFFICIAL_GOLD_SHA256
+from .official import KIT_FILES, REVISION
+from .report import RETRIEVAL_COLUMNS
 
 MODES = ("A", "B", "C")
 OFFICIAL_ROWS = 122
 GROUPS = (("MACRO", "MACRO (simple/moderate/complex, исходные)"), ("simple", "simple"),
           ("moderate", "moderate"), ("complex", "complex"), ("noise", "зашумлённые (все)"))
 COLUMNS = (("n", "n"), ("recall@5", "Recall@5"), ("mrr@10", "MRR@10"), ("cit_f1", "Citation F1"),
-           ("token_f1", "Token-F1"), ("token_f1_stem6", "Token-F1 stem6"), ("false_abstain", "Ложные отказы"),
+           ("cit_precision", "Citation precision"), ("cit_recall", "Citation recall"),
+           ("judge_correctness", "Judge correctness"), ("judge_faithfulness", "Judge faithfulness"),
+           ("n_fragments", "Число фрагментов"), ("token_f1", "Token-F1"), ("token_f1_stem6", "Token-F1 stem6"), ("false_abstain", "Ложные отказы"),
            ("cit_not_retrieved", "Ссылки вне контекста"), ("llm_calls", "Вызовы LLM"), ("latency_s", "Задержка, с"))
-RETRIEVAL = {"recall@5", "mrr@10", "cit_not_retrieved"}
+
 MAX_TEXT = 4000
 
 
@@ -145,10 +150,17 @@ def load(run: Path, gold_path: Path | None = None) -> dict:
         if entry is None:
             continue
         stored, broken = _rows(run / f"mode-{mode}" / "predictions.jsonl")
-        modes[mode] = {"entry": entry, "stored": stored, "broken": broken, "rejections": _rejections(run, mode, entry)}
+        scored_path = run / "report" / f"accepted-{mode}.jsonl"
+        changed = set()
+        if report is not None and scored_path.is_file():
+            scored, _ = _rows(scored_path)
+            changed = {key for key in set(stored) | set(scored) if stored.get(key) != scored.get(key)}
+        modes[mode] = {"entry": entry, "stored": stored, "broken": broken,
+                       "changed": changed, "rejections": _rejections(run, mode, entry)}
     files = [p for p in [run / "manifest.json", run / "evaluation.json", inputs_path, report_path,
                          run / "report" / "official-all.json",
                          *sorted((run / "report").glob("official-noise-*.json")),
+                         *sorted((run / "report").glob("accepted-*.jsonl")),
                          *[run / f"mode-{m}" / "predictions.jsonl" for m in modes]] if p.is_file()]
     return {"run": run, "manifest": manifest, "setup": setup, "report": report, "questions": questions,
             "order": order, "gold": gold, "gold_state": gold_state, "modes": modes,
@@ -173,33 +185,47 @@ def status(data: dict, extra_label: str | None = None) -> dict:
     if report is None:
         incomplete.append("report/report.json отсутствует: официальный оценщик не запускался, метрик нет")
     else:
-        if not report.get("kit", {}).get("pinned"):
+        kit = report.get("kit", {})
+        if kit.get("pinned") is not True or kit.get("revision") != REVISION or kit.get("files") != KIT_FILES:
             diagnostic.append("оценщик не закреплён по ревизии партнёра (не официальные числа)")
-        for mode, evidence in sorted(report.get("generation_evidence", {}).items()):
-            if not evidence.get("generation"):
+        if (report.get("gold") or {}).get("sha256") != OFFICIAL_GOLD_SHA256:
+            diagnostic.append("в отчёте оценщика отсутствует подтверждённый SHA-256 официального эталона")
+        for mode in data["modes"]:
+            if data["modes"][mode].get("changed"):
+                incomplete.append(f"режим {mode}: сохранённые ответы расходятся с переданными оценщику "
+                                  f"для {len(data['modes'][mode]['changed'])} ID")
+            evidence = report.get("generation_evidence", {}).get(mode, {})
+            if evidence.get("generation") is not True:
                 diagnostic.append(f"режим {mode}: генерация не подтверждена — " + "; ".join(evidence.get("reasons", [])))
-        for mode, check in sorted(report.get("validation", {}).items()):
-            if not check.get("ok"):
-                incomplete.append(f"режим {mode}: валидацию прошли {check.get('accepted')}/{check.get('expected')} строк, "
-                                  f"ошибок {check.get('errors')}")
+            check = report.get("validation", {}).get(mode, {})
+            if (check.get("ok") is not True or check.get("accepted") != len(data["order"])
+                    or check.get("expected") != len(data["order"])):
+                incomplete.append(f"режим {mode}: валидацию прошли {check.get('accepted', '—')}/{check.get('expected', '—')} строк, "
+                                  f"ошибок {check.get('errors', '—')}")
+            macro = (report.get("official", {}).get(mode) or {}).get("MACRO") or {}
+            if type(macro.get("token_f1")) not in (int, float):
+                incomplete.append(f"режим {mode}: отсутствует сводная метрика Token-F1 из report.json")
     gold = data["gold_state"]
-    if gold.get("official") is False:
+    if gold.get("sha256") != OFFICIAL_GOLD_SHA256 or gold.get("matches_run") is False:
         diagnostic.append("эталон не совпадает с закреплённым dev_questions.jsonl")
+    if gold.get("available") and any(data["gold"].get(k, {}).get("question") != v.get("question") for k, v in data["questions"].items()):
+        diagnostic.append("входные ID или тексты вопросов расходятся с эталоном")
     if len(data["order"]) != OFFICIAL_ROWS:
         diagnostic.append(f"во входе {len(data['order'])} вопросов, а не {OFFICIAL_ROWS}")
     for mode in MODES:
         entry = data["modes"].get(mode)
         if entry is None:
             incomplete.append(f"режим {mode} не запускался: измерений нет")
-        elif entry["entry"].get("status") != "complete":
-            incomplete.append(f"режим {mode}: статус {entry['entry'].get('status')}, принято "
-                              f"{entry['entry'].get('accepted', 0)}/{len(data['order'])}")
+        elif (entry["entry"].get("status") != "complete" or entry["broken"]
+              or set(entry["stored"]) != set(data["order"])):
+            incomplete.append(f"режим {mode}: статус {entry['entry'].get('status')}, сохранённых ID "
+                              f"{len(entry['stored'])}/{len(data['order'])}")
     shared = _shared_config(manifest)
-    if shared.get("product_sha") is None:
+    if not shared.get("product_sha"):
         diagnostic.append("SHA продукта не определён")
     if shared.get("product_dirty_diff"):
         diagnostic.append("в продукте были незакоммиченные изменения")
-    if shared.get("model_digest") is None and any(m in data["modes"] for m in MODES):
+    if not shared.get("model_digest") and any(m in data["modes"] for m in MODES):
         diagnostic.append("digest весов модели не записан")
     official = not diagnostic and not incomplete
     return {"official": official, "diagnostic": diagnostic, "incomplete": incomplete}
@@ -263,7 +289,7 @@ def metric_table(report: dict, group: str, getter, present_modes: list[str]) -> 
         for key, _ in COLUMNS:
             if key == "n" and group == "MACRO":
                 cells.append('<td class="na">—</td>')
-            elif mode == "A" and key in RETRIEVAL:
+            elif mode == "A" and key in RETRIEVAL_COLUMNS:
                 cells.append('<td class="na" title="режим A не передаёт фрагменты; поисковые метрики не интерпретируются">н/и</td>')
             else:
                 cells.append(f"<td>{num(values.get(key))}</td>")
@@ -303,6 +329,7 @@ thead th{background:color-mix(in srgb,var(--line) 35%,var(--card))}.na{color:var
 .ids code{border:1px solid var(--line);border-radius:4px;padding:0 4px}.ids code.hit{border-color:var(--ok);color:var(--ok);font-weight:600}
 .question{font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}pre.raw{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);padding:6px;border-radius:4px;max-height:200px;overflow:auto}
 footer{margin:40px auto 30px;color:var(--muted);font-size:13px}
+@media (max-width:820px){.controls{position:static}#id-list{max-height:35vh}}
 @media print{.controls,#id-list{display:none}.explorer{display:block}}
 """
 
@@ -319,9 +346,12 @@ SCRIPT = r"""
     if(g==='clean'&&q.noise) return false; if(g==='noise'&&!q.noise) return false; if(g==='problem'&&!problems(q)) return false;
     return !t || q.id.toLowerCase().indexOf(t)>=0 || (q.question||'').toLowerCase().indexOf(t)>=0;
   }
-  function current(){ var h=decodeURIComponent(location.hash||''); return h.indexOf('#q=')===0 ? h.slice(3) : null; }
+  function current(){
+    var h=location.hash; if(h.indexOf('#q=')!==0) return null;
+    try { return decodeURIComponent(h.slice(3)); } catch (_) { return null; }
+  }
   function renderList(){
-    list.textContent=''; var shown=0, sel=current();
+    list.textContent=''; var shown=0, sel=selected;
     data.questions.forEach(function(q){
       if(!matches(q)) return; shown++;
       var li=el('li'), a=el('a', null, q.id); a.href='#q='+encodeURIComponent(q.id);
@@ -338,9 +368,9 @@ SCRIPT = r"""
   }
   function kv(dl, k, v){ dl.appendChild(el('dt',null,k)); var dd=el('dd'); if(v instanceof Node) dd.appendChild(v); else dd.textContent = (v===undefined||v===null)?'—':String(v); dl.appendChild(dd); }
   function renderDetail(){
-    var id=current(); detail.textContent='';
+    var id=selected; detail.textContent='';
     var q=data.questions.filter(function(x){return x.id===id;})[0];
-    if(!q){ detail.appendChild(el('p','muted', id ? 'ID «'+id+'» отсутствует во входе этого прогона.' : 'Выберите ID слева.')); return; }
+    if(!q){ detail.appendChild(el('p','muted', id ? 'ID «'+id+'» отсутствует во входе этого прогона.' : 'Для этого фильтра нет вопросов.')); return; }
     detail.appendChild(el('h3',null,q.id));
     detail.appendChild(el('p','question',q.question));
     var meta=el('dl','kv');
@@ -357,7 +387,7 @@ SCRIPT = r"""
         kv(dl,'abstain', r.abstain?'да':'нет'); kv(dl,'llm_calls', r.llm_calls); kv(dl,'latency_s', r.latency_s);
         card.appendChild(dl);
       } else {
-        card.appendChild(el('p','tag bad', s.state==='rejected'?'строка отклонена валидатором':'ответа нет в сохранённых predictions.jsonl'));
+        card.appendChild(el('p','tag bad', s.state==='changed'?'сохранённая строка расходится с переданной оценщику':s.state==='rejected'?'строка отклонена валидатором':'ответа нет в сохранённых predictions.jsonl'));
         (s.reasons||[]).forEach(function(p){
           var d=el('div'); d.appendChild(el('p',null,'Попытка '+p.attempt+', строка '+(p.line||'—')+': '+p.code+' — '+p.message));
           if(p.raw){ d.appendChild(el('pre','raw',p.raw)); } card.appendChild(d);
@@ -366,11 +396,28 @@ SCRIPT = r"""
       detail.appendChild(card);
     });
   }
+  var selected=current() || (data.questions[0] && data.questions[0].id);
   function update(){ renderList(); renderDetail(); }
-  filter.addEventListener('input', renderList); group.addEventListener('change', renderList);
-  window.addEventListener('hashchange', update);
-  if(!current() && data.questions.length){ history.replaceState(null,'','#q='+encodeURIComponent(data.questions[0].id)); }
-  update();
+  function navigate(){
+    var id=current(); if(!id) return;
+    selected=id;
+    var q=data.questions.find(function(x){return x.id===id;});
+    if(q && !matches(q)){ filter.value=''; group.value='all'; }
+    update(); detail.scrollIntoView({block:'start'});
+  }
+  function applyFilter(){
+    var shown=data.questions.filter(matches);
+    if(!shown.some(function(q){return q.id===selected;})) selected=shown.length ? shown[0].id : null;
+    if(selected) history.replaceState(null,'','#q='+encodeURIComponent(selected));
+    else history.replaceState(null,'','#explorer');
+    update();
+  }
+  filter.addEventListener('input', applyFilter); group.addEventListener('change', applyFilter);
+  window.addEventListener('hashchange', navigate);
+  document.addEventListener('click',function(event){
+    var a=event.target.closest('a[href^="#q="]'); if(a && a.hash===location.hash){ navigate(); }
+  });
+  if(current()){ navigate(); } else { update(); }
 })();
 """
 
@@ -390,7 +437,9 @@ def _questions_payload(data: dict) -> list[dict]:
                  "noise": g.get("noise_type"), "pair": pairs.get(key), "gold": g.get("gold_articles", []), "modes": {}}
         for mode, info in data["modes"].items():
             row = info["stored"].get(key)
-            if row is not None:
+            if key in info["changed"]:
+                entry["modes"][mode] = {"state": "changed"}
+            elif row is not None:
                 entry["modes"][mode] = {"state": "accepted", "row": {k: row.get(k) for k in
                                         ("answer", "citations", "retrieved", "abstain", "llm_calls", "latency_s")}}
                 if isinstance(entry["modes"][mode]["row"]["answer"], str):
@@ -431,7 +480,7 @@ def render(data: dict, state: dict) -> str:
     files = "".join(f"<tr><td><code>{e(f['path'])}</code></td><td>{e(f['bytes'])}</td><td><code>{e(f['sha256'])}</code></td></tr>"
                     for f in data["files"])
     parts.append('<h2 id=source>Источник цифр</h2><p>Отчёт ничего не пересчитывает. Метрики партнёра — из '
-                 '<code>report/report.json</code>: их выдал оригинальный <code>eval_rag.py</code>, запущенный '
+                 '<code>report/report.json</code>: файл содержит результаты оценщика, запущенного через '
                  '<code>evaluation.report</code> на строках, прошедших валидацию. Устойчивость пар, пустые выдачи и отказы с '
                  'числителем и знаменателем — дополнительный расчёт того же <code>evaluation.report</code>. Ответы и '
                  'идентификаторы — из сохранённых <code>mode-*/predictions.jsonl</code>.</p>'
@@ -489,21 +538,21 @@ def render(data: dict, state: dict) -> str:
                      "<h2 id=pairs>Устойчивость пар</h2><p class=na>—</p>")
     else:
         official = report.get("official", {})
-        parts.append("<h2 id=metrics>Метрики партнёра</h2><p>Значения официального оценщика без изменений. «—» — значения нет в "
+        parts.append("<h2 id=metrics>Метрики партнёра</h2><p>Значения из report.json с округлением для отображения. «—» — значения нет в "
                      "report.json (например, судья не запускался); «н/и» — поисковая метрика для режима A не интерпретируется.</p>")
         for group, label in GROUPS:
             parts.append(f"<h3>{e(label)}</h3><div class=scroll>"
-                         + metric_table(report, group, lambda m, g=group: official.get(m, {}).get(g), reported) + "</div>")
-        parts.append("<h2 id=noise>Зашумлённые вопросы по типам</h2><p>Официальный оценщик, запущенный на подмножестве эталона "
+                         + metric_table(report, group, lambda m, g=group: official.get(m, {}).get(g), present) + "</div>")
+        parts.append("<h2 id=noise>Зашумлённые вопросы по типам</h2><p>Значения из отдельного запуска оценщика на подмножестве эталона "
                      "одного типа шума.</p>")
         for noise, results in sorted((report.get("official_noise_slices") or {}).items()):
             parts.append(f"<h3>Шум <code>{e(noise)}</code></h3><div class=scroll>"
-                         + metric_table(report, "noise", lambda m, r=results: r.get(m, {}).get("noise"), reported) + "</div>")
+                         + metric_table(report, "noise", lambda m, r=results: r.get(m, {}).get("noise"), present) + "</div>")
         supp = report.get("supplementary", {})
         pair_rows = []
         for mode in MODES:
             p = (supp.get(mode) or {}).get("pairs")
-            if mode not in reported:
+            if mode not in present:
                 pair_rows.append(f"<tr class=absent><th scope=row>{mode}</th><td colspan=6>режим не запускался</td></tr>")
             elif not p:
                 pair_rows.append(f"<tr class=absent><th scope=row>{mode}</th><td colspan=6>"
@@ -549,13 +598,13 @@ def render(data: dict, state: dict) -> str:
         check = ((report or {}).get("validation") or {}).get(mode)
         missing = [key for key in data["order"] if key not in info["stored"]]
         if missing:
-            links = ", ".join(f'<a href="#q={e(k)}">{e(k)}</a>' for k in missing[:60])
+            links = ", ".join(f'<a href="#q={quote(k, safe="")}">{e(k)}</a>' for k in missing[:60])
             more = f" и ещё {len(missing) - 60}" if len(missing) > 60 else ""
             err.append(f"<li><strong>{mode}</strong>: нет ответа в сохранённых строках для {len(missing)} ID: {links}{more}.</li>")
         rejected = {k: v for k, v in info["rejections"].items() if k not in info["stored"]}
         if rejected:
             err.append(f"<li><strong>{mode}</strong>: строки, отклонённые валидатором в попытках: "
-                       + ", ".join(f'<a href="#q={e(k)}">{e(k)}</a> (' + ", ".join(sorted({e(p["code"]) for p in v})) + ")"
+                       + ", ".join(f'<a href="#q={quote(k, safe="")}">{e(k)}</a> (' + ", ".join(sorted({e(p["code"]) for p in v})) + ")"
                                    for k, v in rejected.items()) + ".</li>")
         if info["broken"]:
             err.append(f"<li><strong>{mode}</strong>: нечитаемые строки в predictions.jsonl: "
