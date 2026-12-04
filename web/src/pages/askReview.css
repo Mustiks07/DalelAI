@@ -1,4 +1,8 @@
 body:has(.ask-review) { background: var(--surface); }
+:root[data-theme="dark"] body:has(.ask-review) { background: var(--paper); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body:has(.ask-review) { background: var(--paper); }
+}
 body:has(.ask-review) .site-header::after { display: none; }
 body:has(.ask-review) .header-inner { min-height: 5rem; }
 body:has(.ask-review) .brand-tag { display: none; }
