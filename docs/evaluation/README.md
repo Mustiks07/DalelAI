@@ -65,4 +65,4 @@ python -m evaluation.validate --pred predictions.jsonl --questions runs/evaluati
 
 ## Для интегратора
 
-В CI стоит добавить второй шаг `python -m unittest discover -s evaluation/tests -t .` (файл `.github/workflows/check.yml` принадлежит интегратору). Тесты не требуют данных, модели и сети; два теста с реальным корпусом и оценщиком пропускаются, если файлов нет.
+В общем репозитории CI запускает `python -m unittest discover -s evaluation/tests -t . -v`. Два теста используют реальный корпус и оценщик и пропускаются при отсутствии файлов. Остальные проверки можно выполнить без данных, модели и сети.
