@@ -38,11 +38,14 @@ class QuantityTests(unittest.TestCase):
                 result = AnswerService(None, model).answer(question, context=ctx)
                 first, amount = result.claims
                 self.assertEqual([first.section, amount.section], [1, 2])
-                self.assertEqual(first.text, rows[0][1])
                 if label == "full":
+                    self.assertIn(quote85, first.text)
+                    self.assertEqual(first.evidence[0].quote, quote85)
+                    self.assertNotIn("вахталық", first.text)
                     self.assertEqual(amount.text, rows[1][1])
                     self.assertEqual(amount.evidence[0].quote, quote109)
                 else:
+                    self.assertEqual(first.text, rows[0][1])
                     self.assertEqual(first.evidence[0].quote, quote85)
                     self.assertEqual((amount.status, amount.evidence, result.abstain), ("missing", [], False))
                     self.assertIn("мөлшер", amount.text)
