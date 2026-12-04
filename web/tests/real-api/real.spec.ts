@@ -162,7 +162,10 @@ test("resident question on the real API: exact quotes, or a technical error with
   await page.goto("./");
   await page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз").fill(HOLIDAY);
   const [response] = await Promise.all([
-    page.waitForResponse("**/api/v1/answers", { timeout: 600_000 }),
+    // The resident route when the server has it; on a server without it the client receives
+    // route_not_found (404) there and asks /answers once.
+    page.waitForResponse((r) => /\/api\/v1\/(resident\/)?answers$/.test(r.url())
+      && !(r.url().endsWith("/resident/answers") && r.status() === 404), { timeout: 600_000 }),
     page.getByRole("button", { name: "Жауап алу" }).click(),
   ]);
   const found = page.getByRole("list", { name: "Табылған үзінділер тізімі" }).locator("li");
