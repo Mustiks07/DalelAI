@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from dalel.answer import AnswerService
+from dalel.answer import AnswerService, blocks
 from dalel.contracts import Article, ArticleSummary, Passage
 from dalel.ollama import Ollama, ServiceError, local_url
 from dalel.server import LocalServer, Trials, WebApp, handler_for
@@ -67,7 +67,7 @@ class TestModel:
         context = json.loads(messages[-1]["content"])
         keys = {key for entry in context["sources"] for key in entry["units"]}
         result = []
-        for i, part in enumerate(context["question_blocks"], 1):
+        for i, part in enumerate(blocks(context["original_question"]), 1):
             key = ["s1.2", "s2.1"][i - 1]
             known = key in keys
             result.append({"section": i, "part": part, "text": "Бар." if known else "Дерек жетпейді.",
@@ -151,6 +151,20 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual((answer.status, answer.llm_calls, answer.citations), ("partial", 2, ["T:1"]))
         self.assertNotIn("Invented", answer.answer)
         self.assertEqual(answer.claims[1].evidence, [])
+
+    def test_repealed_source_is_qualified_at_the_claim(self):
+        self.index.passages[0] = replace(self.index.passages[0], repealed_article=True)
+        self.index.articles[0] = replace(self.index.articles[0], repealed_article=True)
+        answer = self.service.answer("Бірінші?")
+        self.assertEqual(answer.claims[0].status, "conditional")
+        self.assertIn("Оқиға болған", answer.claims[0].text)
+        self.assertEqual(answer.citations, ["T:1"])
+
+    def test_numbered_point_keeps_number_and_text_in_the_same_quote(self):
+        from dalel.answer import unit_ranges
+        original = "1. Бірінші тармақ.\n2. Екінші тармақ."
+        self.assertEqual([original[a:b] for a, b in unit_ranges(original)],
+                         ["1. Бірінші тармақ.", "2. Екінші тармақ."])
 
     def test_conditional_and_conflict_require_sources(self):
         for kind, refs in (("conditional", ["s1.2"]), ("conflict", ["s1.2", "s2.1"])):

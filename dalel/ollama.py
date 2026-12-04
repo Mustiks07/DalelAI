@@ -14,8 +14,8 @@ from urllib.parse import urlsplit
 
 DEFAULT_MODEL = "qwen3.5:4b-q4_K_M"
 DEFAULT_URL = "http://127.0.0.1:11434"
-NUM_CTX = 8192
-NUM_PREDICT = 640
+NUM_CTX = 4096
+NUM_PREDICT = 384
 
 
 class ServiceError(Exception):
@@ -129,10 +129,9 @@ class Ollama:
 
     def ready(self):
         try:
-            models = self._request("/api/tags", timeout=2).get("models", [])
-            return any(isinstance(m, dict) and m.get("name") in {self.model, self.model + ":latest"}
-                       for m in models)
-        except (ServiceError, TypeError):
+            self._check_local_weights()
+            return True
+        except ServiceError:
             return False
 
     @contextmanager
