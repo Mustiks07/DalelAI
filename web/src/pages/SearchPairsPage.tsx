@@ -19,8 +19,30 @@ const noiseNames: Record<Noise, string> = { lat: "Латынша жазу", nokz
 const outcomes = { gained: "Тек C тапты", lost: "Тек B тапты", both: "Екеуі де тапты", neither: "Екеуінде де жұп толық емес" };
 type Outcome = keyof typeof outcomes;
 
+function containsTargetInFive(documents: string[], targets: string[]) {
+  return [...new Set(documents)].slice(0, 5).some(id => targets.includes(id));
+}
+
 function stable(pair: Pair, mode: Mode) {
-  return [pair.clean, pair.noisy].every(v => v[mode].some(hit => pair.targets.includes(hit.doc_id)));
+  return [pair.clean, pair.noisy].every(v => containsTargetInFive(v[mode].map(hit => hit.doc_id), pair.targets));
+}
+
+function MetricExample() {
+  const [rank, setRank] = useState(6);
+  function hit(position: number) {
+    const ids = Array.from({length: 6}, (_, i) => i + 1 === position ? "target" : "other-" + i);
+    return containsTargetInFive(ids, ["target"]);
+  }
+  const pairs = [[2, 5], [1, rank]];
+  const count = pairs.filter(ranks => ranks.every(hit)).length;
+  return <details className="pair-method"><summary>Тұрақтылық қалай есептеледі? Екі оқу жұбы</summary>
+    <p>Әр жұпқа бір ұпай беріледі, егер сұрақтың екі жазылуында да эталондық бап алғашқы бес орыннан табылса.</p>
+    <ol>{pairs.map(([clean, noisy], i) => <li key={i}>Бастапқы орын {clean} · өзгертілген орын {noisy} ·
+      {pairs[i]!.every(hit) ? " есептелді" : " есептелмеді"}</li>)}</ol>
+    <label>Екінші жұптағы өзгертілген сұрақтың орны <select value={rank} onChange={e => setRank(Number(e.target.value))}>
+      {[1, 2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}</select></label>
+    <p role="status">Оқу мысалының нәтижесі: <strong>{count}/2</strong></p>
+  </details>;
 }
 
 function outcome(pair: Pair): Outcome {
@@ -176,6 +198,7 @@ export function SearchPairsPage({ route }: { route: Route }) {
         </div>
         <RepeatSearch key={active.id} pair={active} />
       </article> : <section className="card"><p role="status">Сүзгіге сәйкес жұп табылмады.</p><button className="btn" onClick={reset}>Сүзгілерді тазарту</button></section>}
+      <MetricExample />
       <details className="pair-method"><summary>Деректер және қайталау әдісі</summary>
         <p>Әр сұрақ үшін B және C режимдерінде 10 үзінді алынып, алғашқы бес бірегей бап сақталды. Эталондар іздеу аяқталған соң салыстырылды. Жоғарыдағы сандар таңдалған сүзгіге тәуелді.</p>
         <p>Корпус <code>{data.snapshot}</code><br/>Сұрақтар SHA-256 <code>{data.gold_sha256}</code><br/>Іздеу коды SHA-256 <code>{data.search_sha256}</code></p>

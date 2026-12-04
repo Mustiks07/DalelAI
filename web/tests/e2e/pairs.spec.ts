@@ -8,6 +8,11 @@ test("retrieval explorer reproduces the snapshot, filters both outcomes and open
   await page.goto("./#/lab");
   await page.getByRole("link", { name: /Іздеу тұрақтылығы/ }).click();
   const scores = page.locator(".pair-score strong");
+  await page.getByText("Тұрақтылық қалай есептеледі? Екі оқу жұбы").click();
+  const sample = page.getByRole("status").filter({hasText: "Оқу мысалының нәтижесі"});
+  await expect(sample).toContainText("1/2");
+  await page.getByLabel("Екінші жұптағы өзгертілген сұрақтың орны").selectOption("5");
+  await expect(sample).toContainText("2/2");
   for (const [index, mode] of ["B", "C"].entries())
     await expect(scores.nth(index)).toHaveText(dataset.summary[mode].stable + " / " + dataset.pairs.length);
   await page.getByLabel("Жазылу түрі").selectOption("lat");
