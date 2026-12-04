@@ -14,6 +14,7 @@ import { LetterPage } from "./pages/LetterPage";
 import { ReportPage } from "./pages/ReportPage";
 import { AuditPage } from "./pages/AuditPage";
 import { SessionPage } from "./pages/SessionPage";
+import { FourTrialsPage } from "./pages/FourTrialsPage";
 import { ModelComparisonPage } from "./pages/ModelComparisonPage";
 import { LabPage } from "./pages/LabPage";
 import { SearchPairsPage } from "./pages/SearchPairsPage";
@@ -53,6 +54,7 @@ function page(route: Route) {
     case "session":
       return <SessionPage />;
     case "lab":
+      if (route.path[1] === "four-trials") return <FourTrialsPage route={route} />;
       if (route.path[1] === "abc") return <ModelComparisonPage route={route} />;
       if (route.path[1] === "pairs") return <SearchPairsPage route={route} />;
       return <LabPage />;
@@ -62,6 +64,7 @@ function page(route: Route) {
 }
 
 function title(route: Route): string {
+  if (route.path[0] === "lab" && route.path[1] === "four-trials") return "Екі сұрақ, төрт сынақ — Дәлел";
   if (route.path[0] === "lab" && route.path[1] === "abc") return "Бір сұрақ, үш жауап — Дәлел";
   if (route.path[0] === "lab" && route.path[1] === "pairs") return "Іздеу тұрақтылығы — Дәлел";
   const names: Record<string, string> = {
