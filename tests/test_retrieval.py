@@ -57,6 +57,15 @@ class RetrievalTests(unittest.TestCase):
         self.index = LegalIndex(self.db)
         self.addCleanup(self.index.close)
 
+    def test_quote_lookup_keeps_duplicate_editions_and_separates_near_matches(self):
+        quote = "Төлем көмек алушыға тиесілі."
+        self.assertEqual(self.index.quote_candidates(quote, limit=1), (["A000:1"], 2))
+        self.assertEqual(self.index.quote_candidates(quote, offset=1, limit=1), (["B000:1"], 2))
+        candidates, exact = self.index.quote_candidates(quote.replace("көмек", "басқа"))
+        self.assertEqual(exact, 0)
+        self.assertIn("A000:1", candidates)
+        self.assertEqual(self.index.quote_candidates("жұлдызаралық бөтен галактика"), ([], 0))
+
     def test_grounds_window_reselects_an_original_span_without_changing_the_ranking(self):
         from dalel.search_refinement import grounds_topic
 

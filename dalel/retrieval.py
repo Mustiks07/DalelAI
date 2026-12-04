@@ -202,6 +202,31 @@ class LegalIndex:
         total, acts = self._query(f"SELECT count(*),count(DISTINCT act_id) FROM articles{where}", params)[0]
         return rows, total, acts
 
+    def quote_candidates(self, quote, offset=0, limit=8):
+        """All literal article matches, or a shortlist for the reader's word-by-word comparison."""
+        exact = self._query(
+            "SELECT doc_id FROM articles WHERE instr(text, ?) > 0 "
+            "ORDER BY (act_status='in_force' AND repealed_article=0) DESC, num", (quote,)
+        )
+        if exact:
+            return [row[0] for row in exact[offset:offset + limit]], len(exact)
+
+        # Overlapping phrases survive a changed word, number or punctuation. Rank only
+        # by the article text. An FTS hit is a candidate, never a verified quotation.
+        tokens = words(quote)
+        width = 3 if len(tokens) >= 6 else 1
+        phrases = list(dict.fromkeys(" ".join(tokens[i:i + width]) for i in range(len(tokens) - width + 1)))
+        if not phrases or offset:
+            return [], 0
+        if len(phrases) > 32:
+            phrases = [phrases[i * (len(phrases) - 1) // 31] for i in range(32)]
+        expr = "text : (" + " OR ".join('"' + phrase + '"' for phrase in phrases) + ")"
+        rows = self._query(
+            "SELECT a.doc_id FROM catalog JOIN articles a ON a.num=catalog.rowid "
+            "WHERE catalog MATCH ? ORDER BY rank, a.num LIMIT ?", (expr, limit)
+        )
+        return [row[0] for row in rows], 0
+
     def _read_postings(self, channel, term):
         rows = self._query("SELECT payload FROM terms WHERE channel=? AND term=?", (channel, term))
         if not rows:

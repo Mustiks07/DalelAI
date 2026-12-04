@@ -8,15 +8,17 @@ import { actStatus, formatDate } from "../lib/labels";
 import { sourceHref } from "../components/Source";
 import { ErrorPanel } from "../components/Status";
 import { Icon } from "../components/Icon";
+import { QuoteFinder } from "../components/QuoteFinder";
 import "./secondaryPages.css";
 
 const PAGE = 20;
 type Status = "all" | "active" | "repealed";
-type Tab = "acts" | "text";
+type Tab = "acts" | "text" | "quote";
 const filters: [Status, Key][] = [["all", "catalog.filter.all"], ["active", "catalog.filter.active"], ["repealed", "catalog.filter.repealed"]];
 
 export function CatalogPage({ route }: { route: Route }) {
-  const tab: Tab = route.params.get("tab") === "text" ? "text" : "acts";
+  const requested = route.params.get("tab");
+  const tab: Tab = requested === "text" || requested === "quote" ? requested : "acts";
   const q = route.params.get("q") ?? "";
   const status = filters.find(([key]) => key === route.params.get("status"))?.[0] ?? "all";
   const id = useId();
@@ -25,7 +27,7 @@ export function CatalogPage({ route }: { route: Route }) {
   useEffect(() => { setInput(q); return () => clearTimeout(timer.current); }, [q, tab]);
   const go = (nextTab: Tab, text: string, nextStatus = status) => {
     clearTimeout(timer.current);
-    navigate(href("/catalog", {tab: nextTab === "text" ? "text" : null, q: text.trim() || null,
+    navigate(href("/catalog", {tab: nextTab === "acts" ? null : nextTab, q: nextTab === "quote" ? null : text.trim() || null,
       status: nextTab === "acts" && nextStatus !== "all" ? nextStatus : null}), {replace: true});
   };
   return <div className="secondary-page catalog-work">
@@ -33,19 +35,19 @@ export function CatalogPage({ route }: { route: Route }) {
       <p>{t("catalog.lead")}</p></header>
     <section className="cat-controls">
       <div className="sec-tabs" role="tablist" aria-label={t("catalog.searchType")}>
-        {(["acts","text"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={tab === key}
-          aria-controls={id+"-panel"} onClick={() => go(key,input)}>{key === "acts" ? t("catalog.tab.acts") : t("catalog.tab.text")}</button>)}
+        {(["acts","text","quote"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={tab === key}
+          aria-controls={id+"-panel"} onClick={() => go(key,input)}>{t(`catalog.tab.${key}`)}</button>)}
       </div>
-      <form className="cat-search" role="search" onSubmit={e => { e.preventDefault(); go(tab,input); }}>
+      {tab !== "quote" && <form className="cat-search" role="search" onSubmit={e => { e.preventDefault(); go(tab,input); }}>
         <button type="submit" aria-label={t("catalog.search")}><Icon name="search" /></button>
         <input type="search" value={input} aria-label={tab === "acts" ? t("catalog.acts.input") : t("catalog.text.input")}
           placeholder={tab === "acts" ? t("catalog.acts.input") : t("catalog.text.placeholder")} autoComplete="off"
           onChange={e => { const text=e.target.value; setInput(text); clearTimeout(timer.current); timer.current=setTimeout(() => go(tab,text), 350); }} />
-      </form>
+      </form>}
       {tab === "acts" && <div className="cat-filters" role="group" aria-label={t("catalog.statusGroup")}>{filters.map(([key,label]) =>
         <button type="button" key={key} aria-pressed={status===key} onClick={() => go(tab,input,key)}>{t(label)}</button>)}</div>}
     </section>
-    <div role="tabpanel" id={id+"-panel"}>{tab === "acts" ? <ActList key={q+":"+status} q={q} status={status}/> : <TextSearch key={q} q={q}/>}</div>
+    <div role="tabpanel" id={id+"-panel"}>{tab === "quote" ? <QuoteFinder/> : tab === "acts" ? <ActList key={q+":"+status} q={q} status={status}/> : <TextSearch key={q} q={q}/>}</div>
   </div>;
 }
 

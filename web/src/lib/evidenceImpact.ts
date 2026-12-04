@@ -22,7 +22,7 @@ function uniqueEvidence(claims: Claim[]): Evidence[] {
 }
 
 /** Track cited spans for the same question block; older responses retain their own part labels. */
-export function evidenceImpact(original: Answer, excluded: ReadonlySet<string>, revised?: Answer) {
+export function groupClaims(original: Answer, revised?: Answer) {
   const blocks = original.question.match(/[^?？]+[?？]*/gu)?.map((q) => q.trim()).filter(Boolean) ?? [];
   const groups = new Map<string, { part: string; before: Claim[]; after: Claim[] }>();
   function group(claim: Claim, side: "before" | "after") {
@@ -35,13 +35,17 @@ export function evidenceImpact(original: Answer, excluded: ReadonlySet<string>, 
   }
   original.claims.forEach((c) => group(c, "before"));
   revised?.claims.forEach((c) => group(c, "after"));
-  return [...groups].map(([key, row]) => {
+  return [...groups].map(([key, row]) => ({key, ...row}));
+}
+
+export function evidenceImpact(original: Answer, excluded: ReadonlySet<string>, revised?: Answer) {
+  return groupClaims(original, revised).map(row => {
     const before = uniqueEvidence(row.before);
     const after = uniqueEvidence(row.after);
     const lost = before.filter((e) => excluded.has(e.chunk_id));
     const remaining = before.filter((e) => !excluded.has(e.chunk_id));
     const status = !before.length ? "uncited" : !lost.length ? "kept" : remaining.length ? "mixed" : "removed";
-    return { key, part: row.part, status, remaining, lost, after,
+    return { key: row.key, part: row.part, status, remaining, lost, after,
       afterStatuses: [...new Set(row.after.map((c) => c.status))] };
   });
 }

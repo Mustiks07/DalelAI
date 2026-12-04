@@ -173,6 +173,10 @@ export const api = {
       { signal },
     ),
 
+  quoteSources: (quote: string, offset: number, signal?: AbortSignal) =>
+    request<{doc_ids: string[]; total_exact: number; snapshot: string}>(
+      "/quote-sources", post({quote, offset}, signal)),
+
   article: (docId: string, signal?: AbortSignal) =>
     request<Article>(`/articles/${encodeURIComponent(docId)}`, { signal }),
 

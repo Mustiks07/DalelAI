@@ -1,3 +1,4 @@
+import { TrialProjection } from "../components/TrialProjection";
 import { useEffect, useState } from "react";
 import type { Evidence, Passage } from "../api/types";
 import { sourceHref } from "../components/Source";
@@ -132,6 +133,7 @@ function TrialPair({ series, id }: { series: Series; id: CaseId }) {
       <details><summary>{t("four.nextResults", { n: full.found.length - 5 })}</summary><Ranked from={from} rows={full.found.slice(5)} offset={5}/></details>
       <p className="small muted">{t("four.trialNumber")} <code>{full.trial_id}</code></p>
     </details>
+    <TrialProjection original={full} revised={reduced} excluded={[...state.removed]} archivedSha={series.sha} from={from}/>
     <div className="four-runs"><RunPanel series={series} id={id} kind="full" run={full}/><RunPanel series={series} id={id} kind="reduced" run={reduced}/></div>
     {full.generation && <details className="four-subsection"><summary>{t("four.genParams")}</summary>
       <p>{full.generation.model} · <code>{full.generation.digest || t("four.noDigest")}</code></p>

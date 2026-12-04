@@ -146,6 +146,17 @@ class WebApp:
                 self._fields(body, {"question", "mode"})
                 return asdict(service.resident_answer(question_text(body.get("question")),
                                                       check_mode(body.get("mode", "C"))))
+            if path == "/quote-sources":
+                self._fields(body, {"quote", "offset"})
+                quote = body.get("quote")
+                if not isinstance(quote, str) or len(quote) > 3000 or not quote.strip():
+                    raise invalid()
+                quote = quote.strip()
+                if len(re.findall(r"[^\W_]+", quote)) < 3:
+                    raise invalid("Дәйексөзден кемінде үш сөз енгізіңіз.")
+                offset = bounded_integer(body.get("offset", 0), 0, 1000000)
+                ids, total = service.require_index().quote_candidates(quote, offset)
+                return {"doc_ids": ids, "total_exact": total, "snapshot": SNAPSHOT}
             if path == "/search":
                 self._fields(body, {"question", "mode", "limit"})
                 mode = check_mode(body.get("mode", "C"), ("B", "C"))

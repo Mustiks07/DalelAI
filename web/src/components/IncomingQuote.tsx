@@ -105,7 +105,7 @@ export function IncomingQuote({
         <p className="small incoming-stale" role="note">{t("incoming.stale")}</p>
       )}
       {result && result.kind !== "empty" && (
-        <Result
+        <QuoteResult
           result={result}
           article={article}
           snapshot={snapshot}
@@ -136,7 +136,7 @@ function verdict(result: Exclude<QuoteCheck, { kind: "empty" }>): { tone: Tone; 
   }
 }
 
-function Result({
+export function QuoteResult({
   result,
   article,
   snapshot,
@@ -144,6 +144,7 @@ function Result({
   onChoose,
   rangeHref,
   headRef,
+  separateTab = false,
 }: {
   result: Exclude<QuoteCheck, { kind: "empty" }>;
   article: Article;
@@ -151,7 +152,8 @@ function Result({
   chosen: number;
   onChoose: (i: number) => void;
   rangeHref: (start: number, end: number) => string;
-  headRef: RefObject<HTMLHeadingElement | null>;
+  headRef?: RefObject<HTMLHeadingElement | null>;
+  separateTab?: boolean;
 }) {
   const { tone, title } = verdict(result);
   const places = "found" in result ? result.found : [];
@@ -179,14 +181,14 @@ function Result({
 
       {place && result.kind === "exact" && (place.startWord || place.endWord) && <CutWords place={place} />}
 
-      {place && <SourceFacts article={article} snapshot={snapshot} place={place} rangeHref={rangeHref} />}
+      {place && <SourceFacts article={article} snapshot={snapshot} place={place} rangeHref={rangeHref} separateTab={separateTab} />}
 
       {result.kind === "ambiguous" && (
         <ol className="incoming-places">
           {result.candidates.map((c, i) => (
             <li key={c.from}>
               <Context place={c} />
-              <a className="btn btn-small" href={rangeHref(c.start, c.end)} onClick={follow}>
+              <a className="btn btn-small" href={rangeHref(c.start, c.end)} target={separateTab ? "_blank" : undefined} rel={separateTab ? "noopener" : undefined} onClick={separateTab ? undefined : follow}>
                 {t("incoming.candidate", {n: i + 1})} · {c.start}–{c.end}
               </a>
             </li>
@@ -291,10 +293,12 @@ function SourceFacts({
   snapshot,
   place,
   rangeHref,
+  separateTab,
 }: {
   article: Article;
   snapshot: string;
   place: Located;
+  separateTab: boolean;
   rangeHref: (start: number, end: number) => string;
 }) {
   return (
@@ -316,7 +320,7 @@ function SourceFacts({
           <code title={snapshot}>{shortSnapshot(snapshot)}</code>
         </dd>
       </dl>
-      <a className="btn btn-small" href={rangeHref(place.start, place.end)} onClick={follow}>
+      <a className="btn btn-small" href={rangeHref(place.start, place.end)} target={separateTab ? "_blank" : undefined} rel={separateTab ? "noopener" : undefined} onClick={separateTab ? undefined : follow}>
         <Icon name="open" size={16} />{t("incoming.openRange")}</a>
     </div>
   );

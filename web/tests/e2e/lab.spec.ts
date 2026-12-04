@@ -56,6 +56,15 @@ test("C trial: exclude one and then two context chunks, found list unchanged", a
   await expect(result.locator(".panel").nth(1)).toContainText("Дерек жетіспейді");
   await expect(result.locator(".panel").nth(1).getByText("DEMO:4#0")).toHaveCount(0);
 
+  await result.getByRole("button", {name: "Проекторға шығару"}).click();
+  const projected = page.getByRole("dialog");
+  await expect(projected).toBeVisible();
+  await expect(projected).toContainText("Жаңа есептеу");
+  await expect(projected.locator(".project-context")).toContainText("DEMO:4#0");
+  await expect(projected.locator(".project-side").nth(1)).toContainText("Дерек жетіспейді");
+  await page.keyboard.press("Escape");
+  await expect(projected).toBeHidden();
+
   // The other side, and several chunks at once.
   await page.getByRole("button", { name: "Белгіні алу" }).click();
   await page.getByRole("button", { name: "DEMO:3" }).click();

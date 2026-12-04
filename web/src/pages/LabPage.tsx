@@ -1,3 +1,4 @@
+import { TrialProjection } from "../components/TrialProjection";
 import { useId, useMemo, useState } from "react";
 import { t, type Key } from "../i18n";
 import type { Passage, SentSource, TrialResult } from "../api/types";
@@ -496,6 +497,7 @@ function AblationResult({ ablation, original, onRestart }: { ablation: Ablation;
               {t("lab.check.notCited")}
             </li>
           </ul>
+          <TrialProjection original={original} revised={d} excluded={ablation.exclude} from="lab"/>
           <EvidenceImpact original={original.answer} excluded={excluded} revised={d.answer} />
           <div><button type="button" className="btn" onClick={() =>
             downloadTextFile(`dalel-trial-${stamp()}.html`, trialReport(original, d, ablation.exclude), "text/html")}>
