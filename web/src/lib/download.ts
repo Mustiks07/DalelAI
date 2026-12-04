@@ -4,6 +4,10 @@ export function downloadJson(fileName: string, data: unknown): void {
 
 export function downloadTextFile(fileName: string, content: string, mime: string): void {
   const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+  downloadBlob(fileName, blob);
+}
+
+export function downloadBlob(fileName: string, blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
