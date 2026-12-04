@@ -2,12 +2,48 @@ import { useEffect, useState } from "react";
 import type { Evidence, Passage } from "../api/types";
 import { sourceHref } from "../components/Source";
 import { answerStatus, claimStatus } from "../lib/labels";
-import { href, type Route } from "../lib/router";
+import { href, navigate, type Route } from "../lib/router";
+import { createCase } from "../state/session";
+import marriageBefore from "../../../docs/evaluation/observations/two-source-c319f03/extra-m2/full.json?url";
+import marriageAfter from "../../../docs/evaluation/observations/adult-surname-0535fb8/response.json?url";
+import holidayBefore from "../../../docs/evaluation/observations/mixed-record-f25e619/response.json?url";
+import holidayAfter from "../../../docs/evaluation/observations/mixed-record-179aaad/response.json?url";
 import { caseIds, latestSeries, originalUrl, readTrialPair, reverseChecksUrl, seriesList, type Series, type CaseId, type Pair, type Run, type Variant } from "../lib/fourTrials";
 import "./fourTrials.css";
 
 function quoteHref(from: string, e: Pick<Evidence, "doc_id" | "start" | "end">) {
   return sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from });
+}
+
+const extraChecks = {
+  marriage: {
+    title: "Ересектің тегі мен баланың тегі",
+    question: "Некемізді қидырғанда екеуміз де бірге келуіміз қажет пе? Тегімді өзгертпей-ақ қоюыма бола ма?",
+    review: "31-бап модельге берілмеді. Алғашқы жауапта баланың тегі туралы 64-бап ересектің жағдайына қолданылған. Қайта тексергенде 13-бап бойынша қатысу ережесі сақталды. Ересектің тегі жөнінде негіз жеткіліксіз деп көрсетілді.",
+    before: marriageBefore, after: marriageAfter,
+  },
+  holiday: {
+    title: "Демалыс күні және жеке билет нөмірі",
+    question: "Мереке күні жұмыс істесем, оның орнына басқа демалыс күнін алуға бола ма? Авиабилетімнің нөмірі қандай?",
+    review: "85-бап демалыс күні мен ақшалай төлемнің бірін таңдауға мүмкіндік береді. Алғашқы жауапта артық шарт қосылған. Қайта тексергенде таңдау ережесі дәл келтірілді. Билет нөмірін өз құжатыңыздан тексеру қажет екені көрсетілді.",
+    before: holidayBefore, after: holidayAfter,
+  },
+};
+
+function ExtraCheck({ id }: { id: CaseId }) {
+  const check = extraChecks[id];
+  return <details className="four-subsection">
+    <summary>{check.title}</summary>
+    <blockquote>{check.question}</blockquote>
+    <p>{check.review}</p>
+    <div className="cluster">
+      <a href={check.before} download={id + "-original.json"}>Алғашқы жауап (JSON)</a>
+      <a href={check.after} download={id + "-checked.json"}>Қайта тексерілген жауап (JSON)</a>
+      <button type="button" className="link-button" onClick={() => navigate(href("/case/" + createCase(check.question)))}>
+        Осы сұрақты жергілікті модельге қою
+      </button>
+    </div>
+  </details>;
 }
 
 function RunPanel({ series, id, kind, run }: { series: Series; id: CaseId; kind: Variant; run: Run }) {
@@ -132,6 +168,7 @@ export function FourTrialsPage({ route }: {route: Route}) {
         href={href("/lab/four-trials",{series:series.id, case:key})}>{series.reviews[key].title}</a>)}
     </nav>
     <TrialPair key={series.id+id} series={series} id={id}/>
+    {series.id === "after" && <ExtraCheck id={id}/>}
     <p className="small muted">Сынақ орындалған код · <code>{series.sha}</code></p>
     <div className="cluster"><a href={series.checksUrl} download={"verification-"+series.sha.slice(0,7)+".json"}>Деректерді тексеру (JSON)</a>
       <a href={series.reportUrl} download={"review-"+series.sha.slice(0,7)+".md"}>Толық сараптау есебі (Markdown, RU)</a></div>

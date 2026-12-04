@@ -14,7 +14,7 @@ from dalel import windows
 from dalel.ollama import DEFAULT_MODEL, local_url
 from dalel.retrieval import IndexError as SearchIndexError
 
-from . import batch, report
+from . import batch, report, scorecard
 from .common import atomic_write_json, sha256_file
 from .gold import build_inputs, check_inputs, load_gold
 
@@ -114,6 +114,8 @@ def evaluate(plan, root, data, model, url):
     if not all(v["ok"] for v in summary["validation"].values()):
         raise ValueError(f"Evaluation validation failed. See {out / 'report/report.json'}")
     print(f"Table: {out / 'report/report.md'}\nMachine-readable results: {out / 'report/report.json'}", flush=True)
+    html, state = scorecard.build(out, gold=gold)
+    print(f"Offline HTML ({'official' if state['official'] else 'diagnostic'}): {html}", flush=True)
 
 
 def main(argv=None):

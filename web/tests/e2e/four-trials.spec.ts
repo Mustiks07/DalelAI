@@ -119,3 +119,24 @@ test("the latest four original HTTP responses open by default and retain their s
     await readFile("../docs/evaluation/observations/CLAIM_SCOPE_REVIEW.md"))).toBe(true);
   expect(publications).toEqual([]);
 });
+test("a resident can compare both actual wordings and send the chosen question as a new case", async ({page}) => {
+  for (const [id, title, oldPath, newPath] of [
+    ["marriage", "Ересектің тегі мен баланың тегі", "two-source-c319f03/extra-m2/full", "adult-surname-0535fb8/response"],
+    ["holiday", "Демалыс күні және жеке билет нөмірі", "mixed-record-f25e619/response", "mixed-record-179aaad/response"],
+  ]) {
+    await page.goto("./#/lab/four-trials?case=" + id);
+    await page.getByText(title!, {exact: true}).click();
+    const panel = page.locator("details").filter({has: page.getByText(title!, {exact: true})});
+    const question = (await panel.locator("blockquote").innerText()).trim();
+    for (const [label, file] of [["Алғашқы жауап (JSON)", oldPath], ["Қайта тексерілген жауап (JSON)", newPath]]) {
+      const url = await panel.getByRole("link", {name: label!, exact:true}).getAttribute("href");
+      const bytes = await (await page.request.get(url!)).body();
+      expect(bytes.equals(await readFile("../docs/evaluation/observations/" + file + ".json"))).toBe(true);
+      expect(JSON.parse(bytes.toString("utf8")).answer.question).toBe(question);
+    }
+    const request = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/api/v1/answers"));
+    await panel.getByRole("button", {name: "Осы сұрақты жергілікті модельге қою"}).click();
+    expect((await request).postDataJSON().question).toBe(question);
+    await expect(page).toHaveURL(/#\/case\//);
+  }
+});
