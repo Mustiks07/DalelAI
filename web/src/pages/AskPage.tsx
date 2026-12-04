@@ -6,7 +6,9 @@ import { href, navigate } from "../lib/router";
 import { formatDateTime } from "../lib/labels";
 import { Icon } from "../components/Icon";
 
-export const MAX_QUESTION = 4000;
+// Server limit (dalel/answer.py MAX_QUESTION), counted in code points; maxLength counts
+// UTF-16 units, which is never fewer, so the field cannot exceed it.
+export const MAX_QUESTION = 1800;
 
 export function AskPage() {
   const id = useId();

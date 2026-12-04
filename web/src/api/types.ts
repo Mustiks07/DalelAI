@@ -83,10 +83,21 @@ export interface SearchResult {
   items: Passage[];
 }
 
+/** One context source exactly as it was given to the generator in a trial. */
+export interface SentSource {
+  chunk_id: string;
+  /** Whether the model was allowed to cite this source. */
+  citable: boolean;
+  /** The verbatim units (sentences / points) of the chunk that fitted the context. */
+  units: Evidence[];
+}
+
 export interface TrialResult {
   trial_id: string;
   found: Passage[];
   answer: Answer;
+  /** Added by dalel/server.py: the units actually sent. Optional in the contract. */
+  sent?: SentSource[];
 }
 
 export interface ApiErrorBody {

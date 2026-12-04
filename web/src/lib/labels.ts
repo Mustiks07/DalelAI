@@ -52,7 +52,37 @@ export function actStatus(status: string): string {
   return status;
 }
 
+// Codes returned by dalel/server.py that need their own explanation.
+const CODE_TEXT: Record<string, { title: string; body: string }> = {
+  model_busy: {
+    title: "Модель бос емес",
+    body: "Жергілікті модель басқа сұрауды өңдеп жатыр. Біраздан соң қайталаңыз. Бұл құқықтық жауап емес.",
+  },
+  invalid_model_response: {
+    title: "Модель жауабы тексеруден өтпеді",
+    body: "Модель жауап берді, бірақ ол дереккөзбен тексеруден өтпегендіктен көрсетілмейді. Бұл техникалық ақау, құқықтық жауап емес. Қайталап көріңіз.",
+  },
+  incomplete_generation: {
+    title: "Модель жауабын аяқтамады",
+    body: "Жауап толық жасалмады, сондықтан көрсетілмейді. Бұл техникалық ақау, құқықтық жауап емес. Қайталап көріңіз.",
+  },
+  context_overflow: {
+    title: "Үзінділер модельге сыймады",
+    body: "Табылған мәтін модель контекстінің шегінен асты. Сұрақты қысқартып немесе бөліктерге бөліп қайталаңыз. Табылған баптарды ашуға болады.",
+  },
+  index_unavailable: {
+    title: "Заңдар индексі дайын емес",
+    body: "Сервер іздеу индексін аша алмады, сондықтан каталог пен іздеу жұмыс істемейді. Индексті дайындап, серверді қайта іске қосу керек.",
+  },
+  invalid_question: {
+    title: "Сұрақтың ұзындығы жарамсыз",
+    body: "Сұрақ бос болмауы және 1800 таңбадан аспауы керек.",
+  },
+};
+
 export function errorText(e: ApiErrorInfo): { title: string; body: string } {
+  const byCode = CODE_TEXT[e.code];
+  if (byCode) return byCode;
   switch (e.kind) {
     case "network":
       return {

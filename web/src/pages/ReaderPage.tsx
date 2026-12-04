@@ -109,7 +109,32 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
   };
 
   useEffect(() => {
-    if (hl) requestAnimationFrame(jump);
+    if (!hl) return;
+    const frame = requestAnimationFrame(jump);
+    // Web fonts can arrive after the first scroll and reflow a long article, moving the
+    // highlight off screen. Re-centre on late layout changes for a few seconds, until
+    // the reader scrolls or presses a key themselves.
+    let active = true;
+    const stop = () => {
+      active = false;
+    };
+    const until = window.setTimeout(stop, 4000);
+    const body = markRef.current?.closest(".law-text");
+    const observer =
+      body && "ResizeObserver" in window
+        ? new ResizeObserver(() => {
+            if (active) markRef.current?.scrollIntoView({ block: "center" });
+          })
+        : null;
+    if (body) observer?.observe(body);
+    const events = ["wheel", "touchstart", "keydown", "mousedown"] as const;
+    for (const e of events) window.addEventListener(e, stop, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(until);
+      observer?.disconnect();
+      for (const e of events) window.removeEventListener(e, stop);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article.doc_id, hl?.from, hl?.to]);
 

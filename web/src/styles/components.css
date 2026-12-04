@@ -508,7 +508,28 @@ legend {
   background: var(--unverified-bg);
 }
 
+.tag-muted {
+  border-style: dashed;
+  color: var(--ink-3);
+  background: transparent;
+}
+
 /* ---------- Law text and quotes ---------- */
+
+/* Inline verbatim law text (context units in the lab). */
+.law-quote {
+  font-family: var(--font-law);
+  quotes: "«" "»";
+}
+
+.sent-context summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sent-context[open] summary {
+  margin-bottom: var(--space-2);
+}
 
 .quote {
   font-family: var(--font-law);
