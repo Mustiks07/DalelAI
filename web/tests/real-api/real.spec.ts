@@ -73,6 +73,8 @@ test("health chip reflects the real server state", async ({ page }) => {
   const h = await health(page);
   expect(h.index_ready).toBe(true);
   await page.goto("./");
+  const menu = page.getByRole("button", {name: "Мәзір", exact: true});
+  if (await menu.isVisible()) await menu.click();
   const chip = page.getByRole("button", { name: /Жүйе күйі/ });
   await expect(chip).toBeVisible();
   if (h.model_ready === false) await expect(chip).toContainText("Модель қолжетімсіз");
