@@ -31,6 +31,10 @@ class IndependentGroundingTests(unittest.TestCase):
         after_claim["output"]["text"] = "rewritten"
         row = compact_comparison(baseline,after)["rows"][0]["claims"][0]
         self.assertEqual((row["before"]["text"],row["after"]["text"]),("original","rewritten"))
+        after["evaluation_level"] = "parser"
+        with self.assertRaisesRegex(ValueError, "execution levels"):
+            differences(baseline, after)
+        after["evaluation_level"] = "service"
         after["rows"][0]["sent"] = []
         with self.assertRaisesRegex(ValueError,"input context"):
             differences(baseline,after)
