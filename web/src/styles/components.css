@@ -182,7 +182,20 @@
 
 .split {
   display: grid;
+  /* minmax(0, …): one unbroken long word in a question must wrap, not widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+}
+
+/* Single-column grids: a long unbroken word wraps inside instead of widening the column. */
+.field,
+.evidence-list,
+.progress-steps,
+.result-list,
+.example,
+.dialog-body,
+.report-claims {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 980px) {
@@ -198,6 +211,8 @@
 
 .two-col {
   display: grid;
+  /* minmax(0, …): long IDs and tables scroll inside their card instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 

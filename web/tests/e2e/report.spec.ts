@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { ask, expect, QUESTIONS, test } from "./fixtures";
+import { ask, expect, noHorizontalOverflow, QUESTIONS, test } from "./fixtures";
 
 test("report preview, print media, PDF, save and reopen after clearing the session", async ({ page }, info) => {
   await ask(page, QUESTIONS.holiday);
@@ -12,6 +12,7 @@ test("report preview, print media, PDF, save and reopen after clearing the sessi
   await expect(sheet).toContainText("DEMO:1#1");
   await expect(sheet).toContainText("436fbad5fac76f5d98225e4ad676bdb8029cb935");
   await expect(sheet.locator("blockquote")).toHaveCount(2);
+  await noHorizontalOverflow(page);
 
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".site-header")).toBeHidden();

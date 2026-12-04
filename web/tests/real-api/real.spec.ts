@@ -54,7 +54,8 @@ async function markedText(page: Page): Promise<string> {
 }
 
 async function noHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  // clientWidth, not innerWidth: mobile emulation widens innerWidth to fit overflowing content.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, "page must not scroll sideways").toBeLessThanOrEqual(0);
 }
 
