@@ -60,11 +60,16 @@ body:has(.ask-review) .main-nav a[aria-current] { background: transparent; borde
   body:has(.ask-review) .header-inner { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .2rem .35rem; align-items: center; }
   body:has(.ask-review) .header-tools { grid-column: 2; grid-row: 1; justify-content: end; }
   body:has(.ask-review) .main-nav { grid-column: 1/-1; grid-row: 2; }
-  body:has(.ask-review) .theme-select { max-width: 7rem; }
+  body:has(.ask-review) .theme-select { max-width: 6.3rem; }
+  body:has(.ask-review) .health-chip { min-width: 0; white-space: normal; line-height: 1.2; padding: .35rem .45rem; }
   .ask-index { grid-template-columns: 1fr; gap: 1.1rem; }
   .ask-review { padding-top: 1.6rem; }
   .ask-review h1 { font-size: 3.45rem; }
   .ask-section { margin-bottom: .9rem; }
   .ask-intro { margin-bottom: 1rem; }
   .compose-go { gap: .65rem; }
+}
+@media (max-width: 21rem) {
+  body:has(.ask-review) .header-tools { grid-column: 1/-1; grid-row: 2; justify-content: start; }
+  body:has(.ask-review) .main-nav { grid-row: 3; }
 }
