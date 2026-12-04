@@ -1,0 +1,117 @@
+/* "Келтірілген дәйексөзді тексеру" in the article reader. Every highlight has a word
+   label for screen readers (::before/::after, never copied with the text) and a
+   non-colour cue (underline style), and uses theme tokens that hold in the dark theme. */
+
+.incoming-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.incoming-quote p { margin: 0; }
+.incoming-quote form { gap: 10px; }
+.incoming-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+.incoming-head h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+.incoming-quote h4 { margin: 0 0 6px; font-size: 14px; color: var(--ink-2); }
+.incoming-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.incoming-result .banner h3.banner-title { font-size: inherit; line-height: 1.4; }
+.incoming-result .banner h3.banner-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.incoming-stale, .incoming-cut { color: var(--conditional-ink); }
+
+.incoming-source { margin: 0; }
+.incoming-source figcaption { margin-bottom: 6px; }
+.incoming-source blockquote,
+.incoming-side {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--law-bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font: 400 16px/1.7 var(--font-law);
+  white-space: pre-wrap;
+}
+
+.incoming-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.incoming-compare > section { min-width: 0; }
+@media (max-width: 760px) {
+  .incoming-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+mark.incoming-only-quote,
+mark.incoming-only-source,
+mark.incoming-at {
+  color: var(--ink);
+  border-radius: 2px;
+  padding: 0 1px;
+}
+/* Only in the pasted phrase: pink with a solid underline. */
+mark.incoming-only-quote {
+  background: var(--conflict-bg);
+  box-shadow: inset 0 -2px 0 var(--conflict-dot);
+}
+/* Only in the article: yellow with a dotted underline. */
+mark.incoming-only-source {
+  background: var(--mark-bg);
+  text-decoration: underline dotted var(--gold-strong, var(--ink-2));
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+mark.incoming-at { background: var(--mark-bg); }
+
+mark.incoming-only-quote::before,
+mark.incoming-only-quote::after,
+mark.incoming-only-source::before,
+mark.incoming-only-source::after {
+  position: absolute;
+  clip-path: inset(100%);
+  clip: rect(1px, 1px, 1px, 1px);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+mark.incoming-only-quote::before { content: " [тек келтірілген мәтінде: "; }
+mark.incoming-only-source::before { content: " [тек бапта: "; }
+mark.incoming-only-quote::after,
+mark.incoming-only-source::after { content: "] "; }
+
+.incoming-changes { display: grid; gap: 10px; margin: 0; padding-left: 1.4em; }
+.incoming-changes li { padding-left: 4px; }
+.incoming-pair { display: block; }
+.incoming-pair > span[lang] { font-family: var(--font-law); }
+.incoming-label { color: var(--ink-3); font-size: 13px; }
+
+.incoming-places { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; border: 0; min-width: 0; }
+.incoming-places legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.incoming-places > label,
+ol.incoming-places > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.incoming-places > label { flex-wrap: nowrap; cursor: pointer; }
+.incoming-places > label.is-chosen { border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+.incoming-places input { margin-top: 0.3em; accent-color: var(--brand); }
+.incoming-place-text { display: grid; gap: 4px; min-width: 0; }
+.incoming-context { flex: 1 1 100%; color: var(--ink-2); font: 400 15px/1.6 var(--font-law); }
+
+.incoming-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; justify-items: start; }
+.incoming-facts .meta { width: 100%; }
+
+.law-reader-page .toolbar .btn[aria-expanded="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}

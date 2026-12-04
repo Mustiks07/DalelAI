@@ -1,0 +1,20 @@
+{
+  "about": "Full original record of K1500000414:109 copied unchanged from the pinned competition corpus, for tests only. Not imported by src/.",
+  "dataset": "bigdata-blockchain-center/itfest2026-kazakh-legal-rag",
+  "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935",
+  "file": "data/corpus.jsonl",
+  "sha256": "dcbe58cb4ee6c9b2862102d05d1543035f0806576fb5d9aee56155d759f1d0e0",
+  "license": "CC BY 4.0",
+  "record": {
+    "doc_id": "K1500000414:109",
+    "act_id": "K1500000414",
+    "act_title_ru": "Трудовой кодекс Республики Казахстан (новый)",
+    "act_status": "in_force",
+    "valid_from": "2016-01-01",
+    "valid_until": null,
+    "article": "109",
+    "title": "109-бап. Мереке және демалыс күндеріндегі жұмысқа ақы төлеу",
+    "text": "Мереке және демалыс күндеріндегі жұмысқа ақы төлеу еңбек немесе ұжымдық шарттардың және (немесе) жұмыс беруші актісінің талаптарына сәйкес жоғарылатылған мөлшерде, бірақ жұмыскердің күндік (сағаттық) мөлшерлемесі негізге алына отырып, бір жарым еседен төмен болмайтын мөлшерде жүргізіледі.",
+    "repealed_article": false
+  }
+}
