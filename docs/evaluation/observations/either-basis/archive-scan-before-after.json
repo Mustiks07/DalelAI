@@ -1,0 +1,515 @@
+{
+ "kind": "recheck_of_archived_claims",
+ "new_model_calls": 0,
+ "before_code": "8b09caa (claim logic of main 191bb46)",
+ "after_code": "either-basis fix",
+ "answers": 37,
+ "changed": 7,
+ "rows": [
+  {
+   "input": "adult-surname-0535fb8/response.json",
+   "input_sha256": "eb69ac6c4c8e432d64b3dff7b21818861d76e2ad0862f9a108370eaf834d8e86",
+   "changed": false
+  },
+  {
+   "input": "d057-qualified/trial.json",
+   "input_sha256": "4550d7ff5a8b4eee602dae10db90df2e6393807eab3f0118c8e1183f9bf53f08",
+   "changed": false
+  },
+  {
+   "input": "d057-updated-search/trial.json",
+   "input_sha256": "8c41f4627960a2f6bf1b8db47145cf751724250068a6f57e4959dccc6a397c38",
+   "changed": false
+  },
+  {
+   "input": "holiday-cpu-01/full.json",
+   "input_sha256": "f96948012c82fc15215d5e847f60a293d7f00d593606d1feefa91eef63f85013",
+   "changed": false
+  },
+  {
+   "input": "holiday-cpu-01/reduced.json",
+   "input_sha256": "6b0db71747b9ecc4a53f1b106f2dae768ea185aa5ec76fcedc0279f1e9948da5",
+   "changed": false
+  },
+  {
+   "input": "holiday-cpu-02/full.json",
+   "input_sha256": "54dc7b2643aea747d2d5d3fb1e8692c54d6f55f0d61c43ba5325fa49d789f366",
+   "changed": false
+  },
+  {
+   "input": "holiday-cpu-02/reduced.json",
+   "input_sha256": "d98d727c5d90a53a44951ff4f1aa7964e8e572ebf7b4b20b7c4f2c65cb2a567d",
+   "changed": false
+  },
+  {
+   "input": "mixed-record-179aaad/response.json",
+   "input_sha256": "0da8fad77b994452de8732f23005d2d22ce418ab5ee5c164937c661d43d2122e",
+   "changed": false
+  },
+  {
+   "input": "mixed-record-f25e619/response.json",
+   "input_sha256": "9bd2dce95ee0a763b8e958e8ae65f9ae170bb747bd6231d3c14f78b6c0b6c858",
+   "changed": false
+  },
+  {
+   "input": "synthetic-booking-f25e619/response.json",
+   "input_sha256": "f234deae524874332137e1195d8df978e5d3ca68cf1020f2e56286d4209e7b29",
+   "changed": false
+  },
+  {
+   "input": "two-source-222d18a/holiday/full.json",
+   "input_sha256": "bddf96fa40c77c4681dea7196cc9ab89b2ff6e8f32a9b8ec183ff077d5a4bca4",
+   "changed": false
+  },
+  {
+   "input": "two-source-222d18a/holiday/reduced.json",
+   "input_sha256": "d7f1f0fe2d75f9dbc8ccbf40f5995376f178ce26c132ae0d84070649951b8ef8",
+   "changed": false
+  },
+  {
+   "input": "two-source-222d18a/holiday/reverse.json",
+   "input_sha256": "10409fefc3810eecf8136a0e576ff4ea6f6253e5c644c6e621b17b84be751f7e",
+   "changed": true,
+   "before": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Еңбек немесе ұжымдық шарттардың және (немесе) жұмыс беруші актісінің талаптарына сәйкес жоғарылатылған мөлшерде ақы төленеді.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     },
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "conditional",
+      "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "conditional",
+      "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": "two-source-222d18a/marriage/full.json",
+   "input_sha256": "be2b0befc9beabfaa5b0c4d624ab829a3794d13bb54ff0bfb66cc0c4b4d77174",
+   "changed": false
+  },
+  {
+   "input": "two-source-222d18a/marriage/reduced.json",
+   "input_sha256": "8596e7350da0056a4b394d794d1f119ab4fdea5b874c2448f14323e072fde2e8",
+   "changed": false
+  },
+  {
+   "input": "two-source-222d18a/marriage/reverse.json",
+   "input_sha256": "b4e4512cde05b9300e6035798cb3ad39d4e44b45357a0a902b396ab1ced1a691",
+   "changed": true,
+   "before": {
+    "status": "complete",
+    "claims": [
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     },
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Неке қию кезінде тегі өзгерген жағдайда азамат бір ай мерзімде жеке басын куәландыратын құжаттарды ауыстыруға міндетті.",
+      "evidence": [
+       "K1100000518:31[400,563)"
+      ]
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз жеткізілгенде берілуі мүмкін.",
+      "evidence": [
+       "K1100000518:246[300,425)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген үзінділерде бұл бөлікке тікелей жауап беретін норма жоқ: табылған ереже сұрақтың басқа бөлігіне қатысты.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": "two-source-38af157/holiday/full.json",
+   "input_sha256": "2f1d3abbd964222bc51327788503d9a396a69933e30927fb29b5984234cf49a0",
+   "changed": false
+  },
+  {
+   "input": "two-source-38af157/holiday/reduced.json",
+   "input_sha256": "630c4786b9f39a322fb171b6ce2f7c357831dd8233a6182c96bc6c691140286c",
+   "changed": false
+  },
+  {
+   "input": "two-source-38af157/marriage/full.json",
+   "input_sha256": "e713b83d832772443985e10cae9ddd1838d182552744bb45eb96fd8ff3a19381",
+   "changed": true,
+   "before": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген үзінділерде бұл бөлікке тікелей жауап беретін норма жоқ: табылған ереже сұрақтың басқа бөлігіне қатысты.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": "two-source-38af157/marriage/reduced.json",
+   "input_sha256": "a6f654e0ffad1636c4e102d3f45062e8558994d47c14755c9b9214a5bc9a784f",
+   "changed": false
+  },
+  {
+   "input": "two-source-5c91326/holiday/full.json",
+   "input_sha256": "7e05c08520364a8d9b912493d1b390166673064927e4f1d6de37a0b5693ebf04",
+   "changed": false
+  },
+  {
+   "input": "two-source-5c91326/holiday/reduced.json",
+   "input_sha256": "e8bf0e76460ee72d9c16f7dd7abca5755341580cc13b7c587728031ec9ce8b2c",
+   "changed": false
+  },
+  {
+   "input": "two-source-5c91326/marriage/full.json",
+   "input_sha256": "1822f2252f1b1e40b45b9b7c59a1892c4501491cbfbf8a3899873d2f9e011aa8",
+   "changed": false
+  },
+  {
+   "input": "two-source-5c91326/marriage/reduced.json",
+   "input_sha256": "ffa02105a59bf2af31ea09357f187dd404595dda51cb4f95da2186f5d4b49e26",
+   "changed": false
+  },
+  {
+   "input": "two-source-c319f03/extra-m2/full.json",
+   "input_sha256": "f87e81f566b055729e92b4216e65e2db70086a96a8debfc6b5834b8ff56923e4",
+   "changed": false
+  },
+  {
+   "input": "two-source-c319f03/holiday/full.json",
+   "input_sha256": "2c04d3c6da6cb3fd3b196fea15c93d92db16f3da85fa8d4c914c994368221488",
+   "changed": false
+  },
+  {
+   "input": "two-source-c319f03/holiday/reduced.json",
+   "input_sha256": "6d4adf862dd4df44e8739b5d1383629753b6a4ed720e1b66d1a2da485b082b2b",
+   "changed": false
+  },
+  {
+   "input": "two-source-c319f03/holiday/reverse.json",
+   "input_sha256": "161360122521651d36d7fe90d45f1731822530550ae81039c0561e827bdfed2d",
+   "changed": true,
+   "before": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Еңбек немесе ұжымдық шарттардың және (немесе) жұмыс беруші актісінің талаптарына сәйкес жоғарылатылған мөлшерде ақы төленеді.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     },
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "conditional",
+      "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "conditional",
+      "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": "two-source-c319f03/marriage/full.json",
+   "input_sha256": "b983e3667a695d4833a6383781ac6acd9c02bf1569e04efbf5844429b5c56587",
+   "changed": false
+  },
+  {
+   "input": "two-source-c319f03/marriage/reduced.json",
+   "input_sha256": "97b5905c5086f8b28ccd695dad238d811b7ff4692682357cec2736d57b9fa692",
+   "changed": false
+  },
+  {
+   "input": "two-source-c319f03/marriage/reverse.json",
+   "input_sha256": "037a03506dd46ab13f0e78a463dc26b26a227e273e633e48e60c68fc8d197eea",
+   "changed": true,
+   "before": {
+    "status": "complete",
+    "claims": [
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     },
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Неке қию кезінде тегі өзгерген жағдайда азамат бір ай мерзімде жеке басын куәландыратын құжаттарды ауыстыруға міндетті.",
+      "evidence": [
+       "K1100000518:31[400,563)"
+      ]
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз жеткізілгенде берілуі мүмкін.",
+      "evidence": [
+       "K1100000518:246[300,425)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген үзінділерде бұл бөлікке тікелей жауап беретін норма жоқ: табылған ереже сұрақтың басқа бөлігіне қатысты.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": "two-source-dc8f5b4/holiday/full.json",
+   "input_sha256": "dc682d32ce9db0c8289fa6e05765ae9dd7fe4e0b001ec1bf70c7dad478add6c2",
+   "changed": false
+  },
+  {
+   "input": "two-source-dc8f5b4/holiday/reduced.json",
+   "input_sha256": "a6ed3f4305807836d9ca1adfbe2582849121b5862e209c17d9d4108fdba53352",
+   "changed": false
+  },
+  {
+   "input": "two-source-dc8f5b4/holiday/reverse.json",
+   "input_sha256": "8f3079d34aaafa547fec7b096d02eb376e8a0a00be0f03bd189655317983c493",
+   "changed": true,
+   "before": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Еңбек немесе ұжымдық шарттардың және (немесе) жұмыс беруші актісінің талаптарына сәйкес жоғарылатылған мөлшерде ақы төленеді.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     },
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "conditional",
+      "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "conditional",
+      "text": "Ең төменгі мөлшер жұмыскердің күндік (сағаттық) мөлшерлемесіне байланысты, оны білу қажет.",
+      "evidence": [
+       "K1500000414:109[0,289)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "input": "two-source-dc8f5b4/marriage/full.json",
+   "input_sha256": "fad23d932286d081f151a3956e0b32f4b06c2d7c52ca7d443ed073885ef594ec",
+   "changed": false
+  },
+  {
+   "input": "two-source-dc8f5b4/marriage/reduced.json",
+   "input_sha256": "d50ef474d450765cbff2965af85d04b115007faa9fd4caf6c7844613364764df",
+   "changed": false
+  },
+  {
+   "input": "two-source-dc8f5b4/marriage/reverse.json",
+   "input_sha256": "639c5904accd68f53e7ca13f352f5b8a3359e665e55b9edeabc079a60742702c",
+   "changed": true,
+   "before": {
+    "status": "complete",
+    "claims": [
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     },
+     {
+      "section": 1,
+      "status": "supported",
+      "text": "Неке қию кезінде тегі өзгерген жағдайда азамат бір ай мерзімде жеке басын куәландыратын құжаттарды ауыстыруға міндетті.",
+      "evidence": [
+       "K1100000518:31[400,563)"
+      ]
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз жеткізілгенде берілуі мүмкін.",
+      "evidence": [
+       "K1100000518:246[300,425)"
+      ]
+     }
+    ]
+   },
+   "after": {
+    "status": "partial",
+    "claims": [
+     {
+      "section": 1,
+      "status": "missing",
+      "text": "Берілген үзінділерде бұл бөлікке тікелей жауап беретін норма жоқ: табылған ереже сұрақтың басқа бөлігіне қатысты.",
+      "evidence": []
+     },
+     {
+      "section": 2,
+      "status": "supported",
+      "text": "Ерлі-зайыптылар өз тілектері бойынша ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+      "evidence": [
+       "K1100000518:31[0,271)"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

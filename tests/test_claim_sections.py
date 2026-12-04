@@ -47,10 +47,14 @@ class ClaimSectionTests(unittest.TestCase):
         out = _parse_claims({"claims": self.rows}, self.sections, self.sources)
         self.assertEqual([(c.section, c.status) for c in out], [(1, "supported"), (1, "conflict"), (2, "missing")])
 
-    def test_provided_order_and_distinct_subclaims_within_a_single_section_stay(self):
+    def test_fully_exchanged_blocks_are_placed_by_subject_and_single_section_stays(self):
+        # Both claims sit under the other question and each cites a unit about that other question.
+        # Since either-basis placement (claim_scope.place_by_subject) such an exchange is corrected;
+        # text, status and evidence are unchanged. Before it, the answers stayed under the wrong question.
         self.rows[0]["section"] = 2
         out = _parse_claims({"claims": self.rows}, self.sections, self.sources)
-        self.assertEqual([c.evidence[0].doc_id for c in out], ["B", "A"])
+        self.assertEqual([(c.section, c.evidence[0].doc_id) for c in out], [(1, "A"), (2, "B")])
+        self.assertEqual([c.text for c in out], [self.rows[0]["text"], self.rows[1]["text"]])
         for row in self.rows:
             row["section"] = 1
         out = _parse_claims({"claims": self.rows}, [self.sections[0]], self.sources)

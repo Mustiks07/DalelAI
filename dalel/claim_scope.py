@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
-from .answer_grounding import CONDITION, facets
+from .answer_grounding import CONDITION, facets, focus
 from .contracts import Claim
 from .recipient_scope import MISSING_RECIPIENT, dependent_holder, personal_objects
 from .search_refinement import _stem
@@ -77,8 +77,77 @@ def _exception_neighbor(evidence, sources, subject):
     return None
 
 
+MISSING_OTHER_PART = ("Берілген үзінділерде бұл бөлікке тікелей жауап беретін норма жоқ: "
+                      "табылған ереже сұрақтың басқа бөлігіне қатысты.")
+
+
+def _block_focus(sections):
+    """Distinctive concepts of each block's actual request (background sentences excluded)."""
+    subjects = [concepts(s) for s in sections]
+    return [concepts(focus(s)) - set().union(*(o for j, o in enumerate(subjects) if j != i))
+            for i, s in enumerate(sections)]
+
+
+def place_by_subject(claims, sections):
+    """Keep each assertion in the question block it actually answers.
+
+    After one basis is withdrawn, a model often restates the remaining rule under the
+    other block. Only lexical concepts of the question blocks, the claim and its own
+    cited units are compared; no article, gold answer or earlier response is consulted.
+    Only a block whose every assertion concerns another block is corrected: a claim that
+    clearly answers another block moves there when it answers that block more fully than
+    anything already there, otherwise it is withdrawn and its own block keeps a gap.
+    The model's short label may only withdraw a claim, never establish one.
+    Returns the new claim list and the blocks emptied by a withdrawal.
+    """
+    if len(sections) < 2:
+        return list(claims), set()
+    wanted = _block_focus(sections)
+    assertions = {n: c for n, c in enumerate(claims) if c.status in {"supported", "conditional"} and c.evidence}
+    flags, covers = {}, {}
+    for n, claim in assertions.items():
+        pos = claim.section - 1
+        assertion = concepts(claim.text)
+        cov = covers[n] = [len(assertion & goal) for goal in wanted]
+        basis = set().union(*(concepts(e.quote) for e in claim.evidence))
+        label = concepts(claim.part)
+        open_slot = bool(_OPEN_SLOT.search(sections[pos]))
+        target = max((j for j in range(len(sections)) if j != pos), key=lambda j: cov[j])
+        # The statement concerns another block more than this one. It may move there only when
+        # its own cited text also establishes that block's subject; otherwise it is withdrawn.
+        if cov[target] >= 2 and cov[target] > cov[pos] and not (open_slot and cov[pos]):
+            flags[n] = ("move" if len(basis & wanted[target]) >= 2 else "drop", target)
+        # The model's own heading names only another block, and the statement repeats it.
+        elif not label & wanted[pos] and label & wanted[target] and cov[target] >= 1 and not open_slot:
+            flags[n] = ("drop", target)
+    # A block is corrected only when every assertion in it concerns another block.
+    corrected = {c.section for c in assertions.values()
+                 if all(m in flags for m, o in assertions.items() if o.section == c.section)}
+
+    def best_answer(section):
+        """How fully the assertions that stay in a block answer it."""
+        return max((covers[m][section - 1] for m, c in assertions.items()
+                    if c.section == section and not (m in flags and section in corrected)), default=0)
+
+    result, emptied, filled = [], set(), set()
+    for n, claim in enumerate(claims):
+        if n not in flags or claim.section not in corrected:
+            result.append(claim)
+            continue
+        kind, target = flags[n]
+        emptied.add(claim.section - 1)
+        # A move adds the fuller answer and never displaces an equally or better grounded one.
+        if kind == "move" and target + 1 not in filled and covers[n][target] > best_answer(target + 1):
+            filled.add(target + 1)
+            result.append(replace(claim, section=target + 1))
+    # A grounded answer moved into a block supersedes the model's own empty marker there.
+    result = [c for c in result if not (c.section in filled and c.status == "missing" and not c.evidence)]
+    return result, {i for i in emptied if not any(c.section == i + 1 and c.status != "missing" for c in result)}
+
+
 def constrain_scope(claims, sections, sources, missing):
     """A model's question label is not proof. Never consult candidates omitted from the prompt."""
+    claims, misplaced = place_by_subject(claims, sections)
     subjects = [concepts(s) for s in sections]
     distinct = [s - set().union(*(o for j, o in enumerate(subjects) if i != j)) for i, s in enumerate(subjects)]
     question = " ".join(sections)
@@ -132,6 +201,7 @@ def constrain_scope(claims, sections, sources, missing):
         name = rejected.get(pos, original)
         if not survivors or (pos in rejected and len(facets(original)) > 1
                              and all(c.part != name for c in survivors)):
-            reason = MISSING_RECIPIENT if pos in recipient_gaps else missing
+            reason = (MISSING_RECIPIENT if pos in recipient_gaps
+                      else MISSING_OTHER_PART if pos in misplaced and pos not in rejected else missing)
             kept.append(Claim(name, reason, "missing", [], section=pos + 1))
     return kept

@@ -149,12 +149,40 @@ def run(directory: Path, corpus: dict) -> dict:
     return {"kind": "recheck_of_archived_claims", "new_model_calls": 0, "directory": directory.as_posix(), "rows": rows}
 
 
+def scan(root: Path) -> list[dict]:
+    """Re-check every archived HTTP answer under root that kept found, sent and claims."""
+    rows = []
+    for path in sorted(root.rglob("*.json")):
+        try:
+            payload = json.loads(path.read_bytes())
+        except (OSError, ValueError):
+            continue
+        if not (isinstance(payload, dict) and isinstance(payload.get("answer"), dict) and "sent" in payload
+                and "found" in payload and payload["answer"].get("mode") in ("B", "C")):
+            continue
+        try:
+            current = recheck_payload(payload)
+        except (ValueError, KeyError, TypeError) as exc:
+            rows.append({"input": path.as_posix(), "error": f"{type(exc).__name__}: {exc}"})
+            continue
+        rows.append({"input": path.as_posix(), "input_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                     "status": current["status_after"], "claims": summarize_claims(current["answer"])})
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--corpus", type=Path, default=Path("data/corpus.jsonl"))
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--scan", action="store_true", help="re-check every archived answer under the directory")
     args = parser.parse_args()
+    if args.scan:
+        rows = scan(args.directory)
+        if args.out:
+            atomic_write_json(args.out, {"kind": "recheck_of_archived_claims", "new_model_calls": 0, "rows": rows})
+        print(f"{len(rows)} archived answers re-checked")
+        return
     result = run(args.directory, load_corpus(args.corpus))
     if args.out:
         atomic_write_json(args.out, result)
@@ -167,3 +195,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
