@@ -93,7 +93,10 @@ def bundle(data: Path, output: Path) -> str:
             "powershell -NoProfile -ExecutionPolicy Bypass -File .\\DalelAI.ps1 -Action Evaluate -Out .\\runs\\abc\n"
             "Для продолжения после прерывания повторите эту команду с -Resume. Для CPU укажите "
             "-Device CPU в обеих командах. Папка прогона и точная команда продолжения выводятся до генерации. "
-            "Итоговая таблица находится в runs\\abc\\report\\report.md.\n",
+            "Итоговая таблица находится в runs\\abc\\report\\report.md.\n\n"
+            "Сравнение частичных ответов 4B и 8B на этом ПК: при работающем Ollama один раз скачайте "
+            "ollama pull qwen3:8b-q4_K_M, затем запустите py -3 -m evaluation.compare_partials. "
+            "Исходные ответы и протокол для чтения появятся в runs\\partial-models.\n",
             encoding="utf-8-sig")
         if not (stage / "DalelAI.ps1").is_file():
             raise ValueError("The selected commit has no Windows launcher")
