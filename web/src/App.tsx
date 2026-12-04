@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect } from "react";
-import { href, lastNavigation, useRoute, type Route } from "./lib/router";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { href, lastNavigation, navigate, useRoute, type Route } from "./lib/router";
 import { checkHealth, useHealth } from "./state/health";
 import { setTheme, useTheme, type ThemeChoice } from "./state/theme";
 import { shortSnapshot } from "./lib/labels";
@@ -143,8 +143,27 @@ export function App() {
     document.title = title(route);
   }, [route]);
 
+  // In-app links go through the router, so every entry knows its place in the app history.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.("a[href^='#/']");
+      if (!(a instanceof HTMLAnchorElement) || a.target) return;
+      e.preventDefault();
+      navigate(a.getAttribute("href")!);
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
   // Move focus to the new page's heading so keyboard and screen reader users start there.
+  // Not on the first load: then the skip link stays the first stop for Tab.
+  const firstRender = useRef(true);
   useLayoutEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
     if (lastNavigation === "pop") return;
     if (lastNavigation === "push") window.scrollTo(0, 0);
     const heading = document.querySelector<HTMLElement>("[data-page-heading]");

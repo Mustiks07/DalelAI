@@ -5,13 +5,17 @@ export interface DiffToken {
   op: "same" | "add" | "del";
 }
 
+// A word keeps its trailing whitespace, so consecutive changed words form one
+// readable run ("кесте бойынша" → "кестеден тыс") instead of interleaving.
 function tokenize(text: string): string[] {
-  return text.match(/\s+|[^\s]+/gu) ?? [];
+  return text.match(/^\s+|\S+\s*/gu) ?? [];
 }
 
 export function wordDiff(before: string, after: string): DiffToken[] {
   const a = tokenize(before);
   const b = tokenize(after);
+  const ka = a.map((t) => t.trim());
+  const kb = b.map((t) => t.trim());
   const n = a.length;
   const m = b.length;
   if (n * m > 4_000_000) {
@@ -26,7 +30,7 @@ export function wordDiff(before: string, after: string): DiffToken[] {
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
       table[i * w + j] =
-        a[i] === b[j] ? table[(i + 1) * w + j + 1]! + 1 : Math.max(table[(i + 1) * w + j]!, table[i * w + j + 1]!);
+        ka[i] === kb[j] ? table[(i + 1) * w + j + 1]! + 1 : Math.max(table[(i + 1) * w + j]!, table[i * w + j + 1]!);
     }
   }
   const out: DiffToken[] = [];
@@ -38,8 +42,8 @@ export function wordDiff(before: string, after: string): DiffToken[] {
   let i = 0;
   let j = 0;
   while (i < n && j < m) {
-    if (a[i] === b[j]) {
-      push(a[i]!, "same");
+    if (ka[i] === kb[j]) {
+      push(b[j]!, "same");
       i++;
       j++;
     } else if (table[(i + 1) * w + j]! >= table[i * w + j + 1]!) {

@@ -58,8 +58,8 @@ export function classify(status: number, code: string): ErrorKind {
   const c = code.toLowerCase();
   if (c.includes("expired") || status === 410) return "expired";
   if (c.includes("trial") && status === 404) return "expired";
-  if (c.includes("model") || c.includes("ollama") || c.includes("inference") || c.includes("generation")) return "model";
   if (c.includes("timeout") || status === 504 || status === 408) return "timeout";
+  if (c.includes("model") || c.includes("ollama") || c.includes("inference") || c.includes("generation")) return "model";
   if (status === 404) return "not_found";
   if (status === 400 || status === 409 || status === 422) return "invalid";
   return "server";

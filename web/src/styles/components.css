@@ -271,6 +271,12 @@
   color: var(--error-ink);
 }
 
+.btn[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-strong);
+}
+
 .btn-small {
   min-height: 36px;
   padding: var(--space-1) var(--space-3);
