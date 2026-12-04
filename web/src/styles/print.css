@@ -1,0 +1,90 @@
+/* Print and "Save as PDF": only the content, always on white paper. */
+
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm;
+}
+
+@media print {
+  :root,
+  :root[data-theme="dark"] {
+    --paper: #fff;
+    --surface: #fff;
+    --surface-2: #f4f4f4;
+    --law-bg: #fffcf3;
+    --ink: #000;
+    --ink-2: #222;
+    --ink-3: #444;
+    --line: #bbb;
+    --mark-bg: #ffe27a;
+    --mark-ink: #000;
+    color-scheme: light;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+
+  .site-header,
+  .site-footer,
+  .health-banner,
+  .skip-link,
+  .no-print,
+  .toolbar,
+  button,
+  .btn,
+  dialog {
+    display: none !important;
+  }
+
+  .page {
+    padding: 0;
+    max-width: none;
+  }
+
+  .report-sheet {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    max-width: none;
+    font-size: 10.5pt;
+  }
+
+  .report-claims > li,
+  .report-quote,
+  .claim,
+  .result,
+  blockquote {
+    break-inside: avoid;
+  }
+
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .quote,
+  mark,
+  .banner,
+  .badge,
+  ins.diff-add,
+  del.diff-del {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  details > summary {
+    display: none;
+  }
+
+  details:not([open]) > *:not(summary) {
+    display: block;
+  }
+}

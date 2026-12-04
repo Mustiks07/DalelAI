@@ -1,0 +1,83 @@
+{
+  "baseline": "38af1571ac04245b908a48eabd8461b2f75e5433",
+  "study": "Exploratory attendance retrieval. Required marriage and holiday cases stay fixed. These diagnostics are evaluator-only.",
+  "diagnostics": [
+    {
+      "id": "M-explored",
+      "role": "seen in baseline search before freeze",
+      "question": "Некеге отыру үшін екеуіміздің тіркеуші органға өзіміз барғанымыз міндетті ме? Некеге тұрған кезде әр жұбай бұрынғы тегін қалдыра ала ма?",
+      "expected": [
+        "K1100000518:13",
+        "K1100000518:31"
+      ]
+    },
+    {
+      "id": "M1",
+      "role": "held out from development",
+      "question": "Некені қию рәсіміне екеуміз де өзіміз баруымыз керек пе? Үйленгеннен кейін әркімнің өз тегін қалдыруына бола ма?",
+      "expected": [
+        "K1100000518:13",
+        "K1100000518:31"
+      ]
+    },
+    {
+      "id": "M2",
+      "role": "held out from development",
+      "question": "Некемізді қидырғанда екеуміз де бірге келуіміз қажет пе? Тегімді өзгертпей-ақ қоюыма бола ма?",
+      "expected": [
+        "K1100000518:13",
+        "K1100000518:31"
+      ]
+    },
+    {
+      "id": "F1",
+      "role": "held out from development",
+      "question": "Бала асырап алу туралы істі сот қарағанда асырап алушының өзі келуі керек пе?",
+      "expected": [
+        "K1100000518:87"
+      ]
+    },
+    {
+      "id": "P1",
+      "role": "held out from development",
+      "question": "Басты сот талқылауына сотталушының өзі баруы міндетті ме?",
+      "expected": [
+        "K1400000231:335"
+      ]
+    },
+    {
+      "id": "P2",
+      "role": "held out from development",
+      "question": "Жекеше айыптау бойынша сот отырысына жекеше айыптаушы өзі келуі қажет пе?",
+      "expected": [
+        "K1400000231:411"
+      ]
+    },
+    {
+      "id": "N1",
+      "role": "negative; retain original ranking",
+      "question": "Екеуміз автобуспен басқа қалаға бірге бара аламыз ба?"
+    },
+    {
+      "id": "N2",
+      "role": "negative; retain original ranking",
+      "question": "Екеуміз некеге тұруға өтінішті электрондық түрде жібере аламыз ба?"
+    },
+    {
+      "id": "N3",
+      "role": "negative; retain original ranking",
+      "question": "Жұмысқа келген уақытым қалай есептеледі?"
+    },
+    {
+      "id": "N4",
+      "role": "negative; retain original ranking",
+      "question": "Азаматтың өтінішіне жауап беру үшін белгіленген мерзім қандай?"
+    },
+    {
+      "id": "N5",
+      "role": "negative; retain original ranking",
+      "question": "Бала өз тегін сақтай ала ма? Құжатты қайда тапсырамыз?"
+    }
+  ],
+  "acceptance": "B remains identical. On 122 official texts: no decrease in both-variant hit@5 or macro gain offset by clean/noisy recall@5. Both predeclared exact marriage fragments actually sent and first trial retained. Held-out positives reported even if they fail; unchanged negative rankings. Do not move or substitute outcomes if a criterion fails."
+}

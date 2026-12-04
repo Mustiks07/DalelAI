@@ -1,0 +1,77 @@
+{
+  "case_id": "D-057",
+  "date_local": "2026-12-04",
+  "question": "Банк кепіл туралы шарт бойынша құқықтарын басқа ұйымға берсе, бұл үшін борышқордың келісімі керек пе және оған жазбаша хабарланбаса қандай салдар болады?",
+  "method": "Three consecutive fresh POST /api/v1/answers requests with the same question, process, model and index. The *.json mode files are original HTTP response bodies.",
+  "generator_sha": "74628d8cac871beb2027301d822e2f6347f4e8a9",
+  "retrieval_sha": "fff6a404f42ceb6be0269aa2b32f1dd549aa4326",
+  "retrieval_module_git_blob": "64e51877f3391ad25334dd30c01b41903b827bc0",
+  "partner_snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935",
+  "corpus_sha256": "dcbe58cb4ee6c9b2862102d05d1543035f0806576fb5d9aee56155d759f1d0e0",
+  "model": {
+    "name": "qwen3.5:4b-q4_K_M",
+    "quantization": "Q4_K_M",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "parameters": "4.2B",
+    "ollama": "0.40.7",
+    "seed": 42,
+    "temperature": 0,
+    "num_ctx": 4096,
+    "num_predict": 384,
+    "think": false,
+    "stream": false
+  },
+  "computer": {
+    "os": "Windows",
+    "cpu": "Ryzen 5 5500U",
+    "ram_gib": 11.35,
+    "gpu": "Radeon 550X",
+    "gpu_override": null,
+    "note": "Native Ollama runner selection. Per-layer offload was not measured."
+  },
+  "daemon": {
+    "OLLAMA_HOST": "127.0.0.1:11447",
+    "OLLAMA_NO_CLOUD": "1",
+    "OLLAMA_NUM_PARALLEL": "1",
+    "model_call_timeout_s": 600,
+    "http_client_timeout_s": 1600
+  },
+  "modes": {
+    "A": "Same local weights, original question, no retrieval or citable evidence.",
+    "B": "Baseline search and shared grounded generator.",
+    "C": "Hybrid search and same grounded generator as B."
+  },
+  "results": {
+    "A": {
+      "file": "A.json",
+      "sha256": "f973d3fb2a31c79eae9b85b75e2513f5b5135b65c76018022f5ab04e8d5c6ba2",
+      "bytes": 1764,
+      "latency_s": 45.843,
+      "llm_calls": 1,
+      "status": "unverified",
+      "citations": []
+    },
+    "B": {
+      "file": "B.json",
+      "sha256": "95971674d49af897aa5f779953eda5b91cd62bc7d442a15ca7ca496c9aaab236",
+      "bytes": 2054,
+      "latency_s": 261.313,
+      "llm_calls": 1,
+      "status": "complete",
+      "citations": [
+        "K940001000_:339"
+      ]
+    },
+    "C": {
+      "file": "C.json",
+      "sha256": "b85ec9662359b29e588aa87405c64b2c083cbcaf2515e780f63b7698c092fb21",
+      "bytes": 2657,
+      "latency_s": 269.766,
+      "llm_calls": 1,
+      "status": "complete",
+      "citations": [
+        "K940001000_:276"
+      ]
+    }
+  }
+}

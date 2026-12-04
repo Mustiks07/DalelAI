@@ -1,0 +1,280 @@
+{
+  "before_sha": "222d18a546585a46d8d46e2eb2dc2348d81b5d7c",
+  "after_sha": "04c6a273d878a9cebf5160050681bfed74a26b81",
+  "evaluation_level": "service",
+  "corpus_sha256": "dcbe58cb4ee6c9b2862102d05d1543035f0806576fb5d9aee56155d759f1d0e0",
+  "fresh_model_calls": 0,
+  "frozen_file_bytes_sha256": "8ad466ff30086dbe185c670e174a46d43c93aec3bb7fe08ded0a74dbcb7e490f",
+  "rows": [
+    {
+      "id": "P1a",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Ауыл шаруашылығы мақсатындағы жер учаскелерін ауыл шаруашылығы өндірісін жүргізу үшін мемлекеттік заттай гранттар ретінде жеке меншікке беруге жол берілмейді.",
+            "citations": [
+              [
+                "K030000442_:24",
+                593,
+                751
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P1b",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "review_changed",
+            "status": "supported",
+            "text": "«Ауыл шаруашылығы мақсатындағы жер учаскелерін ауыл шаруашылығы өндірісін жүргізу үшін мемлекеттік заттай гранттар ретінде жеке меншікке беруге жол берілмейді.»",
+            "citations": [
+              [
+                "K030000442_:24",
+                593,
+                751
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P2a",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Дербес деректерді жалпыға бірдей қолжетімді көздерде таратуға субъектінің немесе оның заңды өкілінің келісімі болған кезде жол беріледі.",
+            "citations": [
+              [
+                "Z1300000094:7",
+                666,
+                802
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P2b",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "review_changed",
+            "status": "supported",
+            "text": "«Дербес деректерді жалпыға бірдей қолжетімді көздерде таратуға субъектінің немесе оның заңды өкілінің келісімі болған кезде жол беріледі.»",
+            "citations": [
+              [
+                "Z1300000094:7",
+                666,
+                802
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P3a",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Жас баласы бар немесе оны тәрбиелеп отырған сотталған әйелдерді және жас баласын жалғыз өзі тәрбиелеп отырған сотталған ер адамдарды қоспағанда, жазаны өтеудің белгіленген тәртібін қаскөйлікпен бұзғаны үшін жазаны мерзімінен бұрын алып тастауға жол берілмейді.",
+            "citations": [
+              [
+                "K1400000234:129",
+                687,
+                947
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P3b",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Жас баласы бар немесе оны тәрбиелеп отырған сотталған әйелдерді және жас баласын жалғыз өзі тәрбиелеп отырған сотталған ер адамдарды қоса алғанда, жазаны өтеудің белгіленген тәртібін қаскөйлікпен бұзғаны үшін жазаны мерзімінен бұрын алып тастауға жол берілмейді.",
+            "citations": [
+              [
+                "K1400000234:129",
+                687,
+                947
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P4a",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Тәртіптік изоляторға жабылған сотталғандарға күн сайын ұзақтығы бір сағат сейілдеуге рұқсат етіледі.",
+            "citations": [
+              [
+                "K1400000234:134",
+                3,
+                304
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P4b",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Тәртіптік изоляторға жабылған сотталғандарға күн сайын ұзақтығы бір сағат сейілдеуге рұқсат етілмейді.",
+            "citations": [
+              [
+                "K1400000234:134",
+                3,
+                304
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P5a",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Тәртіптік изоляторға жабылған сотталғандарға телефон арқылы сөйлесуге тыйым салынады.",
+            "citations": [
+              [
+                "K1400000234:134",
+                3,
+                304
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "P5b",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Тәртіптік изоляторға жабылған сотталғандарға телефон арқылы сөйлесуге тыйым салынбайды.",
+            "citations": [
+              [
+                "K1400000234:134",
+                3,
+                304
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    }
+  ]
+}

@@ -47,6 +47,8 @@ class SearchIndex(Protocol):
 
     def catalog(self, query: str = "", *, offset: int = 0, limit: int = 20) -> list[ArticleSummary]: ...
 
+    def catalog_page(self, query: str, *, status: str, offset: int, limit: int) -> tuple[list[ArticleSummary], int, int]: ...
+
     def search(self, question: str, *, mode: str = "C", limit: int = 10) -> list[Passage]: ...
 
 
@@ -65,6 +67,7 @@ class Claim:
     text: str
     status: ClaimStatus
     evidence: list[Evidence]
+    section: int | None = None
 
 
 @dataclass(frozen=True, slots=True)

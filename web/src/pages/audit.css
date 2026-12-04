@@ -1,0 +1,19 @@
+.workspace-view .evidence-audit { width: min(100%, 1024px); padding: 40px 32px 64px; margin: 0 auto; }
+.evidence-audit .audit-question { margin-bottom: 12px; }
+.evidence-audit .audit-controls { margin: 16px 0 24px; }
+.audit-parts-title { margin: 24px 0 8px; font-size: 16px; font-weight: 600; }
+.evidence-audit .audit-claim { margin-top: 12px; padding: 0; overflow: hidden; }
+.evidence-audit .audit-row { gap: 0; padding: 0; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.audit-row .audit-original, .audit-row > div:has(.audit-checks), .audit-empty { padding: 16px 20px; }
+.audit-original .audit-kicker { margin: 0 0 8px; }
+.audit-original .audit-quote { margin: 0; padding: 0; border: 0; background: transparent; font: 400 16px/1.6 var(--font-law); }
+.audit-original .audit-quote mark { background: var(--mark); color: var(--mark-ink); }
+.audit-row > div:has(.audit-checks) { background: var(--bg); border-left: 1px solid var(--line); }
+.audit-extra { border-top: 1px solid var(--line); padding: 5px 20px; font-size: 13px; color: var(--ink-2); }
+.audit-extra summary, .audit-context summary { cursor: pointer; }
+.audit-context { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 700px) {
+  .workspace-view .evidence-audit { padding: 24px 16px 40px; }
+  .evidence-audit .audit-row { grid-template-columns: minmax(0, 1fr); }
+  .audit-row > div:has(.audit-checks) { border-left: 0; border-top: 1px solid var(--line); }
+}
