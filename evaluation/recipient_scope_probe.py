@@ -9,6 +9,8 @@ from dalel.retrieval import LegalIndex
 from dalel.recipient_scope import dependent_holder, personal_objects
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
 def recipient_mismatch(question, excerpt):
     return dependent_holder(personal_objects(question, question), excerpt)
 
@@ -37,7 +39,12 @@ def capture(index, questions):
         n += 1
         if recipient_mismatch(row["question"], ev.quote):
             flagged.append({"id": row["id"], "doc_id": ev.doc_id})
-    return {"fixture": results, "observed_M2": actual, "public": {"eligible": n, "flagged": flagged}}
+    old = ROOT / "docs/evaluation/observations/claim-scope-evaluation/recipient-challenges.json"
+    later = [{**case, "original_flagged": case["flagged"],
+              "flagged": recipient_mismatch(case["question"], case["quote"])}
+             for case in json.loads(old.read_bytes())]
+    return {"fixture": results, "subsequent_examples": later,
+            "observed_M2": actual, "public": {"eligible": n, "flagged": flagged}}
 
 
 if __name__ == "__main__":
