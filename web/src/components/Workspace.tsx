@@ -55,6 +55,9 @@ export function Workspace({ route, nav, crumb, health, onNew, children }: {
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const cases = useCases();
+  const readingCase = ["ask", "case"].includes(route.path[0] ?? "") && !route.path[2]
+    ? cases.find(c => c.id === route.path[1]) : undefined;
+  const breadcrumb = readingCase?.versions[0]?.question.split(/[.?!]/u, 1)[0] || crumb;
   const modal = narrow && opened;
   const hidden = narrow ? !opened : collapsed;
   const close = useCallback((restore = true) => {
@@ -158,7 +161,7 @@ export function Workspace({ route, nav, crumb, health, onNew, children }: {
       <header className="ws-topbar no-print">
         {(narrow || collapsed) && <button type="button" ref={trigger} className="ws-icon-button" onClick={open}
           aria-label="Мәзір" aria-controls="workspace-sidebar" aria-expanded={modal || !hidden}><Icon name="menu" /></button>}
-        <div className="ws-crumb">{crumb}</div>
+        <div className="ws-crumb" title={breadcrumb}>{breadcrumb}</div>
         <span className="ws-privacy" aria-label="Деректер осы құрылғыдан шықпайды" title="Деректер осы құрылғыдан шықпайды"><Icon name="lock" size={14} /><span>Деректер осы құрылғыдан шықпайды</span></span>
         <ThemePicker />
       </header>

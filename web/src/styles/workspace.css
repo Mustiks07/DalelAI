@@ -56,6 +56,9 @@ body { font: 400 15px/22px var(--font-ui); hyphens: manual; }
 .ask-example-list small { display: block; font-size: 13px; line-height: 18px; color: var(--ink-3); }
 .ask-example-list svg { color: var(--ink-3); }
 .ask-fineprint { margin: 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+@media (min-width: 1181px) {
+  .ws-main-wrap:has(.case-source-drawer[open]) .ws-topbar { margin-right: min(33.4vw, var(--source)); }
+}
 @media (hover: hover) and (pointer: fine) {
   body:not(:has(:focus)) .ask-composer { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md); }
 }
