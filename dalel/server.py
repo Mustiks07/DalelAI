@@ -87,7 +87,8 @@ class Trials:
 
 def trial_wire(key, context, answer):
     return {"trial_id": key, "found": [asdict(p) for p in context.found], "answer": asdict(answer),
-            "sent": [{"chunk_id": s.passage.chunk_id, "units": [asdict(e) for _, e in s.units]}
+            "sent": [{"chunk_id": s.passage.chunk_id, "citable": s.passage.chunk_id in context.citable,
+                      "units": [asdict(e) for _, e in s.units]}
                      for s in context.sources if s.passage.chunk_id in answer.retrieved]}
 
 
