@@ -5,6 +5,8 @@ import { href, navigate } from "../lib/router";
 import { MAX_QUESTION, questionLengthError } from "../lib/question";
 import { codePointLength } from "../lib/codepoints";
 import { WorkspaceIcon as Icon } from "../components/WorkspaceIcon";
+import { useVoiceInput } from "../state/useVoiceInput";
+import "./voice.css";
 
 const examples = [
   ["Мереке күнгі жұмыс", "Еңбек кодексі"],
@@ -16,6 +18,11 @@ export function AskPage() {
   const id = useId();
   const [text, setText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
+  const voice = useVoiceInput(transcript => {
+    setText(current => current + (current && !/\s$/u.test(current) ? " " : "") + transcript);
+    area.current?.focus();
+  });
+  const busy = voice.phase !== "idle";
   useLayoutEffect(() => {
     const field = area.current;
     if (!field) return;
@@ -26,7 +33,7 @@ export function AskPage() {
   const count = codePointLength(question);
   const error = questionLengthError(question);
   const submit = () => {
-    if (question && !error) navigate(href(`/case/${createCase(question)}`));
+    if (!busy && question && !error) navigate(href(`/case/${createCase(question)}`));
   };
   return <section className="ask-hero"><div className="ask-col">
     <div className="ask-intro">
@@ -44,10 +51,21 @@ export function AskPage() {
             e.preventDefault(); submit();
           }
         }} />
-      <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} />Осы құрылғыда өңделеді</span>
+      <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} /><span>Осы құрылғыда өңделеді</span></span>
         {count > MAX_QUESTION * .8 && <span className="ask-count">{count} / {MAX_QUESTION}</span>}
-        <button className="ask-send" aria-label="Жауап алу" disabled={!question || !!error}><span>Жауап алу</span><Icon name="up" size={18} /></button>
+        {voice.phase === "recording" && <button className="ask-voice-stop" type="button" onClick={voice.stop} aria-label="Жазуды аяқтау">
+          <span className="voice-stop-square" aria-hidden="true" />
+          <span aria-hidden="true">{Math.floor(voice.elapsed / 60)}:{String(voice.elapsed % 60).padStart(2, "0")}</span>
+        </button>}
+        {busy ? <button type="button" className="ask-voice-control" onClick={() => voice.cancel()} aria-label="Жазбадан бас тарту" title="Жазбадан бас тарту"><Icon name="x" size={18} /></button>
+          : <button type="button" className="ask-voice-control" onClick={() => void voice.start()} aria-label="Қазақша дауыспен енгізу" title="Қазақша дауыспен енгізу">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" className="ws-icon"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5m-3 0h6"/></svg>
+          </button>}
+        <button className="ask-send" aria-label="Жауап алу" disabled={busy || !question || !!error}><span>Жауап алу</span><Icon name="up" size={18} /></button>
       </div>
+      <div role="status" aria-live="polite" className="voice-message">{voice.phase === "preparing" ? "Микрофон дайындалуда…"
+        : voice.phase === "recording" ? `Қазақша сөйлеңіз. Жазба ${voice.limit} секундтан кейін аяқталады.`
+        : voice.phase === "transcribing" ? "Дауыс осы құрылғыда мәтінге айналуда…" : voice.notice}</div>
       {error && <div id={id + "-error"} className="ask-error" role="alert">{error}</div>}
     </form>
     <div className="ask-example-list"><h2>Мысалдар</h2>
