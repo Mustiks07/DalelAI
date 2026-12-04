@@ -43,10 +43,10 @@ test("report preview, print media, PDF, save and reopen after clearing the sessi
   await expect(page.getByRole("heading", { name: "Сұрақтар (0)" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("dalel.session.v1"))).toBeNull();
 
-  // Reopen the saved report: original quotes, no new request to /answers.
+  // Reopen the saved report: original quotes, no new request to either answer route.
   let answered = false;
   page.on("request", (r) => {
-    if (r.url().includes("/api/v1/answers")) answered = true;
+    if (/\/api\/v1\/(resident\/)?answers/.test(r.url())) answered = true;
   });
   await page.getByTestId("report-file").setInputFiles(path);
   await expect(page.getByText("Сақталған анықтама")).toBeVisible();

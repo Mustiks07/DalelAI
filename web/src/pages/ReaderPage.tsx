@@ -7,6 +7,7 @@ import { useHealth } from "../state/health";
 import { codePointLength, displayBlocks, pieces, sliceCodePoints, toUtf16Range, type Utf16Range } from "../lib/codepoints";
 import { actStatus, formatDate, shortSnapshot } from "../lib/labels";
 import { back, href, type Route } from "../lib/router";
+import { IncomingQuote } from "../components/IncomingQuote";
 import { SourceTags } from "../components/Source";
 import { Banner, ErrorPanel } from "../components/Status";
 import { Icon } from "../components/Icon";
@@ -35,6 +36,17 @@ function origin(from: string | null): Origin {
       snapshot: data?.snapshot,
     };
   }
+  if (kind === "letter" && parts.length >= 5) {
+    // The basis of the letter's calculation: the reader re-checks the same cited range.
+    const [, caseId, v, claim, ev] = parts;
+    const data = getCase(caseId!)?.versions.find((x) => x.index === Number(v))?.answer.data;
+    return {
+      label: "Өтінішке оралу",
+      fallback: href(`/case/${caseId}/letter`, { v }),
+      expected: data?.claims[Number(claim)]?.evidence[Number(ev)],
+      snapshot: data?.snapshot,
+    };
+  }
   if (kind === "found" && parts.length >= 3) {
     return { label: "Жауапқа оралу", fallback: href(`/case/${parts[1]}`, { v: parts[2] }) };
   }
@@ -44,7 +56,8 @@ function origin(from: string | null): Origin {
   if (kind === "audit" && parts.length >= 3) return { label: "Тексеруге оралу", fallback: href(`/case/${parts[1]}/audit`, { v: parts[2] }) };
   if (kind === "lab") return { label: "Зертханаға оралу", fallback: href("/lab") };
   if (kind === "four") return { label: "Төрт сынаққа оралу", fallback: href("/lab/four-trials", {series: parts[1], case: parts[2]}) };
-  if (kind === "jury") return { label: "Бақылау хаттамасына оралу", fallback: href("/lab/jury") };
+  // "jury" is the archived D-057 answer; "jury.<pair>" is a pair chosen in the protocol.
+  if (kind === "jury") return { label: "Бақылау хаттамасына оралу", fallback: href("/lab/jury", { id: parts[1] }) };
   if (kind === "pairs") return { label: "Сұрақтар жұбына оралу", fallback: href("/lab/pairs", { id: parts[1] }) };
   if (kind === "search") return { label: "Іздеу нәтижесіне оралу", fallback: href("/catalog", { tab: "text" }) };
   return { label: "Каталогқа оралу", fallback: href("/catalog") };
@@ -63,6 +76,15 @@ export function ReaderPage({ route }: { route: Route }) {
   const s = route.params.get("s");
   const e = route.params.get("e");
   const range = s !== null && e !== null ? { start: Number(s), end: Number(e) } : null;
+  // A range opened from "Келтірілген дәйексөзді тексеру" (the phrase itself is never in the URL).
+  const fromCheck = route.params.get("check") === "1";
+  const [checking, setChecking] = useState(false);
+  useEffect(() => setChecking(false), [docId]);
+  const loaded = state.state === "done" && state.article.doc_id === docId;
+  const rangeHref = (start: number, end: number) => {
+    const params: Record<string, string> = Object.fromEntries(route.params);
+    return href(`/source/${docId}`, { ...params, s: start, e: end, check: 1 });
+  };
 
   return (
     <div className="law-reader-page">
@@ -71,10 +93,21 @@ export function ReaderPage({ route }: { route: Route }) {
           <Icon name="back" />
           {from.label}
         </button>
-        {state.state === "done" && state.article.doc_id === docId && (
+        {loaded && (
           <a className="btn" href={href(`/source/${docId}/compare`, Object.fromEntries(route.params))}>
             Басқа баппен салыстыру
           </a>
+        )}
+        {loaded && (state.article.text ?? "").length > 0 && (
+          <button
+            type="button"
+            className="btn"
+            aria-expanded={checking}
+            aria-controls={checking ? "incoming-quote" : undefined}
+            onClick={() => setChecking((v) => !v)}
+          >
+            Келтірілген дәйексөзді тексеру
+          </button>
         )}
       </div>
       {state.state === "loading" && (
@@ -100,12 +133,37 @@ export function ReaderPage({ route }: { route: Route }) {
             <ErrorPanel error={state.error} onRetry={() => setAttempt((n) => n + 1)} />
           </>
         ))}
-      {state.state === "done" && state.article.doc_id === docId && <Reader article={state.article} range={range} from={from} />}
+      {loaded && (
+        <Reader
+          article={state.article}
+          range={range}
+          from={fromCheck ? { ...from, expected: undefined } : from}
+          fromCheck={fromCheck}
+          check={checking ? { rangeHref, onClose: () => setChecking(false) } : null}
+        />
+      )}
     </div>
   );
 }
 
-function Reader({ article, range, from }: { article: Article; range: { start: number; end: number } | null; from: Origin }) {
+interface CheckProps {
+  rangeHref: (start: number, end: number) => string;
+  onClose: () => void;
+}
+
+function Reader({
+  article,
+  range,
+  from,
+  fromCheck = false,
+  check,
+}: {
+  article: Article;
+  range: { start: number; end: number } | null;
+  from: Origin;
+  fromCheck?: boolean;
+  check: CheckProps | null;
+}) {
   const health = useHealth();
   const [split, setSplit] = useState(true);
   const markRef = useRef<HTMLElement | null>(null);
@@ -211,13 +269,16 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
       </details>
       </aside>
       <div className="reader-body">
+      {check && (
+        <IncomingQuote key={article.doc_id} article={article} snapshot={snapshot} rangeHref={check.rangeHref} onClose={check.onClose} />
+      )}
       {range && (
         <div className="stack" style={{ marginBottom: "var(--space-4)" }}>
           {hl ? (
-            <Banner tone={quoteOk === false ? "conflict" : "neutral"} title="Белгіленген үзінді">
+            <Banner tone={quoteOk === false ? "conflict" : "neutral"} title={fromCheck ? "Тексеру көрсеткен үзінді" : "Белгіленген үзінді"}>
               <p className="small">
-                Сервер көрсеткен аралық: {range.start}–{range.end} (Unicode таңбалары). Төменде түпнұсқа мәтін өзгертілмей
-                көрсетілген.
+                {fromCheck ? "Келтірілген дәйексөзді тексеру тапқан аралық" : "Сервер көрсеткен аралық"}: {range.start}–{range.end}{" "}
+                (Unicode таңбалары). Төменде түпнұсқа мәтін өзгертілмей көрсетілген.
               </p>
               {quoteOk === true && <p className="small">Тұжырымдағы дәйексөз осы аралықпен дәл сәйкес келеді.</p>}
               {quoteOk === false && (

@@ -28,6 +28,8 @@ const DEFAULT_SCENARIO = {
   answerError: null,
   trialTtlMs: 10 * 60 * 1000,
   healthShape: "flag", // "flag": model_ready boolean; "status": only status string
+  // false: a server built before POST /api/v1/resident/answers (answers 404 route_not_found).
+  residentRoute: true,
 };
 let scenario = { ...DEFAULT_SCENARIO };
 
@@ -162,7 +164,8 @@ function answer(question, mode, context) {
   }
   const retrieved = context.map((p) => p.chunk_id);
   const given = new Set(retrieved);
-  if (/брон|бронь|booking/i.test(question)) {
+  const personal = /брон|бронь|booking/i.test(question);
+  if (personal && !SCRIPTS.some((x) => x.match.test(question))) {
     return { ...base, status: "insufficient", answer: "Корпуста бронь нөмірі туралы дерек жоқ.", claims: [{ part: question, text: "Жеке брондау нөмірі заң корпусында болмайды.", status: "missing", evidence: [] }], retrieved, citations: [], abstain: true, latency_s: 0.2 };
   }
   const script = SCRIPTS.find((s) => s.match.test(question));
@@ -198,6 +201,11 @@ function answer(question, mode, context) {
       return { part: p, text: "Дерек жеткіліксіз.", status: "missing", evidence: [] };
     });
   }
+  if (personal) {
+    // A personal record asked next to a legal question: its own missing part, the rest answered.
+    const block = (question.match(/[^?？]+[?？]*/gu) ?? []).map((b) => b.trim()).find((b) => /брон|booking/i.test(b));
+    claims.unshift({ part: block ?? question, text: "Жеке брондау нөмірі заң корпусында болмайды.", status: "missing", evidence: [] });
+  }
   const supported = claims.filter((c) => c.status === "supported" || c.status === "conditional").length;
   const status = supported === 0 ? "insufficient" : supported === claims.length ? "complete" : "partial";
   if (script && status !== "complete") {
@@ -214,6 +222,22 @@ function answer(question, mode, context) {
   const citations = [...new Set(claims.flatMap((c) => c.evidence.map((e) => e.doc_id)))];
   return { ...base, status, answer: text, claims, retrieved, citations, abstain: supported === 0, latency_s: (Date.now() - started) / 1000 + scenario.answerDelayMs / 1000 };
 }
+
+// Like the resident route of the server branch: an unambiguous request about one's own
+// personal record is answered at once, without the model and without sources. Any
+// question that also asks something else goes the usual way.
+const PERSONAL_RECORD = /^(?:[^?？]*?)(?:брон\S*|booking)\s+нөмір\S*\s+қандай\??\s*$/iu;
+function quickRefusal(question) {
+  const parts = (question.match(/[^?？]+[?？]*/gu) ?? []).map((b) => b.trim()).filter(Boolean);
+  if (parts.length !== 1 || !PERSONAL_RECORD.test(question.trim())) return null;
+  const text = "Бұл жеке жазбаның нақты нөмірі заңдар корпусында жоқ. Оны тиісті құжаттан немесе растау хабарламасынан тексеріңіз.";
+  return {
+    question, mode: "C", status: "insufficient", answer: text,
+    claims: [{ part: question, text, status: "missing", evidence: [], section: 1 }],
+    retrieved: [], citations: [], abstain: true, latency_s: 0.003, llm_calls: 0, snapshot: SNAPSHOT,
+  };
+}
+const counts = { resident: 0, answers: 0 };
 
 // ---------- HTTP ----------
 
@@ -263,8 +287,11 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "POST") scenario = { ...scenario, ...(await readJson(req)) };
       return send(res, 200, scenario);
     }
+    if (path === "/__mock/counts") return send(res, 200, counts);
     if (path === "/__mock/reset") {
       scenario = { ...DEFAULT_SCENARIO };
+      counts.resident = 0;
+      counts.answers = 0;
       trials.clear();
       return send(res, 200, scenario);
     }
@@ -314,8 +341,23 @@ const server = http.createServer(async (req, res) => {
       await sleep(scenario.searchDelayMs);
       return send(res, 200, { mode, items: found(question, mode, Math.min(50, limit)) });
     }
+    if (req.method === "POST" && route === "/resident/answers" && scenario.residentRoute) {
+      const { question, mode = "C" } = await readJson(req);
+      counts.resident++;
+      if (badQuestion(question)) return fail(res, 400, "invalid_question", "Сұрақ 1–1800 таңба болуы тиіс.");
+      if (mode !== "C") return fail(res, 400, "invalid_mode", "Тұрғын жолы тек C режимін қабылдайды.");
+      const refusal = quickRefusal(question);
+      if (refusal) return send(res, 200, refusal);
+      if (!(await generationGuard(res))) return;
+      if (scenario.answerError === "bad_json") {
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end("{not json");
+      }
+      return send(res, 200, answer(question, mode, found(question, mode, 5)));
+    }
     if (req.method === "POST" && route === "/answers") {
       const { question, mode = "C" } = await readJson(req);
+      counts.answers++;
       if (badQuestion(question)) return fail(res, 400, "invalid_question", "Сұрақ 1–1800 таңба болуы тиіс.");
       if (!(await generationGuard(res))) return;
       if (scenario.answerError === "bad_json") {
@@ -363,7 +405,8 @@ const server = http.createServer(async (req, res) => {
       if (!(await generationGuard(res))) return;
       return send(res, 200, { trial_id: m[1], found: trial.found, answer: answer(trial.question, "C", context), sent: sentOf(context) });
     }
-    return fail(res, 404, "not_found", "Маршрут жоқ.");
+    // As dalel/server.py answers an API path it does not have.
+    return fail(res, 404, "route_not_found", "Мұндай API жолы жоқ.");
   } catch (e) {
     return fail(res, 500, "test_double_error", String(e));
   }

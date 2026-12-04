@@ -172,8 +172,9 @@ export function run(caseId: string, index: number, options: { answerOnly?: boole
 
   const startedAt = Date.now();
   patch((x) => ({ ...x, answer: { state: "pending", startedAt } }));
+  // The resident screen uses its own route (quick refusal for a personal record); see api/client.ts.
   api
-    .answer(v.question, "C", signal)
+    .residentAnswer(v.question, signal)
     .then((data) => patch((x) => ({ ...x, answer: { state: "done", data, startedAt, finishedAt: Date.now() } })))
     .catch((e) =>
       patch((x) => ({ ...x, answer: { state: "error", error: toErrorInfo(e), startedAt, finishedAt: Date.now() } })),

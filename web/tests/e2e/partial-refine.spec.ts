@@ -184,7 +184,8 @@ test("an edit outside the selected part remains a whole-question change", async 
 });
 
 test("a revised answer omitting the selected section cannot borrow the next claim's status", async ({page}) => {
-  await page.route("**/api/v1/answers",async route => {
+  // The resident screen asks the resident route.
+  await page.route("**/api/v1/resident/answers",async route => {
     if (route.request().postDataJSON().question !== REFINED) return route.continue();
     const response=await route.fetch();
     const answer=await response.json();

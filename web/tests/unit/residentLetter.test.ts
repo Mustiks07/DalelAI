@@ -19,7 +19,7 @@ const answer: Answer = {
 describe("resident's editable letter", () => {
   it("offers the holiday election only with a relevant question and an active verified choice of both remedies", () => {
     const source = {id:"CASE:9", reference:"", quote:"Мереке күніндегі жұмыс үшін жұмыскердің қалауы бойынша басқа демалыс күні беріледі немесе ақы төленеді."};
-    const checked = {key:"unit", docId:source.id, source, active:true};
+    const checked = {key:"unit", docId:source.id, evidence: {...evidence, doc_id: source.id, quote: source.quote}, source, active:true};
     const work = "В выходной я работал. Могу взять отгул?";
     expect(hasHolidayChoice(work,[checked])).toBe(true);
     expect(hasHolidayChoice("Мереке күні жұмыс істедім.",[checked])).toBe(true);

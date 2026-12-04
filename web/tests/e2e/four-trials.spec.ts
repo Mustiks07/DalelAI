@@ -134,9 +134,10 @@ test("a resident can compare both actual wordings and send the chosen question a
       expect(bytes.equals(await readFile("../docs/evaluation/observations/" + file + ".json"))).toBe(true);
       expect(JSON.parse(bytes.toString("utf8")).answer.question).toBe(question);
     }
-    const request = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/api/v1/answers"));
+    // A new case is the resident screen: it asks the resident route (shared contract, mode C).
+    const request = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/api/v1/resident/answers"));
     await panel.getByRole("button", {name: "Осы сұрақты жергілікті модельге қою"}).click();
-    expect((await request).postDataJSON().question).toBe(question);
+    expect((await request).postDataJSON()).toEqual({question, mode: "C"});
     await expect(page).toHaveURL(/#\/case\//);
   }
 });

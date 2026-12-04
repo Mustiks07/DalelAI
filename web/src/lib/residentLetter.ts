@@ -1,6 +1,10 @@
 import type { Answer, Article, Evidence } from "../api/types";
 import { quoteMatches } from "./evidenceAudit";
 import { actStatus, docIdOf } from "./labels";
+import {
+  asksAboutHolidayWork, asksAboutPay, findPayBasis, RESULT_LABEL, RESULT_LIMITS,
+  type PayBasis, type PayCalculation,
+} from "./holidayPay";
 
 export const holidayRequests = {
   dayOff: {
@@ -14,8 +18,17 @@ export const holidayRequests = {
 } as const;
 export type HolidayChoice = keyof typeof holidayRequests;
 
+/** What the resident typed into the optional pay calculation. The sum itself is never stored. */
+export interface LetterCalculationDraft {
+  hours: string;
+  rate: string;
+  attached: boolean;
+}
+
 export interface LetterFields {
   holidayChoice?: HolidayChoice;
+  /** Absent in drafts saved before the calculation existed. */
+  calculation?: LetterCalculationDraft;
   recipient: string;
   sender: string;
   circumstances: string;
@@ -35,9 +48,9 @@ export interface LetterSource {
   quote: string;
 }
 
-type SourceCheck =
-  | { key: string; docId: string; source: LetterSource; active: boolean }
-  | { key: string; docId: string; reason: string };
+export type SourceCheck =
+  | { key: string; docId: string; evidence: Evidence; source: LetterSource; active: boolean }
+  | { key: string; docId: string; evidence: Evidence; reason: string };
 
 export async function checkLetterSources(
   answer: Answer,
@@ -51,7 +64,7 @@ export async function checkLetterSources(
     }
   }
   return Promise.all([...evidence].map(async ([key, e]): Promise<SourceCheck> => {
-    const base = { key, docId: e.doc_id };
+    const base = { key, docId: e.doc_id, evidence: e };
     if (!answer.citations.includes(e.doc_id) || !answer.retrieved.includes(e.chunk_id) || docIdOf(e.chunk_id) !== e.doc_id) {
       return { ...base, reason: "Үзінді жауапқа берілген немесе сілтеме жасалған дереккөздермен сәйкес келмейді." };
     }
@@ -85,13 +98,43 @@ export function hasHolidayChoice(original: string, checks: SourceCheck[]): boole
   });
 }
 
+export type PayState =
+  /** The question is not about pay for work on a holiday or day off. */
+  | { kind: "hidden" }
+  | { kind: "checking" }
+  /** The resident chose a day off: no amount goes into the letter. */
+  | { kind: "day_off" }
+  /** The letter offers the day-off / pay choice and money is not chosen yet. */
+  | { kind: "choose" }
+  | { kind: "unavailable"; reason: "no_quote" | "inactive" | "ambiguous" }
+  | { kind: "ready"; basis: PayBasis };
+
+/** When the optional calculation may be shown, and on which checked quote it rests. */
+export function payState(answer: Answer, original: string, checks: SourceCheck[] | null, choice?: HolidayChoice): PayState {
+  if (!asksAboutHolidayWork(original)) return { kind: "hidden" };
+  if (checks === null) return { kind: "checking" };
+  if (choice === "dayOff") return { kind: "day_off" };
+  const offered = hasHolidayChoice(original, checks);
+  if (offered && choice !== "pay") return { kind: "choose" };
+  if (!offered && !asksAboutPay(original)) return { kind: "hidden" };
+  const checked = checks.flatMap((row) => "source" in row ? [{ evidence: row.evidence, reference: row.source.reference, active: row.active }] : []);
+  const found = findPayBasis(answer, checked);
+  return "basis" in found ? { kind: "ready", basis: found.basis } : { kind: "unavailable", reason: found.reason };
+}
+
+/** A calculation that may go into the letter: computed now from the current basis and inputs. */
+export interface LetterPay {
+  basis: PayBasis;
+  result: PayCalculation;
+}
+
 export interface LetterParagraph {
   role: "address" | "title" | "heading" | "body" | "reference" | "quote";
   text: string;
 }
 
-/** The on-screen preview and Word document use exactly the same paragraphs. */
-export function letterParagraphs(fields: LetterFields, sources: LetterSource[]): LetterParagraph[] {
+/** The on-screen preview, print and the Word document use exactly the same paragraphs. */
+export function letterParagraphs(fields: LetterFields, sources: LetterSource[], pay: LetterPay | null = null): LetterParagraph[] {
   const out: LetterParagraph[] = [];
   const section = (label: string, value: string) => {
     if (!value.trim()) return;
@@ -104,6 +147,20 @@ export function letterParagraphs(fields: LetterFields, sources: LetterSource[]):
   section("Жағдайым", fields.circumstances);
   section("Сұрағым", fields.question);
   section("Қосымша нақтылағым келетін мәселе", fields.unresolved);
+  if (pay) {
+    const r = pay.result;
+    out.push(
+      { role: "heading", text: "Ақшалай төлемнің ең төменгі есебі" },
+      { role: "body", text: `Жұмыс істеген сағат: ${r.hours}` },
+      { role: "body", text: `Бір сағаттық мөлшерлеме: ${r.rate}` },
+      { role: "body", text: `Ең төменгі еселік: ${r.multiple} (баптағы «${pay.basis.multiple.phrase}»)` },
+      { role: "body", text: `Есептеу: ${r.formula}` },
+      { role: "body", text: `${RESULT_LABEL}: ${r.total}.${r.rounded ? " Сома тиынға дейін дөңгелектенді." : ""}` },
+      { role: "body", text: RESULT_LIMITS },
+      { role: "reference", text: "Есептің негізі: " + pay.basis.reference },
+      { role: "quote", text: pay.basis.quote },
+    );
+  }
   if (sources.length) {
     out.push({ role: "heading", text: "Өтінішке қоса берілген дәйексөздер" });
     for (const s of sources) {

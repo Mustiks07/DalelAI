@@ -40,6 +40,27 @@ function isLow(c: number): boolean {
   return c >= 0xdc00 && c <= 0xdfff;
 }
 
+/**
+ * Map UTF-16 indices to code point offsets in one pass. An index that falls between
+ * the two halves of a surrogate pair, or outside the text, maps to -1.
+ */
+export function utf16ToCp(text: string, indices: readonly number[]): number[] {
+  const order = indices.map((value, index) => ({ value, index })).sort((a, b) => a.value - b.value);
+  const result = new Array<number>(indices.length).fill(-1);
+  let cp = 0;
+  let unit = 0;
+  for (const { value, index } of order) {
+    if (!Number.isInteger(value) || value < 0 || value > text.length) continue;
+    while (unit < value) {
+      const c = text.charCodeAt(unit);
+      unit += c >= 0xd800 && c <= 0xdbff && unit + 1 < text.length && isLow(text.charCodeAt(unit + 1)) ? 2 : 1;
+      cp++;
+    }
+    if (unit === value) result[index] = cp;
+  }
+  return result;
+}
+
 export function sliceCodePoints(text: string, start: number, end: number): string | null {
   const [a, b] = cpToUtf16(text, [start, end]);
   if (a === undefined || b === undefined || a < 0 || b < 0 || a > b) return null;

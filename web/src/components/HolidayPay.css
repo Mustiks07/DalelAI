@@ -1,0 +1,38 @@
+/* Optional minimum-pay calculation of the resident's letter. */
+.pay-calc { margin: var(--space-4) 0; }
+.pay-calc h2 { margin: 0 0 var(--space-1); font-size: var(--step-1); }
+.pay-calc h2 span { font-size: var(--step--1); font-weight: 400; }
+.pay-calc p { margin: 0; }
+.pay-basis { margin: 0; display: grid; gap: var(--space-2); }
+.pay-basis figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); overflow-wrap: anywhere; color: var(--ink-2); }
+.pay-basis blockquote {
+  margin: 0; padding: 10px 14px; border-left: 3px solid var(--line-strong, var(--line-2)); background: var(--law-bg, var(--panel));
+  border-radius: 0 10px 10px 0; font-family: var(--font-law); overflow-wrap: anywhere;
+}
+.pay-basis mark { background: var(--mark-bg); color: var(--ink); border-radius: 2px; padding: 0 1px; }
+.pay-basis a { justify-self: start; }
+.pay-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.pay-field { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.pay-field label { font-weight: 600; font-size: var(--step--1); }
+.pay-field input {
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface);
+  color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; width: 100%;
+}
+.pay-field input[aria-invalid="true"] { border-color: var(--err-dot, var(--err)); }
+.pay-error { color: var(--err); font-size: var(--step--1); }
+.pay-result { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px var(--space-3); margin: 0; }
+.pay-result dt { color: var(--ink-2); }
+.pay-result dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pay-result strong { font-size: var(--step-1); }
+.pay-attach { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 600; cursor: pointer; justify-self: start; }
+.pay-attach input { width: 1.1rem; height: 1.1rem; accent-color: var(--brand, var(--accent)); }
+.pay-note { margin: var(--space-3) 0; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+@media (max-width: 560px) {
+  .pay-inputs { grid-template-columns: minmax(0, 1fr); }
+  .pay-result { grid-template-columns: minmax(0, 1fr); }
+  .pay-result dd { margin-bottom: 6px; }
+}
+/* Print shows only the letter sheet; an attached calculation is printed there. */
+@media print {
+  .pay-calc, .pay-note { display: none !important; }
+}
