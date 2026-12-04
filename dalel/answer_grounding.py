@@ -141,6 +141,32 @@ def preserve_exception(text, section, evidence):
     return " ".join(rendered) if rendered != original else text
 
 
+_ELECTION = re.compile(r"\b(?:қалауы|таңдауы)\s+бойынша\b", re.I)
+_NEGATIVE_IF = re.compile(r"^([^,;.!?]{3,180}\w(?:маса|месе|баса|бесе|паса|песе)),\s*(.+)$", re.I)
+
+
+def choice_as_prerequisite(section, statement, quote):
+    """Within one elective rule, a denied first option cannot become a precondition for the second."""
+    clause = _NEGATIVE_IF.match(comparison_spelling(statement.strip()))
+    provision = comparison_spelling(quote)
+    if not clause or not _ELECTION.search(provision) or "," in provision:
+        return False
+    options = re.split(r"\s+немесе\s+", provision)
+    if len(options) != 2 or re.search(r"[;!?]|\.(?:\s+[^\W\d_])", re.sub(r"^\s*\d+\.\s*", "", provision)):
+        return False
+    premise, outcome = (set(terms(side)) - BOILERPLATE for side in clause.groups())
+    asked = comparison_spelling(section)
+    # A resident can introduce a real condition; this check concerns an added
+    # condition in the answer, not a premise already supplied by the resident.
+    if clause[1].split()[-1] in asked or clause[1].split()[-1] in provision:
+        return False
+    for a, b in (options, options[::-1]):
+        first, second = set(terms(a)), set(terms(b))
+        if len(premise & (first - second)) >= 2 and len(outcome & (second - first)) >= 2:
+            return True
+    return False
+
+
 def focus(section):
     # First-person background sometimes precedes the actual request. The original
     # section is still sent verbatim to the model and used to assess its conditions.
@@ -242,8 +268,9 @@ class EvidenceAlignment:
     def check(self, section, text, state, evidence, *, model_part=""):
         if not evidence or state == "conflict":
             return text, state, evidence
-        if (state == "supported" and len(evidence) == 1
-                and near_quoted_opposite(section, text, evidence[0])):
+        if (state == "supported" and len(evidence) == 1 and
+                (near_quoted_opposite(section, text, evidence[0])
+                 or choice_as_prerequisite(section, text, evidence[0].quote))):
             return "«" + evidence[0].quote + "»", state, evidence
         qualified = preserve_exception(text, section, evidence)
         if qualified != text:

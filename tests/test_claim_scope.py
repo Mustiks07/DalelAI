@@ -19,6 +19,23 @@ def row(section, label, text, refs, status="supported"):
 
 
 class ScopeTests(unittest.TestCase):
+    def test_two_alternatives_do_not_make_a_failed_first_option_mandatory(self):
+        q = "Жауапты қағаз нысанда аламын ба?"
+        authority = "Өтініш берушінің қалауы бойынша жауап қағаз нысанда беріледі немесе электрондық пошта арқылы жіберіледі."
+        src = source("p", authority)
+        invented_condition = "Қағаз нысанда берілмесе, жауап электрондық пошта арқылы жіберіледі."
+        data = {"claims": [row(1, "жауап нысаны", invented_condition, ["p"])]}
+        got = _parse_claims(data, [q], [src])[0]
+        self.assertEqual((got.status, got.text, got.evidence), ("supported", "«"+authority+"»", [src.units[0][1]]))
+
+        for question, text in [
+            ("Қағаз нысанда берілмесе, жауап электрондық пошта арқылы жіберіле ме?", invented_condition),
+            (q, "Жауап қағаз нысанда берілуі мүмкін."),
+        ]:
+            with self.subTest(question=question, text=text):
+                data["claims"][0]["text"] = text
+                self.assertEqual(_parse_claims(data, [question], [src])[0].text, text)
+
     def test_mixed_spelling_permission_and_exact_negation(self):
         cases = [
             ("Кітапты делдал арқылы алуға бола ма?", "Кітапты делдал арқылы алуға жол беріледі.",
