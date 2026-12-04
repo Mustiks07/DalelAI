@@ -2,12 +2,16 @@
 from dataclasses import replace
 import json
 from pathlib import Path
+import tempfile
 import unittest
 
-from dalel.answer import MISSING, Source, _parse_claims
+from dalel.answer import AnswerService, MISSING, Source, _parse_claims
 from dalel.claim_scope import _exchanged_roles
 from dalel.contracts import Evidence
+from dalel.server import WebApp
+from run import run_batch
 from test_answer_quantity import source
+from test_answer_runtime import TestIndex, TestModel
 
 
 def row(section, label, text, refs, status="supported"):
@@ -15,6 +19,30 @@ def row(section, label, text, refs, status="supported"):
 
 
 class ScopeTests(unittest.TestCase):
+    def test_answer_and_cli_and_trial_share_the_same_guard(self):
+        # Only transport is controlled here. The product prepares context and verifies evidence normally.
+        ix, model = TestIndex(), TestModel()
+        bodies = ["Өтінішті аудандық кеңсе қабылдайды.",
+                  "Кеңсе ресми хабарламаны бөлімшелерге орталық электрондық жүйе арқылы жібереді."]
+        ix.articles = [replace(a, text=t) for a, t in zip(ix.articles, bodies)]
+        ix.passages = [replace(p, text=a.text, end=len(a.text)) for p, a in zip(ix.passages, ix.articles)]
+        q = "Өтінішті кім қабылдайды? Жоғалған картаны қайта шығара аламын ба?"
+        model.custom = lambda *args: json.dumps({"claims": [
+            row(1, "өтінішті қабылдау", bodies[0], ["s1.1"]), row(2, "жоғалған картаны қайта шығару", bodies[1], ["s2.1"])
+        ]})
+        service = AnswerService(ix, model)
+        app = WebApp(service)
+        direct = app.api("POST", "/answers", {}, {"mode": "C", "question": q})
+        trial = app.api("POST", "/trials", {}, {"question": q})["answer"]
+        self.assertEqual(direct["claims"], trial["claims"])
+        self.assertEqual([(c["section"], c["status"]) for c in trial["claims"]], [(1, "supported"), (2, "missing")])
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "predictions.jsonl"
+            run_batch(service, "C", [("Q", q)], out)
+            exported = json.loads(out.read_bytes())
+            self.assertEqual((exported["answer"], exported["citations"]), (direct["answer"], direct["citations"]))
+        self.assertEqual(len(model.calls), 3)
+
     def test_finding_from_another_question_cannot_be_grafted_onto_a_long_true_condition(self):
         step = source("a", "Тіркеу туралы өтінішті кеңсе қабылдайды.")
         delay = source("b", "Жаңбыр жауған жағдайда, ашық жарыс жабық залда өткізіледі.")
