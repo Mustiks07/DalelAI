@@ -45,11 +45,14 @@ def include_licenses(web: Path, output: Path) -> None:
     (output / "packages.txt").write_text("\n".join(notices) + "\n", encoding="utf-8")
 
 
-def bundle(data: Path, output: Path) -> str:
+def bundle(data: Path, output: Path, *, with_voice: bool = False) -> str:
     root = Path(__file__).resolve().parents[1]
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     extra = {path: digest for _, path, digest in FILES}
     extra.update({f"evaluation/kit/{name}": digest for name, digest in KIT_FILES.items()})
+    if with_voice:
+        from dalel.voice_assets import PACK_FILES
+        extra.update({f"voice/{path}": digest for path, digest in PACK_FILES.items()})
     for path, expected in extra.items():
         if sha256_file(data / path) != expected:
             raise ValueError(f"Checksum mismatch: {path}")
@@ -100,6 +103,16 @@ def bundle(data: Path, output: Path) -> str:
             "ollama pull qwen3:8b-q4_K_M, затем запустите py -3 -m evaluation.compare_partials. "
             "Исходные ответы и протокол для чтения появятся в runs\\partial-models.\n",
             encoding="utf-8-sig")
+        if with_voice:
+            with (stage / "НАЧАТЬ.txt").open("a", encoding="utf-8") as guide:
+                guide.write(
+                    "\nГолосовой ввод на казахском (Windows x64)\n"
+                    "Распознаватель уже в комплекте. Откройте приложение на этом компьютере, "
+                    "нажмите микрофон в поле вопроса и разрешите браузеру доступ. "
+                    "Произнесите вопрос, остановите запись и проверьте расшифровку. "
+                    "Исправьте имена, числа и пропуски перед отправкой. "
+                    "Голос обрабатывается локально на CPU.\n"
+                )
         if not (stage / "DalelAI.ps1").is_file():
             raise ValueError("The selected commit has no Windows launcher")
         files = sorted(file for file in stage.rglob("*") if file.is_file()
@@ -124,5 +137,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--with-voice", action="store_true", help="Include the prepared Windows x64 Kazakh speech recognizer")
     args = parser.parse_args()
-    print(bundle(args.data.resolve(), args.out.resolve()), args.out)
+    print(bundle(args.data.resolve(), args.out.resolve(), with_voice=args.with_voice), args.out)
