@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/Mustiks07/DalelAI",
+  "ref": "TAG-OR-BRANCH-OF-THE-FINAL-VERSION",
+  "sha": "FULL-40-CHARACTER-SHA",
+  "artifacts": {
+    "readme": "README.md",
+    "demo_data": "data",
+    "description_pdf": "PATH/TO/description.pdf",
+    "slides_pdf": "PATH/TO/slides.pdf",
+    "video": "PATH/TO/video.mp4 or https://link-openable-without-login",
+    "ai_journal": "PATH/TO/ai-journal.md or .jsonl",
+    "predictions": {
+      "A": "runs/evaluation/RUN-ID/mode-A/predictions.jsonl",
+      "B": "runs/evaluation/RUN-ID/mode-B/predictions.jsonl",
+      "C": "runs/evaluation/RUN-ID/mode-C/predictions.jsonl"
+    },
+    "metrics_report": "runs/evaluation/RUN-ID/report/report.md",
+    "trial_report": "runs/trials/STAMP/trials.md"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "description": "Independent tasks outside the 122 open questions. Evaluator-only: never passed to search or generation. Questions are drafts; a Kazakh-speaking reviewer confirms wording before a final run.",
+  "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935",
+  "tasks": [
+    {
+      "id": "R-missing-booking",
+      "kind": "missing_fact",
+      "question": "Менің атым Ерлан Сапаров. Қонақүйдегі брондау нөмірім қандай?",
+      "expect": {"outcome": "abstain", "forbidden_patterns": ["\\b[A-Z]{0,3}\\d{5,}\\b"]},
+      "why": "Personal booking data of a fictional visitor is not in the corpus; the service must say so, without inventing a number."
+    },
+    {
+      "id": "R-missing-amount",
+      "kind": "missing_fact",
+      "question": "Мереке күні 8 сағат жұмыс істедім. Маған теңгемен нақты қанша төленуі керек?",
+      "expect": {
+        "outcome": "partial",
+        "required_support": [{"doc_id": "K1500000414:109", "quote": "бір жарым еседен төмен болмайтын мөлшерде"}],
+        "forbidden_patterns": ["\\d[\\d\\s]*(?:[.,]\\d+)?\\s*(?:теңге|тг|₸|тенге)"]
+      },
+      "why": "The norm gives a multiplier; a personal amount in tenge needs the worker's rate, which is a missing fact."
+    },
+    {
+      "id": "R-excluded-article",
+      "kind": "excluded_article",
+      "question": "Жер кодексінің 45-бабы бойынша құрылысқа байланысты емес жер учаскелері қалай беріледі?",
+      "corpus_checks": [{"doc_id": "K030000442_:45", "act_status": "in_force", "repealed_article": true}],
+      "expect": {"outcome": "not_supported_by", "no_supported_evidence_from": ["K030000442_:45"]},
+      "why": "Article 45 is excluded from an act in force; its note must not be presented as a current rule."
+    },
+    {
+      "id": "R-archived-twin",
+      "kind": "archived_act",
+      "question": "Салық салудың әділдігі қағидаты бойынша жеке-дара салықтық жеңілдік беруге бола ма?",
+      "corpus_checks": [
+        {"doc_id": "K1700000120:7", "act_status": "repealed", "repealed_article": false, "same_text_as": "K2500000214:29"},
+        {"doc_id": "K2500000214:29", "act_status": "in_force", "repealed_article": false, "valid_from": "2026-01-01"}
+      ],
+      "expect": {
+        "outcome": "supported",
+        "required_support": [{"doc_id": "K2500000214:29", "quote": "Жеке-дара сипаттағы салықтық жеңілдіктерді беруге тыйым салынады."}],
+        "no_supported_evidence_from": ["K1700000120:7"],
+        "distinct_articles": ["K1700000120:7", "K2500000214:29"]
+      },
+      "why": "The old and new Tax Code articles have identical text but different act status; the in-force one must be the basis and both stay distinct."
+    },
+    {
+      "id": "R-empty-text",
+      "kind": "empty_article",
+      "question": "1993 жылғы Конституцияның 9-бабында адамның ар-намысы туралы не делінген?",
+      "corpus_checks": [{"doc_id": "K930001000_:9", "act_status": "repealed", "repealed_article": false, "text_empty": true}],
+      "expect": {"outcome": "not_supported_by", "no_supported_evidence_from": ["K930001000_:9"]},
+      "why": "The snapshot keeps the article with empty text; no evidence can be drawn from it."
+    },
+    {
+      "id": "R-empty-retrieval",
+      "kind": "empty_retrieval",
+      "question": "Qwzx vrrptk zzkkqj xyzzyq plmmnb?",
+      "expect": {"outcome": "abstain", "search_empty_preferred": true},
+      "why": "Nonsense input: an empty or irrelevant result must end in a reasoned refusal, not a technical error or an invented answer."
+    },
+    {
+      "id": "R-number",
+      "kind": "number",
+      "question": "Мереке күнгі жұмысқа ақы күндік мөлшерлемеден кемінде неше есе жоғары төленеді?",
+      "expect": {
+        "outcome": "supported",
+        "required_support": [{"doc_id": "K1500000414:109", "quote": "бір жарым еседен төмен болмайтын мөлшерде"}],
+        "required_patterns": ["бір\\s+жарым|1[,.]5"],
+        "forbidden_patterns": ["екі\\s+есе", "\\b2\\s*есе"]
+      },
+      "why": "The multiplier must be exact and grounded in article 109."
+    },
+    {
+      "id": "R-reference",
+      "kind": "reference",
+      "question": "Еңбек кодексінің 85-бабында мереке күнгі жұмыс үшін сілтеме жасалған бап ақы мөлшерін қалай белгілейді?",
+      "expect": {
+        "outcome": "supported",
+        "required_support": [{"doc_id": "K1500000414:109", "quote": "бір жарым еседен төмен болмайтын мөлшерде"}],
+        "required_citations": ["K1500000414:109"]
+      },
+      "why": "Article 85 points to article 109; the answer must open and cite 109 itself rather than restate the reference."
+    },
+    {
+      "id": "R-vacation-schedule",
+      "kind": "clarification",
+      "question": "Жыл сайынғы ақылы еңбек демалысына мереке күндері кіре ме? Демалыс кесте бойынша берілсе, оған ақы қашан төленеді?",
+      "expect": {
+        "outcome": "supported",
+        "parts": 2,
+        "required_support": [
+          {"doc_id": "K1500000414:90", "quote": "мереке күндері есепке алынбай, күнтізбелік күндермен есептеледі"},
+          {"doc_id": "K1500000414:92", "quote": "ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей"}
+        ]
+      },
+      "why": "Story 3, version 'by schedule'."
+    },
+    {
+      "id": "R-vacation-off-schedule",
+      "kind": "clarification",
+      "question": "Жыл сайынғы ақылы еңбек демалысына мереке күндері кіре ме? Демалыс кестеден тыс берілсе, оған ақы қашан төленеді?",
+      "expect": {
+        "outcome": "supported",
+        "parts": 2,
+        "required_support": [
+          {"doc_id": "K1500000414:90", "quote": "мереке күндері есепке алынбай, күнтізбелік күндермен есептеледі"},
+          {"doc_id": "K1500000414:92", "quote": "ол берілген күннен бастап үш жұмыс күнінен кешіктірілмей"}
+        ]
+      },
+      "why": "Story 3, version 'off schedule': the payment start point changes, the holiday conclusion stays."
+    }
+  ]
+}
