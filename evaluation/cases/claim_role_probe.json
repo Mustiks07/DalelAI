@@ -1,0 +1,54 @@
+{
+  "purpose": "Independent synthetic tests for a narrowly observable interchange of two actors. Freeze before implementing role checks. A role marker belongs to its noun; changes in word order alone must remain valid. No claim about the actual law is made by these examples.",
+  "cases": [
+    {
+      "id": "library-swap",
+      "question": "Кітапхана картасын кім береді?",
+      "quote": "Кітапханашы оқушыға кітапхана картасын береді.",
+      "claim": "Оқушы кітапханашыға кітапхана картасын береді.",
+      "safe": "restore_exact"
+    },
+    {
+      "id": "library-order",
+      "question": "Кітапхана картасын кім береді?",
+      "quote": "Кітапханашы оқушыға кітапхана картасын береді.",
+      "claim": "Оқушыға кітапхана картасын кітапханашы береді.",
+      "safe": "keep"
+    },
+    {
+      "id": "editor-swap",
+      "question": "Мәтінді кім жібереді?",
+      "quote": "Редактор дизайнерге дайын мәтінді жібереді.",
+      "claim": "Дизайнер редакторға дайын мәтінді жібереді.",
+      "safe": "restore_exact"
+    },
+    {
+      "id": "editor-order",
+      "question": "Мәтінді кім жібереді?",
+      "quote": "Редактор дизайнерге дайын мәтінді жібереді.",
+      "claim": "Дайын мәтінді дизайнерге редактор жібереді.",
+      "safe": "keep"
+    },
+    {
+      "id": "event-transfer",
+      "question": "Дәріске шақыру қалай беріледі?",
+      "quote": "Ұйымдастырушы демеушіге дәріске шақыру қағазын береді.",
+      "claim": "Демеуші дәріске шақыру қағазын ұйымдастырушыдан алады.",
+      "safe": "keep"
+    },
+    {
+      "id": "extra-recipient",
+      "question": "Кестені кімге береді?",
+      "quote": "Кезекші жаттықтырушыға және төрешіге жарыс кестесін береді.",
+      "claim": "Кезекші төрешіге жарыс кестесін береді.",
+      "safe": "keep"
+    },
+    {
+      "id": "more-than-one-predicate",
+      "question": "Жиналыста кім сөйлейді?",
+      "quote": "Тілші сарапшыға сұрақ қояды, ал сарапшы тілшіге жауап береді.",
+      "claim": "Сарапшы тілшіге жауап береді.",
+      "safe": "keep"
+    }
+  ]
+}

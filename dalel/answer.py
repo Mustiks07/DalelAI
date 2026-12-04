@@ -7,6 +7,7 @@ from dataclasses import dataclass
 
 from .answer_grounding import EvidenceAlignment, repair_sections
 from .answer_quantity import missing_quantity
+from .claim_scope import constrain_scope
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
 from .ollama import Ollama, ServiceError
 from .personal_records import record_sections, with_record_gaps
@@ -290,6 +291,7 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False, alignment=
     for idx, part in enumerate(sections, 1):
         if idx not in covered:
             claims.append(Claim(part, MISSING, "missing", [], section=idx))
+    claims = constrain_scope(claims, sections, sources, MISSING)
     return sorted(claims, key=lambda claim: claim.section)
 
 
