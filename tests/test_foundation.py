@@ -1,8 +1,11 @@
+import hashlib
+import io
 import json
 import unittest
 from dataclasses import asdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from dalel.contracts import Answer, Article, Claim, Evidence, Passage, SNAPSHOT, evidence_for
 from dalel.prepare import prepare
@@ -33,3 +36,19 @@ class FoundationTests(unittest.TestCase):
     def test_offline_missing_data_is_visible(self):
         with TemporaryDirectory() as directory, self.assertRaises(ValueError):
             prepare(Path(directory), offline=True)
+
+    def test_retries_bad_download_and_publishes_only_verified_bytes(self):
+        payload = b"verified corpus"
+        files = (("corpus", "corpus", hashlib.sha256(payload).hexdigest()),)
+        with TemporaryDirectory() as directory, patch("dalel.prepare.FILES", files):
+            dest = Path(directory) / "corpus"
+            with patch("dalel.prepare.urllib.request.urlopen", side_effect=[io.BytesIO(b"partial"), io.BytesIO(payload)]) as get:
+                prepare(dest.parent)
+                self.assertEqual(get.call_count, 2)
+                self.assertEqual(dest.read_bytes(), payload)
+            dest.write_bytes(b"previous version")
+            with patch("dalel.prepare.urllib.request.urlopen", side_effect=[io.BytesIO(b"x"), io.BytesIO(b"y")]):
+                with self.assertRaisesRegex(ValueError, "after two download attempts"):
+                    prepare(dest.parent)
+            self.assertEqual(dest.read_bytes(), b"previous version")
+            self.assertEqual(list(dest.parent.glob("*.part")), [])
