@@ -1,14 +1,12 @@
 import { useId, useMemo, useState } from "react";
+import { t, type Key } from "../i18n";
 import type { Answer, Claim } from "../api/types";
 import { copyText, downloadJson, stamp } from "../lib/download";
 import { Dialog } from "./Dialog";
 import { Icon } from "./Icon";
 
 const REASONS = [
-  { id: "wrong_article", label: "Басқа бап керек еді" },
-  { id: "misunderstood", label: "Сұрағым дұрыс түсінілмеді" },
-  { id: "quote_not_supporting", label: "Дәйексөз тұжырымды растамайды" },
-  { id: "other", label: "Басқа себеп" },
+  { id: "wrong_article" }, { id: "misunderstood" }, { id: "quote_not_supporting" }, { id: "other" },
 ] as const;
 
 export const FEEDBACK_FORMAT = "dalel-feedback/1";
@@ -35,7 +33,8 @@ export function FeedbackDialog({
   const [reason, setReason] = useState<(typeof REASONS)[number]["id"]>("wrong_article");
   const [comment, setComment] = useState("");
   const [withQuestion, setWithQuestion] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  // Kept as a key with values, translated when shown, so a language switch re-labels it.
+  const [done, setDone] = useState<{ key: Key; vars?: Record<string, string> } | null>(null);
 
   const payload = useMemo(
     () => ({
@@ -73,22 +72,21 @@ export function FeedbackDialog({
 
   return (
     <Dialog open={open} onClose={close} labelledBy={titleId}>
-      <h2 id={titleId}>Қате туралы хабарлау</h2>
+      <h2 id={titleId}>{t("claim.report")}</h2>
       <p className="small">
-        Дәлел бұл хабарламаны желіге өзі жібермейді. Файлды жүктеп алыңыз немесе мәтінін көшіріп, оны команда
-        өкіліне не сарапшыға өзіңіз беріңіз.
+        {t("feedback.lead")}
       </p>
       <fieldset>
-        <legend>Не дұрыс емес?</legend>
+        <legend>{t("feedback.what")}</legend>
         {REASONS.map((r) => (
           <label key={r.id} className="choice">
             <input type="radio" name="reason" value={r.id} checked={reason === r.id} onChange={() => setReason(r.id)} />
-            <span>{r.label}</span>
+            <span>{t(`feedback.reason.${r.id}`)}</span>
           </label>
         ))}
       </fieldset>
       <div className="field">
-        <label htmlFor={`${titleId}-comment`}>Түсініктеме (міндетті емес)</label>
+        <label htmlFor={`${titleId}-comment`}>{t("feedback.comment")}</label>
         <textarea
           id={`${titleId}-comment`}
           className="textarea"
@@ -96,40 +94,40 @@ export function FeedbackDialog({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
         />
-        <span className="hint">Жеке деректеріңізді (аты-жөні, ЖСН, мекенжай) жазбаңыз.</span>
+        <span className="hint">{t("feedback.noPersonal")}</span>
       </div>
       <label className="choice">
         <input type="checkbox" checked={withQuestion} onChange={(e) => setWithQuestion(e.target.checked)} />
         <span>
-          Сұрағымның мәтінін қосу
+          {t("feedback.withQuestion")}
           <span className="hint" style={{ display: "block" }}>
-            Әдепкі бойынша сіздің мән-жайыңыз хабарламаға кірмейді.
+            {t("feedback.withQuestionHint")}
           </span>
         </span>
       </label>
       <div className="field">
         <span className="label" id={`${titleId}-preview`}>
-          Хабарламаға дәл осы деректер кіреді:
+          {t("feedback.preview")}
         </span>
-        <pre className="preview" aria-labelledby={`${titleId}-preview`} tabIndex={0}>
+        <pre className="preview" aria-labelledby={`${titleId}-preview`} tabIndex={0} translate="no">
           {text}
         </pre>
       </div>
       {done && (
         <p role="status" className="small" style={{ color: "var(--supported-ink)" }}>
-          {done}
+          {t(done.key, done.vars)}
         </p>
       )}
       <div className="dialog-actions">
         <button type="button" className="btn" onClick={close}>
-          Жабу
+          {t("feedback.close")}
         </button>
         <button
           type="button"
           className="btn"
-          onClick={async () => setDone((await copyText(text)) ? "Мәтін көшірілді." : "Көшіру мүмкін болмады: файлды жүктеңіз.")}
+          onClick={async () => setDone({ key: (await copyText(text)) ? "feedback.copied" : "feedback.copyFailed" })}
         >
-          Мәтінді көшіру
+          {t("feedback.copy")}
         </button>
         <button
           type="button"
@@ -137,11 +135,11 @@ export function FeedbackDialog({
           onClick={() => {
             const name = `dalel-feedback-${stamp()}.json`;
             downloadJson(name, payload);
-            setDone(`Файл жүктелді: ${name}`);
+            setDone({ key: "feedback.downloaded", vars: { name } });
           }}
         >
           <Icon name="download" />
-          Файлды жүктеу
+          {t("feedback.download")}
         </button>
       </div>
     </Dialog>

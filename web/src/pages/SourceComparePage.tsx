@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "../i18n";
 import { api, toErrorInfo } from "../api/client";
 import type { ApiErrorInfo } from "../api/client";
 import type { Article, ArticleSummary } from "../api/types";
@@ -19,21 +20,21 @@ const normalized = (title: string) => subject(title).normalize("NFC").toLocaleLo
 function PendingArticle({ state, retry }: { state: ArticleState; retry: () => void }) {
   return state.state === "error"
     ? <ErrorPanel error={state.error} onRetry={retry} />
-    : <p role="status" className="muted">Бап жүктелуде…</p>;
+    : <p role="status" className="muted">{t("reader.loading")}</p>;
 }
 
 function ArticleCard({ article, label }: { article: Article; label: string }) {
   return (
     <section className="card compare-article" aria-label={label}>
       <p className="eyebrow">{label}</p>
-      <h2>{article.title || `${article.article}-бап`}</h2>
-      <p className="small compare-act-name" lang="ru">{article.act_title_ru}</p>
-      <details className="compare-act-details"><summary>Акт атауы</summary><p lang="ru">{article.act_title_ru}</p></details>
+      <h2 lang="kk" translate="no">{article.title || t("source.articleN", { n: article.article })}</h2>
+      <p className="small compare-act-name" lang="ru" translate="no">{article.act_title_ru}</p>
+      <details className="compare-act-details"><summary>{t("sourceCompare.actName")}</summary><p lang="ru" translate="no">{article.act_title_ru}</p></details>
       <code>{article.doc_id}</code>
       <SourceTags meta={article} showDates={false} />
       <dl className="source-dates">
-        <div><dt>Күшіне енген күні</dt><dd>{formatDate(article.valid_from)}</dd></div>
-        <div><dt>Күшінің аяқталу күні</dt><dd>{formatDate(article.valid_until)}</dd></div>
+        <div><dt>{t("reader.meta.from")}</dt><dd>{formatDate(article.valid_from)}</dd></div>
+        <div><dt>{t("sourceCompare.until")}</dt><dd>{formatDate(article.valid_until)}</dd></div>
       </dl>
     </section>
   );
@@ -80,42 +81,42 @@ function Picker({ article, select }: { article: Article; select: (id: string) =>
     .filter((ref) => ref.target_doc_id !== article.doc_id).slice(0, 4);
   return (
     <section className="card compare-picker" aria-labelledby="choose-source">
-      <h2 id="choose-source">Екінші бапты таңдаңыз</h2>
+      <h2 id="choose-source">{t("sourceCompare.choose")}</h2>
       <form role="search" onSubmit={(e) => { e.preventDefault(); search(input.trim()); }}>
-        <label htmlFor="compare-query">Атауы, бап нөмірі немесе doc_id</label>
+        <label htmlFor="compare-query">{t("sourceCompare.query")}</label>
         <div className="compare-search">
           <input id="compare-query" type="search" className="input" value={input} maxLength={300}
             onChange={(e) => setInput(e.target.value)} autoComplete="off" />
-          <button type="submit" className="btn btn-primary"><Icon name="search" /> Іздеу</button>
+          <button type="submit" className="btn btn-primary"><Icon name="search" /> {t("catalog.search")}</button>
         </div>
       </form>
       {!request && suggested.length > 0 && (
-        <div><h3>Басқа актідегі аттас баптар</h3><ul className="source-choices">
+        <div><h3>{t("sourceCompare.sameTitle")}</h3><ul className="source-choices">
           {suggested.map((a) => <li key={a.doc_id}><button className="source-choice" onClick={() => select(a.doc_id)}>
-            <strong>{a.title}</strong><span lang="ru">{a.act_title_ru}</span><code>{a.doc_id}</code><SourceTags meta={a} showDates={false} />
+            <strong lang="kk" translate="no">{a.title}</strong><span lang="ru" translate="no">{a.act_title_ru}</span><code>{a.doc_id}</code><SourceTags meta={a} showDates={false} />
           </button></li>)}
         </ul></div>
       )}
       {!request && links.length > 0 && (
-        <div><h3>Бірінші бапта сілтеме берілген</h3><ul className="source-choices">
+        <div><h3>{t("sourceCompare.referenced")}</h3><ul className="source-choices">
           {links.map((ref) => <li key={ref.target_doc_id}><button className="source-choice" onClick={() => select(ref.target_doc_id)}>
-            <strong>{ref.target_title}</strong><code>{ref.target_doc_id}</code>
+            <strong lang="kk" translate="no">{ref.target_title}</strong><code>{ref.target_doc_id}</code>
           </button></li>)}
         </ul></div>
       )}
-      {request && !result && !error && <p role="status">Іздеу…</p>}
+      {request && !result && !error && <p role="status">{t("catalog.searching")}</p>}
       {request && error && <ErrorPanel error={error} onRetry={() => search(request.query, request.offset)} />}
       {request && result && <>
-        {result.items.length === 0 && <p role="status">Бұл іздеуде салыстыруға басқа бап табылмады.</p>}
+        {result.items.length === 0 && <p role="status">{t("sourceCompare.none")}</p>}
         <ul className="source-choices">{result.items.map((a) => <li key={a.doc_id}>
           <button className="source-choice" onClick={() => select(a.doc_id)}>
-            <strong>{a.title || `${a.article}-бап`}</strong><span lang="ru">{a.act_title_ru}</span>
+            <strong lang="kk" translate="no">{a.title || t("source.articleN", { n: a.article })}</strong><span lang="ru" translate="no">{a.act_title_ru}</span>
             <code>{a.doc_id}</code><SourceTags meta={a} showDates={false} />
           </button>
         </li>)}</ul>
         {(request.offset > 0 || result.more) && <div className="cluster">
-          {request.offset > 0 && <button className="btn" onClick={() => search(request.query, request.offset - PAGE)}>Алдыңғы баптар</button>}
-          {result.more && <button className="btn" onClick={() => search(request.query, request.offset + PAGE)}>Келесі баптар</button>}
+          {request.offset > 0 && <button className="btn" onClick={() => search(request.query, request.offset - PAGE)}>{t("sourceCompare.previous")}</button>}
+          {result.more && <button className="btn" onClick={() => search(request.query, request.offset + PAGE)}>{t("sourceCompare.next")}</button>}
         </div>}
       </>}
     </section>
@@ -127,27 +128,27 @@ function SourceTexts({ first, second }: { first: Article; second: Article }) {
   const both = [first, second];
   return (
     <section className="source-texts" aria-labelledby="compare-text-heading">
-      <h2 id="compare-text-heading">Баптардың түпнұсқа мәтіні</h2>
+      <h2 id="compare-text-heading">{t("sourceCompare.texts")}</h2>
       {first.act_id !== second.act_id && normalized(first.title) === normalized(second.title) && (
-        <p className="compare-note">Бұл баптар әртүрлі актілерде бір тақырыппен берілген. Корпуста олардың редакциялар арасындағы байланысы көрсетілмеген.</p>
+        <p className="compare-note">{t("sourceCompare.sameTitleNote")}</p>
       )}
       {first.text.trim() && second.text.trim() && (
         <p className="compare-note">{first.text === second.text
-          ? "Корпуста екі баптың мәтіні сөзбе-сөз бірдей. Қолданылу мерзімі мен акт мәртебесін жоғарыдан тексеріңіз."
-          : "Корпуста екі баптың мәтіні әртүрлі."}</p>
+          ? t("sourceCompare.identical")
+          : t("sourceCompare.different")}</p>
       )}
-      <div className="compare-switch" role="group" aria-label="Оқылатын бап">
+      <div className="compare-switch" role="group" aria-label={t("sourceCompare.reading")}>
         {both.map((a, i) => <button type="button" key={a.doc_id} className="btn" aria-pressed={showSecond === Boolean(i)}
-          onClick={() => setShowSecond(Boolean(i))}>{i ? "Екінші" : "Бірінші"} · {a.article}-бап</button>)}
+          onClick={() => setShowSecond(Boolean(i))}>{i ? t("sourceCompare.secondShort") : t("sourceCompare.firstShort")} · {t("source.articleN", { n: a.article })}</button>)}
       </div>
       <div className="source-columns">{both.map((a, i) => (
-        <section className="source-original" data-visible={showSecond === Boolean(i)} key={a.doc_id} aria-label={`Түпнұсқа ${a.doc_id}`}>
-          <h3>{a.title || `${a.article}-бап`}</h3>
+        <section className="source-original" data-visible={showSecond === Boolean(i)} key={a.doc_id} aria-label={t("sourceCompare.original", { id: a.doc_id })}>
+          <h3 lang="kk" translate="no">{a.title || t("source.articleN", { n: a.article })}</h3>
           <a href={href(`/source/${a.doc_id}`, { from: "comparison", parent: first.doc_id, peer: second.doc_id })}>
-            Оқу режимінде ашу · <code>{a.doc_id}</code>
+            {t("sourceCompare.openReader")} <code>{a.doc_id}</code>
           </a>
-          {a.text.trim() ? <div className="original-verbatim" data-source-text={a.doc_id}>{a.text}</div>
-            : <p className="muted">Корпуста бұл баптың мәтіні жоқ.</p>}
+          {a.text.trim() ? <div className="original-verbatim" data-source-text={a.doc_id} lang="kk" translate="no">{a.text}</div>
+            : <p className="muted">{t("sourceCompare.noText")}</p>}
         </section>
       ))}</div>
     </section>
@@ -159,11 +160,11 @@ function SecondArticle({ first, docId, clear }: { first: Article; docId: string;
   const state = useArticle(docId, attempt);
   return <>
     <div className="source-columns selected-sources">
-      <ArticleCard article={first} label="Бірінші бап" />
-      {state.state === "done" ? <ArticleCard article={state.article} label="Екінші бап" />
-        : <div className="card"><h2>Екінші бап</h2><code>{docId}</code><PendingArticle state={state} retry={() => setAttempt((n) => n + 1)} /></div>}
+      <ArticleCard article={first} label={t("sourceCompare.first")} />
+      {state.state === "done" ? <ArticleCard article={state.article} label={t("sourceCompare.second")} />
+        : <div className="card"><h2>{t("sourceCompare.second")}</h2><code>{docId}</code><PendingArticle state={state} retry={() => setAttempt((n) => n + 1)} /></div>}
     </div>
-    <button type="button" className="btn change-selected" onClick={clear}>Екінші бапты өзгерту</button>
+    <button type="button" className="btn change-selected" onClick={clear}>{t("sourceCompare.change")}</button>
     {state.state === "done" && <SourceTexts first={first} second={state.article} />}
   </>;
 }
@@ -179,15 +180,15 @@ export function SourceComparePage({ route }: { route: Route }) {
   const select = (other: string | null) => navigate(href(`/source/${id}/compare`, { ...params, with: other }), { replace: true });
   return <div className="page source-comparison">
     <div className="toolbar"><button type="button" className="btn" onClick={() => back(readerUrl)}>
-      <Icon name="back" /> Бапқа оралу
+      <Icon name="back" /> {t("sourceCompare.back")}
     </button></div>
-    <h1 data-page-heading tabIndex={-1}>Екі бапты салыстыру</h1>
-    <p className="small muted">Мәртебелер мен күндер дереккөздің корпус жазбасынан алынды.
-      {(health.state === "ready" || health.state === "degraded") && health.snapshot && <> Корпус нұсқасы: <code title={health.snapshot}>{shortSnapshot(health.snapshot)}</code>.</>}
+    <h1 data-page-heading tabIndex={-1}>{t("title.sourceCompare")}</h1>
+    <p className="small muted">{t("sourceCompare.datesFrom")}
+      {(health.state === "ready" || health.state === "degraded") && health.snapshot && <> {t("sourceCompare.snapshot")} <code title={health.snapshot}>{shortSnapshot(health.snapshot)}</code>.</>}
     </p>
     {state.state === "done" ? (peer && peer !== id
       ? <SecondArticle key={peer} first={state.article} docId={peer} clear={() => select(null)} />
-      : <div className="source-columns"><ArticleCard article={state.article} label="Бірінші бап" />
+      : <div className="source-columns"><ArticleCard article={state.article} label={t("sourceCompare.first")} />
           <Picker article={state.article} select={select} /></div>)
       : <PendingArticle state={state} retry={() => setAttempt((n) => n + 1)} />}
   </div>;

@@ -3,6 +3,7 @@ import { href, type Route } from "../lib/router";
 import { useCases } from "../state/session";
 import { setTheme, useTheme, type ThemeChoice } from "../state/theme";
 import { WorkspaceIcon as Icon } from "./WorkspaceIcon";
+import { LANGS, LANGUAGE_NAMES, setLanguage, t, useLang, type Key } from "../i18n";
 
 const WIDTH_KEY = "dalel.sidebar.width";
 const COLLAPSED_KEY = "dalel.sidebar.collapsed";
@@ -30,14 +31,25 @@ function ThemePicker() {
   const theme = useTheme();
   const systemDark = useMedia("(prefers-color-scheme: dark)");
   const dark = theme === "dark" || (theme === "system" && systemDark);
-  return <label className="ws-icon-button ws-theme" title="Түс тақырыбы">
+  return <label className="ws-icon-button ws-theme" title={t("ws.theme")}>
     <Icon name={dark ? "sun" : "moon"} />
-    <select aria-label="Түс тақырыбы" value={theme} onChange={e => setTheme(e.target.value as ThemeChoice)}>
-      <option value="system">Жүйедегідей</option><option value="light">Жарық</option><option value="dark">Қараңғы</option>
+    <select aria-label={t("ws.theme")} value={theme} onChange={e => setTheme(e.target.value as ThemeChoice)}>
+      <option value="system">{t("ws.theme.system")}</option><option value="light">{t("ws.theme.light")}</option><option value="dark">{t("ws.theme.dark")}</option>
     </select>
   </label>;
 }
-type Nav = { to: string; label: string; match: (route: Route) => boolean };
+/** Always in the top bar, so it stays reachable with the sidebar closed and on a phone. */
+export function LanguageSwitch() {
+  const current = useLang();
+  return <div className="ws-lang" role="group" aria-label={t("ws.language")}>
+    {LANGS.map(lang => <button key={lang} type="button" lang={lang} aria-pressed={current === lang}
+      aria-label={LANGUAGE_NAMES[lang]} title={LANGUAGE_NAMES[lang]} onClick={() => setLanguage(lang)}>
+      <span className="ws-lang-full">{LANGUAGE_NAMES[lang]}</span>
+      <span className="ws-lang-short" aria-hidden="true">{lang === "kk" ? "Қаз" : "Рус"}</span>
+    </button>)}
+  </div>;
+}
+type Nav = { to: string; label: Key; match: (route: Route) => boolean };
 const icons = ["ask", "book", "bookmark", "flask"];
 
 export function Workspace({ route, nav, crumb, health, onNew, children }: {
@@ -132,23 +144,23 @@ export function Workspace({ route, nav, crumb, health, onNew, children }: {
   return <div className="ws-shell" data-collapsed={!narrow && collapsed} data-open={modal}
     style={{ "--sidebar": (narrow ? 264 : collapsed ? 0 : width) + "px" } as CSSProperties}>
     {(modal || offset !== null) && <div className="ws-scrim no-print" aria-hidden="true" onClick={() => close()} />}
-    <aside id="workspace-sidebar" aria-label="Бүйір панель" ref={panel} className="ws-sidebar no-print"
+    <aside id="workspace-sidebar" aria-label={t("ws.sidebar")} ref={panel} className="ws-sidebar no-print"
       role={modal ? "dialog" : undefined} aria-modal={modal || undefined} inert={hidden}
       style={offset === null ? undefined : { transform: `translateX(${offset}px)`, transition: "none" }}>
       <div className="ws-brand-row">
-        <a className="ws-brand" href={href("/")} aria-label="Дәлел — басты бет"><Icon name="mark" size={28} /><span>Дәлел</span></a>
-        <button className="ws-icon-button ws-close" ref={closeButton} onClick={() => close()} aria-label="Мәзірді жабу" title="Мәзірді жабу"><Icon name={narrow ? "x" : "menu"} /></button>
+        <a className="ws-brand" href={href("/")} aria-label={t("ws.home")}><Icon name="mark" size={28} /><span lang="kk" translate="no">Дәлел</span></a>
+        <button className="ws-icon-button ws-close" ref={closeButton} onClick={() => close()} aria-label={t("ws.closeMenu")} title={t("ws.closeMenu")}><Icon name={narrow ? "x" : "menu"} /></button>
       </div>
-      <button className="ws-new" onClick={() => { if (modal) close(false); onNew(); }}><Icon name="plus" size={18} />Жаңа сұрақ</button>
-      <nav className="ws-nav" aria-label="Негізгі бөлімдер" onClick={() => { if (modal) close(false); }}>
-        {nav.map((n, i) => <a key={n.to} href={href(n.to)} aria-current={n.match(route) ? "page" : undefined}><Icon name={icons[i]!} />{n.label}</a>)}
+      <button className="ws-new" onClick={() => { if (modal) close(false); onNew(); }}><Icon name="plus" size={18} />{t("crumb.newQuestion")}</button>
+      <nav className="ws-nav" aria-label={t("ws.mainSections")} onClick={() => { if (modal) close(false); }}>
+        {nav.map((n, i) => <a key={n.to} href={href(n.to)} aria-current={n.match(route) ? "page" : undefined}><Icon name={icons[i]!} />{t(n.label)}</a>)}
       </nav>
-      {cases.length > 0 && <div className="ws-recent"><div>Соңғы сұрақтар</div>
+      {cases.length > 0 && <div className="ws-recent"><div>{t("ws.recent")}</div>
         {cases.slice(0, 8).map(c => <a key={c.id} href={href(`/case/${c.id}`)} aria-current={route.path[1] === c.id || undefined}
-          title={c.versions[0]?.question}>{c.versions[0]?.question}</a>)}</div>}
+          title={c.versions[0]?.question} translate="no">{c.versions[0]?.question}</a>)}</div>}
       {health}
     </aside>
-    {!narrow && !collapsed && <div role="separator" aria-orientation="vertical" aria-label="Бүйір панель ені" aria-controls="workspace-sidebar"
+    {!narrow && !collapsed && <div role="separator" aria-orientation="vertical" aria-label={t("ws.sidebarWidth")} aria-controls="workspace-sidebar"
       aria-valuemin={minWidth} aria-valuemax={maxWidth} aria-valuenow={width} tabIndex={0} className="ws-divider no-print"
       onPointerDown={e => { if (e.button === 0) { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); } }}
       onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) resize(e.clientX); }}
@@ -160,9 +172,10 @@ export function Workspace({ route, nav, crumb, health, onNew, children }: {
     <div className="ws-main-wrap" inert={modal}>
       <header className="ws-topbar no-print">
         {(narrow || collapsed) && <button type="button" ref={trigger} className="ws-icon-button" onClick={open}
-          aria-label="Мәзір" aria-controls="workspace-sidebar" aria-expanded={modal || !hidden}><Icon name="menu" /></button>}
-        <div className="ws-crumb" title={breadcrumb}>{breadcrumb}</div>
-        <span className="ws-privacy" aria-label="Деректер осы құрылғыдан шықпайды" title="Деректер осы құрылғыдан шықпайды"><Icon name="lock" size={14} /><span>Деректер осы құрылғыдан шықпайды</span></span>
+          aria-label={t("ws.menu")} aria-controls="workspace-sidebar" aria-expanded={modal || !hidden}><Icon name="menu" /></button>}
+        <div className="ws-crumb" title={breadcrumb} translate={readingCase ? "no" : undefined}>{breadcrumb}</div>
+        <span className="ws-privacy" aria-label={t("ws.privacy")} title={t("ws.privacy")}><Icon name="lock" size={14} /><span>{t("ws.privacy")}</span></span>
+        <LanguageSwitch />
         <ThemePicker />
       </header>
       {children}

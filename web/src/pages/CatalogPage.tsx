@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { formatNumber, t, type Key } from "../i18n";
+import { tx } from "../i18n/tx";
 import { api, toErrorInfo, type ApiErrorInfo } from "../api/client";
 import type { ArticleSummary, Passage } from "../api/types";
 import { href, navigate, type Route } from "../lib/router";
@@ -11,7 +13,7 @@ import "./secondaryPages.css";
 const PAGE = 20;
 type Status = "all" | "active" | "repealed";
 type Tab = "acts" | "text";
-const filters: [Status, string][] = [["all", "Барлығы"], ["active", "Қолданыстағы"], ["repealed", "Күшін жойған немесе алынған"]];
+const filters: [Status, Key][] = [["all", "catalog.filter.all"], ["active", "catalog.filter.active"], ["repealed", "catalog.filter.repealed"]];
 
 export function CatalogPage({ route }: { route: Route }) {
   const tab: Tab = route.params.get("tab") === "text" ? "text" : "acts";
@@ -27,21 +29,21 @@ export function CatalogPage({ route }: { route: Route }) {
       status: nextTab === "acts" && nextStatus !== "all" ? nextStatus : null}), {replace: true});
   };
   return <div className="secondary-page catalog-work">
-    <header className="secondary-head"><h1 tabIndex={-1} data-page-heading>Заңдар каталогы</h1>
-      <p>Актілер мен баптардың мәтіні осы құрылғыдағы заңдар корпусынан ашылады.</p></header>
+    <header className="secondary-head"><h1 tabIndex={-1} data-page-heading>{t("catalog.heading")}</h1>
+      <p>{t("catalog.lead")}</p></header>
     <section className="cat-controls">
-      <div className="sec-tabs" role="tablist" aria-label="Іздеу түрі">
+      <div className="sec-tabs" role="tablist" aria-label={t("catalog.searchType")}>
         {(["acts","text"] as const).map((key) => <button key={key} type="button" role="tab" aria-selected={tab === key}
-          aria-controls={id+"-panel"} onClick={() => go(key,input)}>{key === "acts" ? "Актілер мен баптар" : "Мәтін ішінен іздеу"}</button>)}
+          aria-controls={id+"-panel"} onClick={() => go(key,input)}>{key === "acts" ? t("catalog.tab.acts") : t("catalog.tab.text")}</button>)}
       </div>
       <form className="cat-search" role="search" onSubmit={e => { e.preventDefault(); go(tab,input); }}>
-        <button type="submit" aria-label="Іздеу"><Icon name="search" /></button>
-        <input type="search" value={input} aria-label={tab === "acts" ? "Акт атауы, бап нөмірі немесе тақырыбы" : "Заң мәтінінен іздейтін сөздер немесе сұрақ"}
-          placeholder={tab === "acts" ? "Акт атауы, бап нөмірі немесе тақырыбы" : "Заң мәтінінен сөз немесе тіркес"} autoComplete="off"
+        <button type="submit" aria-label={t("catalog.search")}><Icon name="search" /></button>
+        <input type="search" value={input} aria-label={tab === "acts" ? t("catalog.acts.input") : t("catalog.text.input")}
+          placeholder={tab === "acts" ? t("catalog.acts.input") : t("catalog.text.placeholder")} autoComplete="off"
           onChange={e => { const text=e.target.value; setInput(text); clearTimeout(timer.current); timer.current=setTimeout(() => go(tab,text), 350); }} />
       </form>
-      {tab === "acts" && <div className="cat-filters" role="group" aria-label="Құқықтық мәртебе">{filters.map(([key,label]) =>
-        <button type="button" key={key} aria-pressed={status===key} onClick={() => go(tab,input,key)}>{label}</button>)}</div>}
+      {tab === "acts" && <div className="cat-filters" role="group" aria-label={t("catalog.statusGroup")}>{filters.map(([key,label]) =>
+        <button type="button" key={key} aria-pressed={status===key} onClick={() => go(tab,input,key)}>{t(label)}</button>)}</div>}
     </section>
     <div role="tabpanel" id={id+"-panel"}>{tab === "acts" ? <ActList key={q+":"+status} q={q} status={status}/> : <TextSearch key={q} q={q}/>}</div>
   </div>;
@@ -68,18 +70,18 @@ function ActList({q,status}:{q:string;status:Status}) {
     }, e => {if(!controller.signal.aborted){setError(toErrorInfo(e));setOffset(null);}});
     return () => controller.abort();
   },[key,q,status,offset]);
-  return <section aria-label="Каталог нәтижелері" aria-busy={offset!==null}>
+  return <section aria-label={t("catalog.results")} aria-busy={offset!==null}>
     {error && <ErrorPanel error={error} onRetry={() => setOffset(list?.items.length ?? 0)}/>}
-    {offset===0 && <p role="status" className="sec-empty">Каталог жүктелуде…</p>}
-    {list && <><div className="sec-row-head"><h2>Актілер мен баптар</h2><span role="status">{list.acts!==undefined && list.total!==undefined
-      ? `${list.acts.toLocaleString("kk-KZ")} акт · ${list.total.toLocaleString("kk-KZ")} бап` : `${list.items.length} бап көрсетілді`}</span></div>
-      {list.items.length===0 ? <p className="sec-empty" role="status">{q ? `«${q}» бойынша бап табылмады.` : "Бұл мәртебеге сәйкес бап жоқ."}</p> :
-      <div className="cat-table-wrap"><table className="cat-table"><thead><tr><th>Акт және бап</th><th>Күшіне енген күні</th><th>Идентификатор</th><th>Мәртебе</th></tr></thead><tbody>
-      {list.items.map(a=><tr key={a.doc_id} className="result"><td><a href={sourceHref({docId:a.doc_id,from:"catalog"})}>{a.title || a.article+"-бап"}</a><small lang="ru">{a.act_title_ru}</small></td>
+    {offset===0 && <p role="status" className="sec-empty">{t("catalog.loading")}</p>}
+    {list && <><div className="sec-row-head"><h2>{t("catalog.tab.acts")}</h2><span role="status">{list.acts!==undefined && list.total!==undefined
+      ? t("catalog.counts", { acts: formatNumber(list.acts), articles: formatNumber(list.total) }) : t("catalog.shown", { n: list.items.length })}</span></div>
+      {list.items.length===0 ? <p className="sec-empty" role="status">{q ? tx("catalog.noneFor", { q: <span translate="no">«{q}»</span> }) : t("catalog.noneStatus")}</p> :
+      <div className="cat-table-wrap"><table className="cat-table"><thead><tr><th>{t("catalog.col.article")}</th><th>{t("catalog.col.from")}</th><th>{t("catalog.col.id")}</th><th>{t("catalog.col.status")}</th></tr></thead><tbody>
+      {list.items.map(a=><tr key={a.doc_id} className="result"><td><a href={sourceHref({docId:a.doc_id,from:"catalog"})} lang="kk" translate="no">{a.title || t("source.articleN", { n: a.article })}</a><small lang="ru" translate="no">{a.act_title_ru}</small></td>
         <td>{formatDate(a.valid_from)}</td><td><code>{a.doc_id}</code></td>
-        <td><span className={a.repealed_article || a.act_status!=="in_force" ? "sec-pill muted-pill":"sec-pill"}>{a.repealed_article ? "Бап алып тасталған" : actStatus(a.act_status)}</span></td></tr>)}</tbody></table></div>}
-      {list.items.length>0 && <div className="cat-foot"><span>{list.items.length} бап көрсетілді{list.end && <> · <span>тізім соңы</span></>}</span>
-        {!list.end && <button className="btn" disabled={offset!==null} onClick={()=>setOffset(list.items.length)}>Тағы {PAGE} бап көрсету</button>}</div>}
+        <td><span className={a.repealed_article || a.act_status!=="in_force" ? "sec-pill muted-pill":"sec-pill"}>{a.repealed_article ? t("source.excluded") : actStatus(a.act_status)}</span></td></tr>)}</tbody></table></div>}
+      {list.items.length>0 && <div className="cat-foot"><span>{t("catalog.shown", { n: list.items.length })}{list.end && <> · <span>{t("catalog.end")}</span></>}</span>
+        {!list.end && <button className="btn" disabled={offset!==null} onClick={()=>setOffset(list.items.length)}>{t("catalog.more", { n: PAGE })}</button>}</div>}
     </>}
   </section>;
 }
@@ -102,9 +104,9 @@ function TextSearch({q}:{q:string}) {
     return ()=>ctrl.abort();
   },[q,attempt]);
   if(error) return <ErrorPanel error={error} onRetry={()=>setAttempt(n=>n+1)}/>;
-  if(!q || !items || !items.length) return <p className="sec-empty" role="status">{!q ? "Іздеу үшін сөз енгізіңіз." : !items ? "Іздеу…" : "Сәйкес үзінді табылмады."}</p>;
-  return <section aria-label="Іздеу нәтижелері" ><ol className="cat-hits result-list">{items.map(p=>
+  if(!q || !items || !items.length) return <p className="sec-empty" role="status">{!q ? t("catalog.enterWords") : !items ? t("catalog.searching") : t("catalog.noHits")}</p>;
+  return <section aria-label={t("catalog.hits")} ><ol className="cat-hits result-list">{items.map(p=>
     <li key={p.chunk_id}><a className="cat-hit result" href={sourceHref({docId:p.doc_id,start:p.start,end:p.end,from:"search"})}>
-      <span className="cat-hit-head"><strong>{p.title}</strong><code>{p.chunk_id}</code></span><span className="cat-excerpt"><Snippet text={p.text} q={q}/></span>
+      <span className="cat-hit-head"><strong lang="kk" translate="no">{p.title}</strong><code>{p.chunk_id}</code></span><span className="cat-excerpt" lang="kk" translate="no"><Snippet text={p.text} q={q}/></span>
     </a></li>)}</ol></section>;
 }

@@ -1,4 +1,5 @@
 import type { Answer, Article, Evidence } from "../api/types";
+import type { Key } from "../i18n";
 import { quoteMatches } from "./evidenceAudit";
 import { actStatus, docIdOf } from "./labels";
 
@@ -37,7 +38,7 @@ export interface LetterSource {
 
 type SourceCheck =
   | { key: string; docId: string; source: LetterSource; active: boolean }
-  | { key: string; docId: string; reason: string };
+  | { key: string; docId: string; reason: Key };
 
 export async function checkLetterSources(
   answer: Answer,
@@ -53,21 +54,22 @@ export async function checkLetterSources(
   return Promise.all([...evidence].map(async ([key, e]): Promise<SourceCheck> => {
     const base = { key, docId: e.doc_id };
     if (!answer.citations.includes(e.doc_id) || !answer.retrieved.includes(e.chunk_id) || docIdOf(e.chunk_id) !== e.doc_id) {
-      return { ...base, reason: "Үзінді жауапқа берілген немесе сілтеме жасалған дереккөздермен сәйкес келмейді." };
+      return { ...base, reason: "letter.reason.notGiven" };
     }
     try {
       const article = await read(e.doc_id);
       if (article.doc_id !== e.doc_id || !quoteMatches(article.text, e)) {
-        return { ...base, reason: "Дәйексөз баптың көрсетілген жеріндегі мәтінмен дәл сәйкес келмейді." };
+        return { ...base, reason: "letter.reason.mismatch" };
       }
-      const status = actStatus(article.act_status) + (article.repealed_article ? ", бап алып тасталған" : "");
+      // The reference goes into the Kazakh document: its words stay Kazakh whatever the screen language.
+      const status = actStatus(article.act_status, "kk") + (article.repealed_article ? ", бап алып тасталған" : "");
       return { ...base, active: article.act_status === "in_force" && !article.repealed_article, source: {
         id: article.doc_id,
         reference: [article.act_title_ru, article.title, article.doc_id, status].filter(Boolean).join(" · "),
         quote: e.quote,
       } };
     } catch {
-      return { ...base, reason: "Баптың толық мәтінін ашып, дәйексөзді тексеру мүмкін болмады." };
+      return { ...base, reason: "letter.reason.unavailable" };
     }
   }));
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "../i18n";
 import type { ApiErrorInfo } from "../api/client";
 import { errorText, type Tone } from "../lib/labels";
 import { Icon } from "./Icon";
@@ -38,7 +39,7 @@ export function Banner({
 export function ErrorPanel({
   error,
   onRetry,
-  retryLabel = "Қайталау",
+  retryLabel,
   children,
 }: {
   error: ApiErrorInfo;
@@ -46,23 +47,23 @@ export function ErrorPanel({
   retryLabel?: string;
   children?: ReactNode;
 }) {
-  const t = errorText(error);
+  const text = errorText(error);
   const isTechnical = error.kind !== "aborted";
   return (
     <div className={`banner ${isTechnical ? "tone-error" : "tone-neutral"}`} role="alert" data-error-kind={error.kind}>
       <p className="banner-title">
         <Icon name={isTechnical ? "error" : "stop"} />
         <span>
-          {isTechnical ? "Техникалық қате · " : ""}
-          {t.title}
+          {isTechnical ? t("error.technicalPrefix") : ""}
+          {text.title}
         </span>
       </p>
-      <p>{t.body}</p>
+      <p>{text.body}</p>
       {isTechnical && (
         <p className="small muted">
-          Код: <code>{error.code}</code>
+          {t("error.code")} <code>{error.code}</code>
           {error.status ? <> · HTTP {error.status}</> : null}
-          {error.message ? <> · {error.message}</> : null}
+          {error.message ? <> · <span lang="kk" translate="no">{error.message}</span></> : null}
         </p>
       )}
       {children}
@@ -70,7 +71,7 @@ export function ErrorPanel({
         <div className="cluster">
           <button type="button" className="btn btn-primary" onClick={onRetry}>
             <Icon name="refresh" />
-            {retryLabel}
+            {retryLabel ?? t("error.retry")}
           </button>
         </div>
       )}

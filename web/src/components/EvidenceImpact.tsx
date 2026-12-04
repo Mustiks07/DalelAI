@@ -1,13 +1,11 @@
 import { useId } from "react";
+import { t, type Key } from "../i18n";
 import type { Answer, Evidence } from "../api/types";
 import { evidenceImpact } from "../lib/evidenceImpact";
 import { sourceHref } from "./Source";
 
-const labels = {
-  kept: "Бастапқы сілтемелер сақталады",
-  mixed: "Бастапқы сілтемелердің бір бөлігі қалады",
-  removed: "Бастапқы сілтемелердің бәрі алынады",
-  uncited: "Бастапқы жауапта сілтеме жоқ",
+const labels: Record<"kept" | "mixed" | "removed" | "uncited", Key> = {
+  kept: "impact.kept", mixed: "impact.mixed", removed: "impact.removed", uncited: "impact.uncited",
 };
 
 function Citations({ items }: { items: Evidence[] }) {
@@ -30,20 +28,20 @@ export function EvidenceImpact({ original, excluded, revised, onSelect }: {
   const rows = evidenceImpact(original, excluded, revised);
   const given = new Set(original.retrieved);
   return <section className="card stack" aria-labelledby={id}>
-    <h3 id={id}>{revised ? "Қайта жауапта қолданылған негіздер" : "Қай тұжырымның сілтемесі алынады?"}</h3>
-    {!revised && <p className="small muted">Үзіндіні таңдағанда әр сұраққа қатысты сілтемелер бірден жаңарады. Модельді қайта іске қосудың қажеті жоқ.</p>}
+    <h3 id={id}>{revised ? t("impact.revisedHeading") : t("impact.heading")}</h3>
+    {!revised && <p className="small muted">{t("impact.hint")}</p>}
     <ol className="impact-list">{rows.map((row) => {
       const chunks = new Set([...row.remaining, ...row.lost].map((e) => e.chunk_id).filter((c) => given.has(c)));
       return <li key={row.key}>
-        <strong>{row.part}</strong>
-        <p className="small impact-status" data-impact={row.status}>{labels[row.status as keyof typeof labels]}</p>
-        {row.remaining.length > 0 && <><span className="small">Қалатын дәйексөздер</span><Citations items={row.remaining} /></>}
-        {row.lost.length > 0 && <><span className="small">Алынатын дәйексөздер</span><Citations items={row.lost} /></>}
+        <strong lang="kk" translate="no">{row.part}</strong>
+        <p className="small impact-status" data-impact={row.status}>{t(labels[row.status as keyof typeof labels])}</p>
+        {row.remaining.length > 0 && <><span className="small">{t("impact.remaining")}</span><Citations items={row.remaining} /></>}
+        {row.lost.length > 0 && <><span className="small">{t("impact.lost")}</span><Citations items={row.lost} /></>}
         {revised && (row.after.length > 0
-          ? <><span className="small">Жаңа жауаптың дәйексөздері</span><Citations items={row.after} /></>
-          : <p className="small">{row.afterStatuses.includes("missing") ? "Модель бұл бөлікке негіз жетпейтінін көрсетті." : "Қайта жауапта осы бөлікке сілтеме көрсетілмеді."}</p>)}
+          ? <><span className="small">{t("impact.after")}</span><Citations items={row.after} /></>
+          : <p className="small">{row.afterStatuses.includes("missing") ? t("impact.modelMissing") : t("impact.noLink")}</p>)}
         {onSelect && chunks.size > 0 && <button type="button" className="btn btn-small"
-          onClick={() => onSelect(chunks)}>Тек осы бөліктің үзінділерін белгілеу</button>}
+          onClick={() => onSelect(chunks)}>{t("impact.selectPart")}</button>}
       </li>;
     })}</ol>
   </section>;
