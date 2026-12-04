@@ -2,7 +2,7 @@ import { useId, useRef, useState } from "react";
 import { clearSession, deleteCase, importReport, ReportFileError, useCases } from "../state/session";
 import { resetLab, useLab } from "../state/lab";
 import { answerStatus, formatDateTime, versionLabel } from "../lib/labels";
-import { href, navigate } from "../lib/router";
+import { href, navigate, useRoute } from "../lib/router";
 import { Dialog } from "../components/Dialog";
 import { Banner } from "../components/Status";
 import { LetterEditor } from "./LetterPage";
@@ -14,8 +14,8 @@ export function SessionPage() {
   const labUsed = useLab((s) => s.ranQuestion !== "" || s.trial.state !== "idle");
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState<{ tone: "supported" | "error"; text: string } | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const current = cases.find(item => item.id === selectedId) ?? cases[0];
+  const selectedId = useRoute().path[1];
+  const current = selectedId ? cases.find(item => item.id === selectedId) : cases[0];
   const version = current?.versions.at(-1);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -54,18 +54,19 @@ export function SessionPage() {
         {cases.length === 0 ? <div className="sec-empty"><p>Бұл сессияда әлі сұрақ жоқ.</p><a className="btn" href={href("/")}>Сұрақ қою</a></div> :
           <ul>{cases.map(c=>{
             const last=c.versions.at(-1)!;
-            return <li key={c.id}><button type="button" className="session-item" aria-pressed={current?.id===c.id} onClick={()=>setSelectedId(c.id)}>
+            return <li key={c.id}><button type="button" className="session-item" aria-pressed={current?.id===c.id} onClick={()=>navigate(href(`/session/${c.id}`))}>
               <strong>{c.versions[0]!.question}</strong><small>{formatDateTime(c.createdAt)}</small>
               <span>{last.answer.data ? answerStatus(last.answer.data.status).label : last.answer.state==="pending" ? "Дайындалуда" : "Сақталған сұрақ"} · {versionLabel(last.index,last.basedOn)}</span>
               {c.imported && <span>{c.imported.fileName}</span>}
             </button></li>;
           })}</ul>}
       </section>
+      {selectedId && !current && <div className="sec-empty" role="status">Бұл іс осы қойындыда сақталмаған. <a href={href("/session")}>Сессияға оралу</a></div>}
       {current && version && <section className="session-document" aria-label="Таңдалған анықтама">
-        <div className="session-tools"><button type="button" className="btn btn-small btn-danger" onClick={()=>deleteCase(current.id)}>Өшіру</button></div>
+
         {version.answer.state==="done" && version.answer.data ?
-          <LetterEditor embedded key={current.id+"."+version.index} answer={version.answer.data} original={version.question} caseUrl={href(`/case/${current.id}`,{v:version.index})}/> :
-          <div className="sec-empty"><p>Өтініш әзірлеу үшін дайын жауап қажет.</p><a className="btn" href={href(`/case/${current.id}`)}>Анықтаманы ашу</a></div>}
+          <LetterEditor embedded caseId={current.id} versionIndex={version.index} onDelete={()=>{deleteCase(current.id);navigate(href("/session"),{replace:true});}} key={current.id+"."+version.index} answer={version.answer.data} original={version.question} caseUrl={href(`/case/${current.id}`,{v:version.index})}/> :
+          <div className="sec-empty"><p>Өтініш әзірлеу үшін дайын жауап қажет.</p><button type="button" className="btn" onClick={()=>{deleteCase(current.id);navigate(href("/session"),{replace:true});}}>Өшіру</button><a className="btn" href={href(`/case/${current.id}`)}>Анықтаманы ашу</a></div>}
       </section>}</div>
       <div className="session-settings">
       <section className="card stack" style={{ marginTop: "var(--space-5)" }} aria-labelledby={`${id}-open`}>
@@ -127,6 +128,7 @@ export function SessionPage() {
             className="btn btn-danger"
             onClick={() => {
               clearSession();
+              if (selectedId) navigate(href("/session"),{replace:true});
               resetLab();
               setConfirm(false);
               setMessage({ tone: "supported", text: "Сессия тазаланды: бұл қойындыда сақталған сұрақтар мен жауаптар өшірілді." });

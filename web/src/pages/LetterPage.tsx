@@ -5,7 +5,7 @@ import { downloadBlob, stamp } from "../lib/download";
 import { blankLetter, checkLetterSources, letterParagraphs, type LetterFields } from "../lib/residentLetter";
 import { href, type Route } from "../lib/router";
 import { loadArticle } from "../state/articles";
-import { useCase } from "../state/session";
+import { saveLetterDraft, session, useCase } from "../state/session";
 import { NotFound } from "./NotFound";
 import "../styles/letter.css";
 import "./secondaryPages.css";
@@ -16,26 +16,30 @@ export function LetterPage({ route }: { route: Route }) {
   const v = param === null ? c?.versions.at(-1) : c?.versions.find((item) => item.index === Number(param));
   if (!c || !v || v.answer.state !== "done" || !v.answer.data)
     return <NotFound what="Өтініш жобасын әзірлеу үшін алдымен жауапты ашыңыз." />;
-  return <LetterEditor key={c.id + "." + v.index} answer={v.answer.data} original={v.question}
+  return <LetterEditor key={c.id + "." + v.index} caseId={c.id} versionIndex={v.index} answer={v.answer.data} original={v.question}
     caseUrl={href(`/case/${c.id}`, { v: v.index })} />;
 }
 
 type Checks = Awaited<ReturnType<typeof checkLetterSources>>;
 
-// Navigating back to the answer keeps edits in this tab's memory only.
-// Clearing the session (or reloading the tab) releases the associated draft.
-const drafts = new WeakMap<Answer, { fields: LetterFields; selected: Set<string> }>();
-
-export function LetterEditor({ answer, original, caseUrl, embedded = false }: { answer: Answer; original: string; caseUrl: string; embedded?: boolean }) {
-  const [fields, setFields] = useState<LetterFields>(() => drafts.get(answer)?.fields ?? blankLetter);
+export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, embedded = false, onDelete}: {
+  onDelete?: () => void; caseId: string; versionIndex: number; answer: Answer; original: string; caseUrl: string; embedded?: boolean;
+}) {
+  const draft = useCase(caseId)?.letterDrafts?.[versionIndex];
+  const fields = draft?.fields ?? blankLetter;
+  const selected = new Set(draft?.selected ?? []);
   const [checks, setChecks] = useState<Checks | null>(null);
-  const [selected, setSelected] = useState<Set<string>>(() => drafts.get(answer)?.selected ?? new Set());
   const [attempt, setAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const question = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => { drafts.set(answer, { fields, selected }); }, [answer, fields, selected]);
+  // Flush the store's pending write when a reload follows the last keystroke immediately.
+  useEffect(() => {
+    const flush = () => { if (session.get().cases.length) session.persistNow(); };
+    window.addEventListener("pagehide", flush);
+    return () => { window.removeEventListener("pagehide", flush); flush(); };
+  }, []);
   useEffect(() => {
     let alive = true;
     checkLetterSources(answer, loadArticle).then((result) => { if (alive) setChecks(result); });
@@ -43,15 +47,13 @@ export function LetterEditor({ answer, original, caseUrl, embedded = false }: { 
   }, [answer, attempt]);
 
   const update = (field: keyof LetterFields, value: string) => {
-    setFields((old) => ({ ...old, [field]: value }));
+    saveLetterDraft(caseId, versionIndex, {...fields, [field]: value}, [...selected]);
     setError(""); setNotice("");
   };
   const toggle = (key: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key); else next.add(key);
-      return next;
-    });
+    const next = new Set(selected);
+    if (next.has(key)) next.delete(key); else next.add(key);
+    saveLetterDraft(caseId, versionIndex, fields, [...next]);
     setNotice("");
   };
 
@@ -83,10 +85,12 @@ export function LetterEditor({ answer, original, caseUrl, embedded = false }: { 
     {!embedded && <header className="secondary-head"><a href={caseUrl} className="letter-back"><Icon name="back" size={16}/> Жауапқа оралу</a>
       <h1 tabIndex={-1} data-page-heading>Өтініш жобасы</h1><p>Өтініш мәтінін жазып, тексерілген дәйексөздерді қосыңыз.</p></header>}
     <div className="letter-commands">
-      {embedded && <a href={caseUrl} className="btn">Анықтаманы ашу</a>}
+      {embedded && <div className="cluster"><a href={caseUrl} className="btn">Анықтаманы ашу</a>
+        {onDelete && <button type="button" className="btn btn-small" onClick={onDelete} aria-label="Өшіру" title="Өшіру">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 5h14M7 5V3h6v2M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6"/></svg></button>}</div>}
       <div className="cluster"><button type="button" className="btn" onClick={() => window.print()}><Icon name="print"/> Басып шығару</button>
-        <button type="button" className="btn btn-primary" disabled={saving || (selected.size > 0 && checks === null)} onClick={() => void save()}>
-          <Icon name="download"/>{saving ? "Файл дайындалып жатыр…" : "Word файлын сақтау (.docx)"}</button></div>
+        <button type="button" className="btn btn-primary" aria-label="Word файлын сақтау (.docx)" disabled={saving || (selected.size > 0 && checks === null)} onClick={() => void save()}>
+          <Icon name="download"/>{saving ? "Дайындалуда…" : "Word"}</button></div>
     </div>
     {error && <p role="alert" className="sec-feedback">{error}</p>}{notice && <p role="status" className="sec-feedback">{notice}</p>}
     <div className="letter-desk">
