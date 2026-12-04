@@ -1,5 +1,5 @@
 import { api, toErrorInfo, type ApiErrorInfo } from "../api/client";
-import type { Answer, ArticleSummary, Passage } from "../api/types";
+import type { Answer, ArticleSummary, ClaimStatus, Passage } from "../api/types";
 import { Store, useStore } from "./store";
 
 // Everything a resident types stays in this tab (sessionStorage) unless they
@@ -24,6 +24,16 @@ export interface AnswerSlot {
   finishedAt?: number;
 }
 
+/** The question part a version was created to clarify, as the earlier answer stated it. */
+export interface RefinedPart {
+  /** Index of the claim in the answer of the `basedOn` version. */
+  claim: number;
+  part: string;
+  section: number | null;
+  /** The server's status of that claim before the clarification. */
+  status: ClaimStatus;
+}
+
 export interface CaseVersion {
   index: number;
   question: string;
@@ -31,6 +41,8 @@ export interface CaseVersion {
   createdAt: string;
   search: SearchSlot;
   answer: AnswerSlot;
+  /** Set when the resident clarified one part ("Осы бөлікті нақтылау"). */
+  refined?: RefinedPart;
 }
 
 export interface CaseRecord {
@@ -110,9 +122,9 @@ export function createCase(question: string): string {
   return id;
 }
 
-export function addVersion(caseId: string, question: string, basedOn: number): number {
+export function addVersion(caseId: string, question: string, basedOn: number, refined?: RefinedPart): number {
   const c = getCase(caseId);
-  if (!c) return -1;
+  if (!c || c.imported) return -1;
   const index = Math.max(...c.versions.map((v) => v.index)) + 1;
   const version: CaseVersion = {
     index,
@@ -121,6 +133,7 @@ export function addVersion(caseId: string, question: string, basedOn: number): n
     createdAt: new Date().toISOString(),
     search: { state: "idle", items: [] },
     answer: { state: "idle" },
+    ...(refined ? { refined } : {}),
   };
   session.set((s) => ({
     cases: s.cases.map((x) => (x.id === caseId ? { ...x, versions: [...x.versions, version] } : x)),
@@ -271,6 +284,14 @@ function isSavedAnswer(value: unknown): boolean {
     && Array.isArray(value.claims) && value.claims.every(isClaim);
 }
 
+const CLAIM_STATUSES = ["supported", "missing", "conditional", "conflict", "unverified"];
+
+function optionalRefinedPart(value: unknown): boolean {
+  return value === undefined || (isObject(value) && nonnegativeInteger(value.claim) && typeof value.part === "string"
+    && (value.section === null || nonnegativeInteger(value.section))
+    && CLAIM_STATUSES.some((s) => s === value.status));
+}
+
 function optionalSlotError(value: unknown): boolean {
   return value === undefined || (isObject(value) && stringFields(value, "code", "message")
     && nonnegativeInteger(value.status)
@@ -280,6 +301,7 @@ function optionalSlotError(value: unknown): boolean {
 function isSavedVersion(value: unknown): value is CaseVersion {
   if (!isObject(value) || !nonnegativeInteger(value.index) || !stringFields(value, "question", "createdAt")
       || !(value.basedOn === null || nonnegativeInteger(value.basedOn))) return false;
+  if (!optionalRefinedPart(value.refined)) return false;
   const { search, answer } = value;
   // Export writes only completed answers, and reduces unfinished searches to an idle slot.
   return isObject(search) && (search.state === "done" || search.state === "idle")

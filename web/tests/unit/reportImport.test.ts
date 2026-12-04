@@ -47,6 +47,27 @@ describe("saved report imports", () => {
     expect(version.search.items[0]!.text).toBe("Нақты мәтін");
   });
 
+  it("keeps the part a version clarified, and opens it read-only", () => {
+    const file = report();
+    const first = file.case.versions[0]!;
+    const second = { ...first, index: 1, basedOn: 0, refined: { claim: 0, part: first.question, section: 1, status: "missing" } };
+    file.case.versions.push(second as typeof first);
+    const { id } = importReport("нақтылау.json", JSON.stringify(file));
+    const c = getCase(id)!;
+    expect(c.imported).toBeDefined();
+    expect(c.versions[1]!.refined).toEqual({ claim: 0, part: first.question, section: 1, status: "missing" });
+  });
+
+  it.each([
+    ["refined part status", { claim: 0, part: "Бөлік?", section: 1, status: "unknown" }],
+    ["refined part index", { claim: "0", part: "Бөлік?", section: 1, status: "missing" }],
+    ["refined part text", { claim: 0, part: null, section: null, status: "missing" }],
+  ])("rejects an invalid %s", (_field, refined) => {
+    const file = JSON.parse(JSON.stringify(report()));
+    file.case.versions[0].refined = refined;
+    expect(() => importReport("қате.json", JSON.stringify(file))).toThrow(ReportFileError);
+  });
+
   it.each([
     ["version", "case.versions.0", null],
     ["search items", "case.versions.0.search.items", {}],
