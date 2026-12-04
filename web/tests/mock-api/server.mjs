@@ -58,13 +58,15 @@ function chunks(article) {
   const re = /(?<=[.;:!?»")]\s{1,3})(?=\d{1,3}\.\s+[^\s\d])/gu;
   const cuts = [0, ...[...text.matchAll(re)].map((m) => m.index), text.length];
   const out = [];
+  let start = 0;
   for (let i = 0; i + 1 < cuts.length; i++) {
     const a = cuts[i];
     const b = cuts[i + 1];
     if (b <= a) continue;
-    const start = cpLen(text.slice(0, a));
     const piece = text.slice(a, b);
-    out.push({ start, end: start + cpLen(piece), text: piece, ordinal: out.length });
+    const end = start + cpLen(piece);
+    out.push({ start, end, text: piece, ordinal: out.length });
+    start = end;
   }
   return out;
 }
@@ -268,6 +270,10 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { items, offset, limit });
     }
     if (req.method === "GET" && route.startsWith("/articles/")) {
+      if (route.endsWith("/references")) {
+        const doc_id = decodeURIComponent(route.slice("/articles/".length, -"/references".length));
+        return articles.has(doc_id) ? send(res, 200, { doc_id, items: [] }) : fail(res, 404, "not_found", doc_id);
+      }
       const id = decodeURIComponent(route.slice("/articles/".length));
       const a = articles.get(id);
       await sleep(scenario.searchDelayMs);

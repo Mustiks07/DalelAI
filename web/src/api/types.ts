@@ -44,10 +44,21 @@ export interface Evidence {
 }
 
 export interface Claim {
+  section?: number | null;
   part: string;
   text: string;
   status: ClaimStatus;
   evidence: Evidence[];
+}
+
+export interface ArticleReference {
+  source_start: number;
+  source_end: number;
+  mention: string;
+  target_doc_id: string;
+  target_title: string;
+  target_act_status: string;
+  target_repealed_article: boolean;
 }
 
 export interface Answer {
@@ -87,6 +98,8 @@ export interface TrialResult {
   trial_id: string;
   found: Passage[];
   answer: Answer;
+  sent?: { chunk_id: string; citable: boolean; units: Evidence[] }[];
+  generation?: { model: string; digest: string | null; options: Record<string, number> } | null;
 }
 
 export interface ApiErrorBody {

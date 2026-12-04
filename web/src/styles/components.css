@@ -1169,3 +1169,10 @@ main:focus {
     display: flex;
   }
 }
+.law-text .statute-ref { color: var(--brand); text-decoration: underline; text-underline-offset: .15em; }
+.law-text mark .statute-ref { color: inherit; }
+.impact-list { list-style: decimal; padding-inline-start: 1.5rem; margin: 0; }
+.impact-list > li { padding: .65rem .3rem .9rem; border-block-start: 1px solid var(--line); overflow-wrap: anywhere; }
+.impact-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; padding: 0; margin: .12rem 0 .5rem; list-style: none; font-size: .88rem; }
+.impact-status { margin: .28rem 0 .55rem; }
+.impact-status[data-impact="removed"], .impact-status[data-impact="mixed"] { color: var(--missing-ink); font-weight: 650; }

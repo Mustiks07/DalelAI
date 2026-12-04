@@ -14,10 +14,12 @@ import {
   type LabSearch,
 } from "../state/lab";
 import { health } from "../state/health";
-import { compareClaims } from "../lib/compare";
+import { evidenceImpact, trialIntegrity } from "../lib/evidenceImpact";
+import { EvidenceImpact } from "../components/EvidenceImpact";
 import { EXAMPLES } from "../lib/examples";
 import { formatDateTime, seconds } from "../lib/labels";
-import { downloadJson, stamp } from "../lib/download";
+import { downloadJson, downloadTextFile, stamp } from "../lib/download";
+import { trialReport } from "../lib/trialReport";
 import { useElapsed } from "../lib/useElapsed";
 import { AnswerSummary } from "../components/AnswerSummary";
 import { SourceTags, sourceHref } from "../components/Source";
@@ -26,6 +28,7 @@ import { Icon } from "../components/Icon";
 
 export function LabPage() {
   const id = useId();
+  const trialKey = useLab((s) => s.trial.data?.trial_id ?? "");
   const question = useLab((s) => s.question);
   const anyPending = useLab(
     (s) =>
@@ -60,6 +63,10 @@ export function LabPage() {
       search: s.search,
       answers: s.answers,
       trial: s.trial,
+      evidence_impacts: s.trial.ablations.flatMap((run) => run.data && s.trial.data ? [{
+        trial_id: s.trial.data.trial_id, excluded: run.exclude, run_id: run.id,
+        parts: evidenceImpact(s.trial.data.answer, new Set(run.exclude), run.data.answer),
+      }] : []),
     });
   };
 
@@ -74,6 +81,10 @@ export function LabPage() {
         олардың біреуін не бірнешеуін алып тастап, жауаптың қалай өзгеретінін тексеріңіз. Мұндағы әр нәтиже — осы сәтте
         жергілікті серверде жасалған жаңа есептеу.
       </p>
+
+      <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">
+        Мереке күнгі жұмыс туралы сақталған сынақты ашу
+      </a> <span className="small muted">· 4 желтоқсан 2026 · екі жауап пен дәйексөздер · офлайн</span></p>
 
       <section className="card stack" aria-labelledby={`${id}-q-h`}>
         <h2 id={`${id}-q-h`} className="visually-hidden">
@@ -134,7 +145,7 @@ export function LabPage() {
 
       <SearchCompare />
       <AnswerCompare />
-      <TrialSection />
+      <TrialSection key={trialKey} />
     </div>
   );
 }
@@ -271,7 +282,8 @@ function TrialSection() {
   const data = t.data;
   const found = data?.found ?? [];
   const given = useMemo(() => new Set(data?.answer.retrieved ?? []), [data]);
-  const cited = useMemo(() => new Set(data?.answer.citations ?? []), [data]);
+  const cited = useMemo(() => new Set(data?.answer.claims.flatMap((c) => c.evidence.map((e) => e.chunk_id)) ?? []), [data]);
+  const sentByChunk = useMemo(() => new Map(data?.sent?.map((s) => [s.chunk_id, s])), [data]);
   const anyPending = t.ablations.some((a) => a.state === "pending");
 
   if (t.state === "idle") return null;
@@ -349,15 +361,15 @@ function TrialSection() {
                   {found.map((p, i) => (
                     <li key={p.chunk_id} className="result" style={{ padding: "var(--space-2) var(--space-3)" }}>
                       <label className="choice" style={{ padding: 0 }}>
-                        <input type="checkbox" checked={selected.has(p.chunk_id)} onChange={() => toggle(p.chunk_id)} />
+                        <input type="checkbox" checked={selected.has(p.chunk_id)} disabled={!given.has(p.chunk_id)} onChange={() => toggle(p.chunk_id)} />
                         <span>
                           <strong>
                             {i + 1}. {p.title || p.doc_id}
                           </strong>
                           <br />
                           <code>{p.chunk_id}</code>{" "}
-                          {given.has(p.chunk_id) && <span className="tag">Модельге берілді</span>}{" "}
-                          {cited.has(p.doc_id) && <span className="tag">Жауапта қолданылды</span>}
+                          <span className="tag">{given.has(p.chunk_id) ? "Модельге берілді" : "Модельге берілмеді"}</span>{" "}
+                          {cited.has(p.chunk_id) && <span className="tag">Жауапта қолданылды</span>}
                         </span>
                       </label>
                       <div className="cluster small" style={{ marginTop: 4 }}>
@@ -370,6 +382,17 @@ function TrialSection() {
                           {p.text}
                         </p>
                       </details>
+                      {sentByChunk.has(p.chunk_id) && <details className="small">
+                        <summary>Модельге нақты берілген жолдар</summary>
+                        <ul className="plain-list">{sentByChunk.get(p.chunk_id)!.units.map((e) => (
+                          <li key={e.start}>
+                            <blockquote>{e.quote}</blockquote>
+                            <a href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: "lab" })}>
+                              {e.doc_id} · {e.start}–{e.end}
+                            </a>
+                          </li>
+                        ))}</ul>
+                      </details>}
                     </li>
                   ))}
                 </ol>
@@ -392,6 +415,7 @@ function TrialSection() {
             </div>
             <div className="card stack">
               <h3 style={{ margin: 0 }}>Бастапқы жауап (толық контекст)</h3>
+              <EvidenceImpact original={data.answer} excluded={selected} onSelect={setSelected} />
               <AnswerSummary answer={data.answer} from="lab" />
             </div>
           </div>
@@ -408,14 +432,10 @@ function TrialSection() {
 function AblationResult({ ablation, original, onRestart }: { ablation: Ablation; original: TrialResult; onRestart: () => void }) {
   const excluded = new Set(ablation.exclude);
   const d = ablation.data;
-  const foundSame =
-    d !== undefined &&
-    d.found.length === original.found.length &&
-    d.found.every((p, i) => p.chunk_id === original.found[i]!.chunk_id && p.start === original.found[i]!.start && p.end === original.found[i]!.end);
-  const leaked = d ? d.answer.retrieved.filter((x) => excluded.has(x)) : [];
-  const citedExcluded = d ? d.answer.claims.flatMap((c) => c.evidence.map((e) => e.chunk_id)).filter((x) => excluded.has(x)) : [];
-  const rows = d ? compareClaims(original.answer, d.answer) : [];
-  const kept = rows.filter((r) => r.kind === "same").length;
+  if (d && (d.trial_id !== original.trial_id || d.answer.question !== original.answer.question || d.answer.snapshot !== original.answer.snapshot)) {
+    return <p role="alert">Жауаптар әртүрлі сынаққа тиесілі. <button className="btn" onClick={onRestart}>Жаңа сынақ бастау</button></p>;
+  }
+  const checks = d ? trialIntegrity(original, d, excluded) : undefined;
 
   return (
     <article className="card stack" aria-label={`Алып тастау: ${ablation.exclude.join(", ")}`}>
@@ -434,25 +454,27 @@ function AblationResult({ ablation, original, onRestart }: { ablation: Ablation;
           retryLabel={ablation.error.kind === "expired" ? "Жаңа сынақ бастау" : "Қайталау"}
         />
       )}
-      {d && (
+      {d && checks && (
         <>
           <ul className="plain-list small stack" aria-label="Тексерістер">
             <li>
-              <Badge tone={foundSame ? "supported" : "conflict"}>{foundSame ? "Иә" : "Жоқ"}</Badge> Бастапқы табылғандар тізімі
+              <Badge tone={checks.sameSearch ? "supported" : "conflict"}>{checks.sameSearch ? "Иә" : "Жоқ"}</Badge> Бастапқы табылғандар тізімі
               өзгермеген
             </li>
             <li>
-              <Badge tone={leaked.length === 0 ? "supported" : "conflict"}>{leaked.length === 0 ? "Иә" : "Жоқ"}</Badge> Алынған
-              үзінділер генераторға берілмеді{leaked.length ? `: ${leaked.join(", ")}` : ""}
+              <Badge tone={checks.leaked.length === 0 ? "supported" : "conflict"}>{checks.leaked.length === 0 ? "Иә" : "Жоқ"}</Badge> Алынған
+              үзінділер генераторға берілмеді{checks.leaked.length ? `: ${checks.leaked.join(", ")}` : ""}
             </li>
             <li>
-              <Badge tone={citedExcluded.length === 0 ? "supported" : "conflict"}>{citedExcluded.length === 0 ? "Иә" : "Жоқ"}</Badge>{" "}
+              <Badge tone={checks.citedExcluded.length === 0 ? "supported" : "conflict"}>{checks.citedExcluded.length === 0 ? "Иә" : "Жоқ"}</Badge>{" "}
               Жаңа жауап алынған үзінділерге сілтеме жасамайды
             </li>
-            <li>
-              Тұжырымдар: сақталды {kept}, өзгерді {rows.length - kept} (жалпы {rows.length})
-            </li>
           </ul>
+          <EvidenceImpact original={original.answer} excluded={excluded} revised={d.answer} />
+          <div><button type="button" className="btn" onClick={() =>
+            downloadTextFile(`dalel-trial-${stamp()}.html`, trialReport(original, d, ablation.exclude), "text/html")}>
+            <Icon name="download" /> Сынақ хаттамасын сақтау (HTML)
+          </button></div>
           <div className="two-col">
             <div className="panel stack">
               <p className="eyebrow">Бастапқы</p>

@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from .answer import AnswerService, check_mode, question_text
 from .contracts import SNAPSHOT
 from .ollama import Ollama, ServiceError, is_loopback
+from .references import article_references
 
 API = "/api/v1"
 PROJECT = Path(__file__).resolve().parent.parent
@@ -85,8 +86,10 @@ class Trials:
             return self._items[key][1:]
 
 
-def trial_wire(key, context, answer):
+def trial_wire(key, context, answer, model):
+    record = getattr(model, "generation_record", None)
     return {"trial_id": key, "found": [asdict(p) for p in context.found], "answer": asdict(answer),
+            "generation": record() if record and answer.llm_calls else None,
             "sent": [{"chunk_id": s.passage.chunk_id, "citable": s.passage.chunk_id in context.citable,
                       "units": [asdict(e) for _, e in s.units]}
                      for s in context.sources if s.passage.chunk_id in answer.retrieved]}
@@ -115,9 +118,12 @@ class WebApp:
                 rows = service.require_index().catalog(q, offset=offset, limit=limit)
                 return {"items": [asdict(r) for r in rows], "offset": offset, "limit": limit}
             if path.startswith("/articles/"):
-                key = path.removeprefix("/articles/")
-                a = service.require_index().article(key) if key and "/" not in key else None
+                key, _, detail = path.removeprefix("/articles/").partition("/")
+                index = service.require_index()
+                a = index.article(key) if key and detail in ("", "references") else None
                 if a:
+                    if detail == "references":
+                        return {"doc_id": key, "items": article_references(index, a)}
                     return asdict(a)
                 raise ServiceError("article_not_found", "Мақала табылмады.", 404)
         if method == "POST":
@@ -136,7 +142,7 @@ class WebApp:
                 context = service.context(question, "C")
                 answer = service.answer(question, "C", context=context, started=started)
                 key = self.trials.put(question, context)
-                return trial_wire(key, context, answer)
+                return trial_wire(key, context, answer, service.model)
             match = re.fullmatch(r"/trials/([a-zA-Z0-9_-]{1,64})/ablate", path)
             if match:
                 self._fields(body, {"exclude_chunk_ids"})
@@ -148,7 +154,7 @@ class WebApp:
                         or any(not isinstance(cid, str) or cid not in known for cid in excluded)):
                     raise invalid("Алынатын фрагмент бастапқы берілген контексте болуы тиіс.")
                 answer = service.answer(question, "C", context=context, excluded=set(excluded))
-                return trial_wire(key, context, answer)
+                return trial_wire(key, context, answer, service.model)
         raise ServiceError("route_not_found", "Мұндай API жолы жоқ.", 404)
 
     @staticmethod

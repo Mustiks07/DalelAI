@@ -1,5 +1,9 @@
 export function downloadJson(fileName: string, data: unknown): void {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+  downloadTextFile(fileName, JSON.stringify(data, null, 2), "application/json");
+}
+
+export function downloadTextFile(fileName: string, content: string, mime: string): void {
+  const blob = new Blob([content], { type: `${mime};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

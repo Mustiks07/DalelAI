@@ -2,6 +2,7 @@ import type {
   Answer,
   ApiErrorBody,
   Article,
+  ArticleReference,
   CatalogPage,
   Health,
   Mode,
@@ -126,6 +127,11 @@ export const api = {
 
   article: (docId: string, signal?: AbortSignal) =>
     request<Article>(`/articles/${encodeURIComponent(docId)}`, { signal }),
+
+  references: (docId: string, signal?: AbortSignal) =>
+    request<{ doc_id: string; items: ArticleReference[] }>(
+      `/articles/${encodeURIComponent(docId)}/references`, { signal },
+    ),
 
   search: (question: string, mode: Mode, limit: number, signal?: AbortSignal) =>
     request<SearchResult>("/search", post({ question, mode, limit }, signal)),

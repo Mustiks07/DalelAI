@@ -9,6 +9,7 @@ import { back, href, type Route } from "../lib/router";
 import { SourceTags } from "../components/Source";
 import { Banner, ErrorPanel } from "../components/Status";
 import { Icon } from "../components/Icon";
+import { linkedArticleText, useArticleLinks } from "../components/ArticleReferences";
 
 interface Origin {
   label: string;
@@ -48,7 +49,10 @@ export function ReaderPage({ route }: { route: Route }) {
   const docId = route.path[1] ?? "";
   const [attempt, setAttempt] = useState(0);
   const state = useArticle(docId, attempt);
-  const from = origin(route.params.get("from"));
+  const parent = route.params.get("parent");
+  const from = route.params.get("from") === "reference" && parent
+    ? { label: "Сілтеме берілген бапқа оралу", fallback: href(`/source/${parent}`, { s: route.params.get("ps"), e: route.params.get("pe") }) }
+    : origin(route.params.get("from"));
   const s = route.params.get("s");
   const e = route.params.get("e");
   const range = s !== null && e !== null ? { start: Number(s), end: Number(e) } : null;
@@ -94,6 +98,8 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
   const [split, setSplit] = useState(true);
   const markRef = useRef<HTMLElement | null>(null);
   const text = article.text ?? "";
+  const references = useArticleLinks(article);
+  const renderText = linkedArticleText(article, references.links);
   const hl: Utf16Range | null = useMemo(() => (range ? toUtf16Range(text, range) : null), [text, range?.start, range?.end]);
   const slice = range && hl ? sliceCodePoints(text, range.start, range.end) : null;
   const quoteOk = from.expectedQuote === undefined ? null : slice === from.expectedQuote;
@@ -201,6 +207,12 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
         <span className="small muted">Мәтін өзгертілмейді: тек тармақтар жаңа жолдан басталады.</span>
       </div>
 
+      {references.links.length > 0 && (
+        <p className="small muted">Мәтіндегі сілтемені басып, осы актінің тиісті бабын ашыңыз.</p>
+      )}
+      {references.failed && (
+        <p className="small">Бапаралық сілтемелер жүктелмеді. <button className="btn btn-small" onClick={references.retry}>Қайталау</button></p>
+      )}
       {text.length === 0 ? (
         <Banner tone="unverified" title="Мәтін бос">
           <p className="small">Бұл жазбаның мәтіні корпуста бос. Одан дәйексөз алынбайды.</p>
@@ -210,7 +222,7 @@ function Reader({ article, range, from }: { article: Article; range: { start: nu
           {blocks.map((b) => (
             <p key={b.from} className={`law-block law-${b.kind}`}>
               {pieces(b.from, b.to, hl, null).map((p) => {
-                const t = text.slice(p.from, p.to);
+                const t = renderText(p.from, p.to);
                 if (!p.mark) return <span key={p.from}>{t}</span>;
                 const first = firstMark;
                 firstMark = false;

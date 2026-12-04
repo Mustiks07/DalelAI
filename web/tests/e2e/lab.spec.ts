@@ -17,7 +17,7 @@ test("B/C search and answers side by side", async ({ page }) => {
   await noHorizontalOverflow(page);
 });
 
-test("C trial: exclude one and then two context chunks, found list unchanged", async ({ page }) => {
+test("C trial: exclude one and then two context chunks, found list unchanged", async ({ page }, testInfo) => {
   await page.goto("./#/lab");
   await page.getByLabel("Сұрақ мәтіні (кез келген)").fill(QUESTIONS.marriage);
   await page.getByRole("button", { name: "C сынағын бастау" }).click();
@@ -27,9 +27,27 @@ test("C trial: exclude one and then two context chunks, found list unchanged", a
   // Exclude the surname basis: the presence conclusion must stay supported.
   await page.getByRole("button", { name: "DEMO:4" }).click(); // all context chunks of that article
   await expect(page.getByRole("button", { name: "DEMO:4" })).toHaveAttribute("aria-pressed", "true");
+  const preview = page.getByRole("region", { name: "Қай тұжырымның сілтемесі алынады?" });
+  await expect(preview.locator('[data-impact="removed"]')).toHaveCount(1);
+  await expect(preview.locator('[data-impact="kept"]')).toHaveCount(1);
   await page.getByRole("button", { name: /Белгіленгендерсіз қайта жауап алу \(2\)/ }).click();
   const result = page.locator("article", { has: page.getByRole("heading", { name: "Алынғаннан кейінгі жауап" }) }).first();
   await expect(result.getByLabel("Тексерістер")).toBeVisible();
+  await expect(result.getByRole("region", { name: "Қайта жауапта қолданылған негіздер" })).toContainText("негіз жетпейтінін");
+  const download = page.waitForEvent("download");
+  await result.getByRole("button", { name: "Сынақ хаттамасын сақтау (HTML)" }).click();
+  const artifact = await download;
+  expect(artifact.suggestedFilename()).toMatch(/^dalel-trial-.+\.html$/);
+  const path = testInfo.outputPath("trial.html");
+  await artifact.saveAs(path);
+  const savedPage = await page.context().newPage();
+  const { pathToFileURL } = await import("node:url");
+  await savedPage.goto(pathToFileURL(path).href);
+  await expect(savedPage.getByRole("heading", { level: 1 })).toHaveText("Дәлел · сынақ хаттамасы");
+  await expect(savedPage.getByRole("heading", { name: "Алынғаннан кейінгі жауап" })).toBeVisible();
+  await savedPage.locator('a[href^="#full-"]').first().click();
+  await expect(savedPage.locator(":target")).toContainText("DEMO:");
+  await savedPage.close();
   const checks = result.getByRole("list", { name: "Тексерістер" });
   await expect(checks.getByText("Иә")).toHaveCount(3);
   await expect(result.locator(".panel").nth(1)).toContainText("Ішінара жауап");

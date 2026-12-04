@@ -16,6 +16,7 @@ DEFAULT_MODEL = "qwen3.5:4b-q4_K_M"
 DEFAULT_URL = "http://127.0.0.1:11434"
 NUM_CTX = 4096
 NUM_PREDICT = 384
+GENERATION_OPTIONS = {"seed": 42, "temperature": 0, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT}
 
 
 class ServiceError(Exception):
@@ -181,11 +182,14 @@ class Ollama:
         self._check_local_weights()
         return self._digest
 
+    def generation_record(self):
+        return {"model": self.model, "digest": self._digest, "options": dict(GENERATION_OPTIONS)}
+
     def generate(self, messages, *, schema=None):
         self._check_local_weights()
         data = {
             "model": self.model, "messages": messages, "stream": False, "think": False,
-            "options": {"seed": 42, "temperature": 0, "num_ctx": NUM_CTX, "num_predict": NUM_PREDICT},
+            "options": dict(GENERATION_OPTIONS),
         }
         if schema:
             data["format"] = schema
