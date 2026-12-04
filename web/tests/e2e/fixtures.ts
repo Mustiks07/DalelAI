@@ -1,6 +1,6 @@
 import { test as base, expect, type Page } from "@playwright/test";
 
-export const MOCK = "http://127.0.0.1:8079";
+export const MOCK = `http://127.0.0.1:${process.env.DALEL_TEST_API_PORT ?? 8079}`;
 
 export const QUESTIONS = {
   holiday:

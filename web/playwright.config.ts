@@ -3,8 +3,8 @@ import { defineConfig } from "@playwright/test";
 // Browser checks run the built UI (vite preview) against the explicit test double
 // in tests/mock-api. To check against the real server instead, start
 // `python -m dalel.server` and run `npm run preview` (proxy to 127.0.0.1:8070).
-const MOCK = 8079;
-const UI = 4179;
+const MOCK = Number(process.env.DALEL_TEST_API_PORT ?? 8079);
+const UI = Number(process.env.DALEL_TEST_UI_PORT ?? 4179);
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -26,12 +26,12 @@ export default defineConfig({
     {
       command: `node tests/mock-api/server.mjs --port ${MOCK}`,
       url: `http://127.0.0.1:${MOCK}/__mock/scenario`,
-      reuseExistingServer: true,
+      reuseExistingServer: process.env.DALEL_TEST_REUSE === "1",
     },
     {
       command: `npx vite preview --port ${UI} --strictPort`,
       url: `http://127.0.0.1:${UI}/`,
-      reuseExistingServer: true,
+      reuseExistingServer: process.env.DALEL_TEST_REUSE === "1",
       env: { DALEL_API_URL: `http://127.0.0.1:${MOCK}` },
     },
   ],

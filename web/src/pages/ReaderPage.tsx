@@ -41,6 +41,7 @@ function origin(from: string | null): Origin {
     return { label: "Анықтамаға оралу", fallback: href(`/case/${parts[1]}/report`, { v: parts[2] }) };
   }
   if (kind === "lab") return { label: "Зертханаға оралу", fallback: href("/lab") };
+  if (kind === "pairs") return { label: "Сұрақтар жұбына оралу", fallback: href("/lab/pairs", { id: parts[1] }) };
   if (kind === "search") return { label: "Іздеу нәтижесіне оралу", fallback: href("/catalog", { tab: "text" }) };
   return { label: "Каталогқа оралу", fallback: href("/catalog") };
 }

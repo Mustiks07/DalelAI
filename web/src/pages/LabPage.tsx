@@ -82,6 +82,7 @@ export function LabPage() {
         жергілікті серверде жасалған жаңа есептеу.
       </p>
 
+      <p><a href="#/lab/pairs">Іздеу тұрақтылығы · сұрақтар жұбын салыстыру</a></p>
       <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">
         Мереке күнгі жұмыс туралы сақталған сынақты ашу
       </a> <span className="small muted">· 4 желтоқсан 2026 · екі жауап пен дәйексөздер · офлайн</span></p>

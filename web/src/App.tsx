@@ -12,6 +12,7 @@ import { ComparePage } from "./pages/ComparePage";
 import { ReportPage } from "./pages/ReportPage";
 import { SessionPage } from "./pages/SessionPage";
 import { LabPage } from "./pages/LabPage";
+import { SearchPairsPage } from "./pages/SearchPairsPage";
 import { NotFound } from "./pages/NotFound";
 
 // A source opened from an answer or the lab belongs to that section, not to the catalog.
@@ -25,7 +26,7 @@ const NAV = [
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
-  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || sourceFrom(r) === "lab" },
+  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs"].includes(sourceFrom(r) ?? "") },
 ];
 
 function page(route: Route) {
@@ -44,6 +45,7 @@ function page(route: Route) {
     case "session":
       return <SessionPage />;
     case "lab":
+      if (route.path[1] === "pairs") return <SearchPairsPage route={route} />;
       return <LabPage />;
     default:
       return <NotFound />;
@@ -51,6 +53,7 @@ function page(route: Route) {
 }
 
 function title(route: Route): string {
+  if (route.path[0] === "lab" && route.path[1] === "pairs") return "Іздеу тұрақтылығы — Дәлел";
   const names: Record<string, string> = {
     case: "Жауап",
     source: "Бап",
