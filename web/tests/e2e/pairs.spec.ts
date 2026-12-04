@@ -43,3 +43,28 @@ test("multi-source pair shows individual coverage and the indexed passage range"
   await expect(page.getByLabel(/Салыстыратын жұп/)).toHaveValue(pair.id);
   await noHorizontalOverflow(page);
 });
+
+test("live replay sends only the question, mode and limit, and detects a changed ranking", async ({ page }) => {
+  const dataset = await (await page.request.get("./examples/search-pairs.json")).json();
+  const pair = dataset.pairs[0];
+  const calls: string[] = [];
+  await page.route("**/api/v1/search", async route => {
+    const request = route.request().postDataJSON();
+    expect(Object.keys(request).sort()).toEqual(["limit", "mode", "question"]);
+    expect(request.limit).toBe(10);
+    const key = request.question === pair.clean.question ? "clean" : "noisy";
+    expect(request.question).toBe(pair[key].question);
+    calls.push(key + request.mode);
+    const items = pair[key][request.mode].slice();
+    if (key === "noisy" && request.mode === "B") items.reverse();
+    await route.fulfill({ json: { mode: request.mode, items } });
+  });
+  await page.goto("./#/lab/pairs?id=" + pair.id);
+  await page.getByRole("button", { name: "Осы жұпты қазір қайта іздеу" }).click();
+  const status = page.locator(".pair-repeat [role=status]");
+  // An empty ranking compares equal after reversal.
+  const matched = pair.noisy.B.length > 1 ? 3 : 4;
+  await expect(status).toContainText(matched + "/4");
+  expect(calls).toEqual(["cleanB", "cleanC", "noisyB", "noisyC"]);
+  await noHorizontalOverflow(page);
+});

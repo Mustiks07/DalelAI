@@ -60,5 +60,5 @@ test("browser back from a source returns to the same conclusion", async ({ page 
   await expect(page.locator("#claim-0-1")).toBeFocused();
   await expect(page.locator("#claim-0-1")).toBeInViewport();
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен сипаттаңыз");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Заңда қалай жазылған?");
 });

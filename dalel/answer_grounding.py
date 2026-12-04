@@ -20,6 +20,26 @@ OPERATIVE = re.compile(r"\b(?:құқылы|құқығы|міндетті|тиі�
 CONDITION = re.compile(r"\b(?:егер(?:\s+де)?|тек\s+егер|если|только\s+при|provided\s+that|only\s+if|if)\s+"
                        r"([^,;.!?]{3,230})[,;]", re.I)
 MISSING_BASIS = "Берілген үзінділер сұралған қорытындыны және оған қойылған шарттарды растамайды."
+INTERROGATIVE = re.compile(r"\b(?:кім\w*|қашан|қандай|қалай|қанша\w*|неше\w*|қай\w*|нені|не|"
+                           r"ма|ме|ба|бе|па|пе|кто|где|како\w*|как|ли)\b", re.I)
+GENERIC_CONDITIONS = {"болм", "жағд", "мүмк", "туын", "шарт", "белг", "көрс", "қолд"}
+
+
+ALLOW = re.compile(r"\b(?:құқылы\b|құқығы\s+бар|рұқсат\s+етіледі|жол\s+беріледі|"
+                   r"тыйым\s+салынбайды|\w+(?:уға|уге)\s+болады)", re.I)
+PROHIBIT = re.compile(r"\b(?:құқығы\s+жоқ|тыйым\s+салынады|тыйым\s+салынған|"
+                      r"рұқсат\s+етілмейді|жол\s+берілмейді|\w+(?:уға|уге)\s+болмайды)", re.I)
+
+
+def explicitly_opposite(statement, provision):
+    first = (bool(ALLOW.search(statement)), bool(PROHIBIT.search(statement)))
+    second = (bool(ALLOW.search(provision)), bool(PROHIBIT.search(provision)))
+    return first in {(True, False), (False, True)} and second == first[::-1]
+
+
+def facets(section):
+    pieces = re.split(r"\s+(?:және|ал|сондай-ақ|и|а также)\s+|;\s*", section)
+    return pieces if len(pieces) > 1 and all(INTERROGATIVE.search(p) for p in pieces) else [section]
 
 
 def terms(text):
@@ -73,15 +93,28 @@ class EvidenceAlignment:
     def hints(self, sections):
         results = []
         for i, section in enumerate(sections, 1):
-            ranked = self.rank(section)
-            if ASK.search(section.casefold()):
-                ranked = [m for m in ranked if not missing_quantity(section, section, "", [m.evidence])]
-            results.append({"section": i, "inspect_first": [m.key for m in ranked[:2]]})
+            parts = facets(section)
+            keys = []
+            for part in parts:
+                ranked = self.rank(part)
+                if ASK.search(part.casefold()):
+                    ranked = [m for m in ranked if not missing_quantity(part, part, "", [m.evidence])]
+                keys.extend(m.key for m in ranked[:2 if len(parts) == 1 else 1])
+            results.append({"section": i, "inspect_first": list(dict.fromkeys(keys))})
         return results
 
-    def check(self, section, text, state, evidence):
+    def check(self, section, text, state, evidence, *, model_part=""):
         if not evidence or state == "conflict" or ASK.search(section.casefold()):
             return text, state, evidence
+        parts = facets(section)
+        if len(parts) > 1:
+            # Never substitute a single sentence for a multi-issue conclusion.
+            # A separated claim may use one facet only when its label localizes it.
+            label = set(terms(model_part))
+            coverage = sorted(((len(label & set(terms(p))), p) for p in parts), reverse=True)
+            if coverage[0][0] < 2 or coverage[0][0] <= coverage[1][0]:
+                return text, state, evidence
+            section = coverage[0][1]
         ranked = self.rank(section)
         best = ranked[0] if ranked else None
         cited = set(evidence)
@@ -96,26 +129,33 @@ class EvidenceAlignment:
         # authority. The stated consequence must use distinctive concepts from
         # the alternative, and the cited unit must not cover a unique query detail.
         consequence = CONDITION.sub(" ", text)
-        transferred = (set(terms(consequence)) & best_terms) - cited_terms
+        stated = set(terms(consequence))
+        transferred = (stated & best_terms) - cited_terms
         cited_only = (target_terms & cited_terms & self.rare) - best_terms
+        original_support = len(stated & cited_terms) / max(1, len(stated))
+        alternative_support = len(stated & best_terms) / max(1, len(stated))
         wrong_unit = (strong and len(evidence) == 1 and best.evidence not in cited
                       and best.score - cited_score >= 2 and not cited_only
-                      and len(transferred) >= 2 and transferred & target_terms)
+                      and len(transferred) >= 2 and bool(transferred & target_terms)
+                      and alternative_support >= original_support + 0.15)
         qualifiers = CONDITION.findall(text)
         source_terms = set(terms(section)) | cited_terms
         other_terms = {t for key, ev in self.units.items() if ev not in cited for t in self.words[key]}
         borrowed_condition = False
         for condition in qualifiers:
-            words = set(terms(condition)) - source_terms
+            words = set(terms(condition)) - source_terms - GENERIC_CONDITIONS
             if len(words) >= 2 and (words & other_terms or len(words) >= 3):
                 borrowed_condition = True
                 break
+        if (len(evidence) == 1 and strong and best.evidence in cited
+                and original_support >= 0.5 and explicitly_opposite(consequence, evidence[0].quote)):
+            return "«" + evidence[0].quote + "»", "supported", evidence
         if not wrong_unit and not borrowed_condition:
             return text, state, evidence
-        if strong:
+        if wrong_unit or (strong and best.evidence in cited):
             # Publish a directly auditable norm. Do not merely attach a better
             # citation to a paraphrase that may still contain the invented condition.
             return "«" + best.evidence.quote + "»", "supported", [best.evidence]
-        if borrowed_condition:
-            return MISSING_BASIS, "missing", []
-        return text, state, evidence
+        if borrowed_condition and len(evidence) == 1 and original_support >= 0.6 and cited_score >= 2:
+            return "«" + evidence[0].quote + "»", "supported", evidence
+        return MISSING_BASIS, "missing", []

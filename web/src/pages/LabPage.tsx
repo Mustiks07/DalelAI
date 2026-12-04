@@ -20,6 +20,9 @@ import { EXAMPLES } from "../lib/examples";
 import { formatDateTime, seconds } from "../lib/labels";
 import { downloadJson, downloadTextFile, stamp } from "../lib/download";
 import { trialReport } from "../lib/trialReport";
+import { questionLengthError } from "../lib/question";
+import { href, navigate } from "../lib/router";
+import { importReport } from "../state/session";
 import { useElapsed } from "../lib/useElapsed";
 import { AnswerSummary } from "../components/AnswerSummary";
 import { SourceTags, sourceHref } from "../components/Source";
@@ -41,6 +44,18 @@ export function LabPage() {
   );
   const ran = useLab((s) => s.ranQuestion !== "" || s.trial.state !== "idle");
   const [error, setError] = useState<string | null>(null);
+  const [sampleState, setSampleState] = useState<"idle" | "pending" | "error">("idle");
+  async function openRecordedCase() {
+    setSampleState("pending");
+    try {
+      const response = await fetch("./examples/holiday-case.json");
+      if (!response.ok) throw new Error("sample");
+      const item = importReport("holiday-case.json", await response.text());
+      navigate(href("/case/" + item.id, {v: item.version}));
+    } catch {
+      setSampleState("error");
+    }
+  }
 
   const guard = (fn: (q: string) => void) => () => {
     const q = question.trim();
@@ -48,6 +63,8 @@ export function LabPage() {
       setError("Алдымен сұрақ мәтінін енгізіңіз.");
       return;
     }
+    const tooLong = questionLengthError(q);
+    if (tooLong) { setError(tooLong); return; }
     setError(null);
     fn(q);
   };
@@ -78,14 +95,21 @@ export function LabPage() {
       </h1>
       <p className="lead">
         Кәдімгі іздеу (B) мен жақсартылған іздеуді (C) бір сұрақпен салыстырыңыз. C сынағында табылған үзінділер бекітіледі:
-        олардың біреуін не бірнешеуін алып тастап, жауаптың қалай өзгеретінін тексеріңіз. Мұндағы әр нәтиже — осы сәтте
-        жергілікті серверде жасалған жаңа есептеу.
+        олардың біреуін не бірнешеуін алып тастап, жауаптың қалай өзгеретінін тексеріңіз. Төмендегі сұрақ өрісінен
+        іске қосылған сынақтар жергілікті серверде жаңадан есептеледі.
       </p>
 
       <p><a href="#/lab/pairs">Іздеу тұрақтылығы · сұрақтар жұбын салыстыру</a></p>
-      <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">
+      <p><a href="./examples/holiday-trial-v2.html" target="_blank" rel="noopener noreferrer">
         Мереке күнгі жұмыс туралы сақталған сынақты ашу
-      </a> <span className="small muted">· 4 желтоқсан 2026 · екі жауап пен дәйексөздер · офлайн</span></p>
+      </a> <span className="small muted">· 85 және 109-бап · екі жауап пен дәйексөздер · офлайн</span></p>
+      <p><button type="button" className="link-button" disabled={sampleState === "pending"} onClick={() => void openRecordedCase()}>
+        Сақталған жауапты іс ретінде ашу
+      </button> <span className="small muted">· дәйексөзді тексеру және өтініш әзірлеу</span></p>
+      {sampleState === "error" && <p role="alert">Сақталған мысал ашылмады. Қайта көріңіз.</p>}
+      <details className="small" style={{marginBottom: "1rem"}}><summary>Алдыңғы сынақ</summary>
+        <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">Демалыс күніне қате бап көрсетілген алғашқы хаттама</a></p>
+      </details>
 
       <section className="card stack" aria-labelledby={`${id}-q-h`}>
         <h2 id={`${id}-q-h`} className="visually-hidden">

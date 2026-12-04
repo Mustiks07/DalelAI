@@ -49,6 +49,7 @@ def fingerprint(service, mode, rows):
     for file in [Path(__file__), *sources]:
         h.update(file.name.encode() + b"\0" + file.read_bytes())
     config = [SNAPSHOT, mode, service.model.model, service.model.weight_digest(),
+              getattr(service.model, "cpu_only", False), getattr(service.model, "timeout", None),
               getattr(service.index, "metadata", None), rows]
     h.update(json.dumps(config, ensure_ascii=False, sort_keys=True).encode())
     return h.hexdigest()

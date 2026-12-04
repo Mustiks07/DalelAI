@@ -5,9 +5,10 @@ import { useHealth } from "../state/health";
 import { EXAMPLES } from "../lib/examples";
 import { href, navigate } from "../lib/router";
 import { Icon } from "../components/Icon";
+import { MAX_QUESTION, questionLengthError } from "../lib/question";
+import { codePointLength } from "../lib/codepoints";
 import "./askReview.css";
 
-export const MAX_QUESTION = 4000;
 const source = { id: "K1500000414:85", start: 502, end: 676 };
 const topics = ["Мереке күнгі жұмыс", "Неке қию", "Демалыс ақысы", "Латынша сұрақ", "Дербес деректер"];
 
@@ -43,6 +44,8 @@ export function AskPage() {
   const submit = () => {
     const q = text.trim();
     if (!q) { setError("Алдымен сұрағыңызды жазыңыз."); area.current?.focus(); return; }
+    const tooLong = questionLengthError(q);
+    if (tooLong) { setError(tooLong); area.current?.focus(); return; }
     setError("");
     navigate(href("/case/" + createCase(q)));
   };
@@ -50,17 +53,18 @@ export function AskPage() {
     <div className="ask-desk">
       <section className="ask-work">
         <p className="ask-section">Қазақстан заңдары бойынша анықтама</p>
-        <h1 data-page-heading tabIndex={-1}>Заңда қалай<br/>жазылған<span>?</span></h1>
+        <h1 data-page-heading tabIndex={-1}>Заңда қалай <br/>жазылған<span>?</span></h1>
         <p className="ask-intro">Жағдайыңызды өз сөзіңізбен сипаттаңыз. Дәлел заңнан тиісті үзіндіні тауып, жауабын қай бапқа сүйеніп бергенін көрсетеді.</p>
         <form className="ask-compose" onSubmit={e => {e.preventDefault(); submit();}}>
           <label htmlFor={id}>Сіздің жағдайыңыз немесе сұрағыңыз</label>
-          <textarea id={id} ref={area} rows={3} value={text} maxLength={MAX_QUESTION}
+          <textarea id={id} ref={area} rows={3} value={text}
             aria-invalid={!!error} aria-describedby={error ? id+"-err" : undefined}
             placeholder="Мереке күні жұмыс істесем, демалыс күнін ала аламын ба?"
             onChange={e => {setText(e.target.value); if (error) setError("");}}
             onKeyDown={e => {if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {e.preventDefault(); submit();}}}/>
           {error && <p role="alert" id={id+"-err"}>{error}</p>}
-          <div className="compose-bar"><span>{text.length > 3200 ? text.length+" / "+MAX_QUESTION : "Қазақша немесе латын әрпімен"}</span>
+          <div className="compose-bar">{text ? <button type="button" className="link-button" onClick={() => {setText(""); setError(""); area.current?.focus();}}>Мәтінді өшіру</button> : <span>Қазақша немесе латын әрпімен</span>}
+            {text.length > 1450 && <span>{codePointLength(text.trim())} / {MAX_QUESTION}</span>}
             <button className="compose-go" type="submit">Жауап алу <span aria-hidden="true">→</span></button></div>
         </form>
         {modelDown && <p className="ask-note">Модель қосылғанша сұрақ бойынша табылған баптарды қарап шығуға болады.</p>}

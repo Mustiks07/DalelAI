@@ -249,9 +249,15 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False, alignment=
         try:
             if not isinstance(keys, list) or len(keys) > 8 or any(not isinstance(k, str) or k not in refs for k in keys):
                 raise ValueError("unknown evidence")
-            evidence = [refs[k] for k in dict.fromkeys(keys)]
-            if bool(evidence) != (state != "missing"):
-                raise ValueError("claim evidence")
+            if state == "missing":
+                # A cross-reference can explain why a direct ground is unavailable.
+                # It cannot support a legal assertion or an invented act in a missing answer.
+                evidence = []
+                text = missing_quantity(sections[idx - 1], part, "", []) or MISSING
+            else:
+                evidence = [refs[k] for k in dict.fromkeys(keys)]
+                if not evidence:
+                    raise ValueError("claim evidence")
             if state == "conflict" and len(evidence) < 2:
                 raise ValueError("conflict requires multiple grounds")
         except ValueError:
@@ -262,7 +268,7 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False, alignment=
             failed_evidence = True
             state, evidence, text = "missing", [], "Бұл бөлік бойынша модель келтірген негіз расталмады."
         if evidence:
-            text, state, evidence = alignment.check(sections[idx - 1], text, state, evidence)
+            text, state, evidence = alignment.check(sections[idx - 1], text, state, evidence, model_part=part)
         if evidence:
             reason = missing_quantity(sections[idx - 1], part, text, evidence)
             if reason:
