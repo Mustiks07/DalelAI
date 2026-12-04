@@ -11,7 +11,7 @@ from .claim_support import anchor_statement
 from .claim_scope import constrain_scope
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
 from .ollama import Ollama, ServiceError
-from .personal_records import record_sections, with_record_gaps
+from .personal_records import PERSONAL_RECORD_MISSING, asks_for_record_id, record_sections, with_record_gaps
 
 MAX_QUESTION = 1800
 MAX_CONTEXT_BYTES = 4800
@@ -322,6 +322,25 @@ class AnswerService:
         sources = pack_sources(self.require_index(), found, question)
         allowed = frozenset(s.passage.chunk_id for s in citation_sources(sources, question))
         return Context(found, sources, allowed)
+
+    def resident_answer(self, question, mode="C"):
+        """Resident screen only: answer an unambiguous request for a personal record number at once.
+
+        When every part of the question asks for the resident's own booking, ticket, policy or
+        application number, the statutes cannot contain it: the explanation is returned without
+        search or generation (llm_calls=0, no sources). Anything else, including a mixed question
+        with a legal part, goes through the unchanged answer path. Competition runs never use this.
+        """
+        t0 = time.monotonic()
+        question = question_text(question)
+        check_mode(mode)
+        sections = record_sections(blocks(question)) if mode != "A" else []
+        if sections and all(asks_for_record_id(part) for part in sections):
+            claims = [Claim(part, PERSONAL_RECORD_MISSING, "missing", [], section=i)
+                      for i, part in enumerate(sections, 1)]
+            return Answer(question, mode, "insufficient", "\n".join(c.text for c in claims), claims, [], [], True,
+                          round(time.monotonic() - t0, 3), 0, SNAPSHOT)
+        return self.answer(question, mode, started=t0)
 
     def answer(self, question, mode="C", *, context=None, excluded=(), started=None):
         t0 = time.monotonic() if started is None else started

@@ -1,0 +1,79 @@
+{
+  "kind": "real_http_local_index_no_model",
+  "machine": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 23 Model 160 Stepping 0, AuthenticAMD",
+  "repeats": 5,
+  "pure": [
+    {
+      "question": "Менің атым Меруерт Қанатқызы. Қонақүйдегі брондау нөмірім қандай?",
+      "http_status": 200,
+      "status": "insufficient",
+      "llm_calls": 0,
+      "citations": [],
+      "retrieved": [],
+      "abstain": true,
+      "server_latency_s": 0.0,
+      "wall_s": {
+        "min": 0.0015807000017957762,
+        "median": 0.021599100000457838,
+        "max": 0.06270370000129333
+      }
+    },
+    {
+      "question": "Менің атым Айбек Серікұлы. Әуе билетімнің нөмірі қандай?",
+      "http_status": 200,
+      "status": "insufficient",
+      "llm_calls": 0,
+      "citations": [],
+      "retrieved": [],
+      "abstain": true,
+      "server_latency_s": 0.0,
+      "wall_s": {
+        "min": 0.002182099997298792,
+        "median": 0.013334400005987845,
+        "max": 0.02765029999864055
+      }
+    },
+    {
+      "question": "Сақтандыру полисімнің нөмірі қандай?",
+      "http_status": 200,
+      "status": "insufficient",
+      "llm_calls": 0,
+      "citations": [],
+      "retrieved": [],
+      "abstain": true,
+      "server_latency_s": 0.0,
+      "wall_s": {
+        "min": 0.002287400006025564,
+        "median": 0.00305320000188658,
+        "max": 0.025778800001717173
+      }
+    },
+    {
+      "question": "Менің өтінішімнің тіркеу нөмірі қандай?",
+      "http_status": 200,
+      "status": "insufficient",
+      "llm_calls": 0,
+      "citations": [],
+      "retrieved": [],
+      "abstain": true,
+      "server_latency_s": 0.0,
+      "wall_s": {
+        "min": 0.0018861999997170642,
+        "median": 0.0023374999946099706,
+        "max": 0.011321099998895079
+      }
+    }
+  ],
+  "mixed": {
+    "question": "Брондау нөмірім қандай? Броньды тегін жоюға бола ма?",
+    "http_status": 503,
+    "body": {
+      "error": {
+        "code": "model_unavailable",
+        "message": "Жергілікті модель қолжетімсіз."
+      }
+    },
+    "meaning": "goes to generation; without a model this is a technical error, not a fast answer"
+  }
+}

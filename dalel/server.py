@@ -140,6 +140,12 @@ class WebApp:
             if path == "/answers":
                 self._fields(body, {"question", "mode"})
                 return asdict(service.answer(question_text(body.get("question")), check_mode(body.get("mode", "C"))))
+            if path == "/resident/answers":
+                # Resident screen: same Answer contract; an unambiguous personal-record request is
+                # answered without generation, everything else delegates to service.answer.
+                self._fields(body, {"question", "mode"})
+                return asdict(service.resident_answer(question_text(body.get("question")),
+                                                      check_mode(body.get("mode", "C"))))
             if path == "/search":
                 self._fields(body, {"question", "mode", "limit"})
                 mode = check_mode(body.get("mode", "C"), ("B", "C"))
