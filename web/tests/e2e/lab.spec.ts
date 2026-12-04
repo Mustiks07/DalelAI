@@ -23,6 +23,7 @@ test("C trial: exclude one and then two context chunks, found list unchanged", a
   await page.getByRole("button", { name: "C сынағын бастау" }).click();
   await expect(page.getByRole("heading", { name: /Табылғандар \(бекітілген/ })).toBeVisible();
   await expect(page.getByText("Жаңа есептеу", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Модельге берілген нақты мәтін: \d+ үзінді/).first()).toBeVisible();
 
   // Exclude the surname basis: the presence conclusion must stay supported.
   await page.getByRole("button", { name: "DEMO:4" }).click(); // all context chunks of that article
@@ -67,6 +68,22 @@ test("C trial: exclude one and then two context chunks, found list unchanged", a
   const report = page.waitForEvent("download");
   await page.getByRole("button", { name: "Есепті жүктеу (JSON)" }).click();
   expect((await report).suggestedFilename()).toMatch(/^dalel-lab-.*\.json$/);
+});
+
+test("only chunks given to the generator can be excluded; the sent units are listed", async ({ page }) => {
+  await page.goto("./#/lab");
+  // The test double finds six chunks here and gives the first five to the generator.
+  await page.getByLabel("Сұрақ мәтіні (кез келген)").fill("Ертең тіркеу. Мен келе алмаймын, некені өкілім арқылы тіркеуге бола ма?");
+  await page.getByRole("button", { name: "C сынағын бастау" }).click();
+  await expect(page.getByRole("heading", { name: "Табылғандар (бекітілген, 6)" })).toBeVisible();
+  const notGiven = page.locator("fieldset li", { hasText: "Модельге берілмеді" });
+  await expect(notGiven).toHaveCount(1);
+  await expect(notGiven.getByRole("checkbox")).toBeDisabled();
+  const sent = page.locator("details.sent-context").first();
+  await sent.locator("summary").click();
+  await expect(sent).toContainText("Модельге берілген нақты мәтін: 5 үзінді, 5 бірлік");
+  await expect(sent.getByText("Сілтеме жасауға болады").first()).toBeVisible();
+  await noHorizontalOverflow(page);
 });
 
 test("expired trial asks for a new one", async ({ page }) => {

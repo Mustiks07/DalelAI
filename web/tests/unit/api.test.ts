@@ -37,4 +37,17 @@ describe("error classification", () => {
     expect(classify(400, "unknown_chunk")).toBe("invalid");
     expect(classify(500, "internal_error")).toBe("server");
   });
+
+  it("classifies the codes dalel/server.py returns", () => {
+    expect(classify(429, "model_busy")).toBe("model");
+    expect(classify(502, "invalid_model_response")).toBe("model");
+    expect(classify(502, "incomplete_generation")).toBe("model");
+    expect(classify(504, "model_timeout")).toBe("timeout");
+    expect(classify(503, "model_unavailable")).toBe("model");
+    expect(classify(422, "context_overflow")).toBe("model");
+    expect(classify(503, "index_unavailable")).toBe("server");
+    expect(classify(400, "invalid_request")).toBe("invalid");
+    expect(classify(400, "invalid_question")).toBe("invalid");
+    expect(classify(404, "article_not_found")).toBe("not_found");
+  });
 });

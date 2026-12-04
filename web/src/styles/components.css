@@ -182,7 +182,20 @@
 
 .split {
   display: grid;
+  /* minmax(0, …): one unbroken long word in a question must wrap, not widen the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+}
+
+/* Single-column grids: a long unbroken word wraps inside instead of widening the column. */
+.field,
+.evidence-list,
+.progress-steps,
+.result-list,
+.example,
+.dialog-body,
+.report-claims {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 980px) {
@@ -198,6 +211,8 @@
 
 .two-col {
   display: grid;
+  /* minmax(0, …): long IDs and tables scroll inside their card instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 
@@ -508,7 +523,28 @@ legend {
   background: var(--unverified-bg);
 }
 
+.tag-muted {
+  border-style: dashed;
+  color: var(--ink-3);
+  background: transparent;
+}
+
 /* ---------- Law text and quotes ---------- */
+
+/* Inline verbatim law text (context units in the lab). */
+.law-quote {
+  font-family: var(--font-law);
+  quotes: "«" "»";
+}
+
+.sent-context summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sent-context[open] summary {
+  margin-bottom: var(--space-2);
+}
 
 .quote {
   font-family: var(--font-law);

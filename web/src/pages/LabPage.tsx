@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from "react";
-import type { Passage, TrialResult } from "../api/types";
+import type { Passage, SentSource, TrialResult } from "../api/types";
 import {
   ablate,
   cancelLab,
@@ -367,8 +367,9 @@ function TrialSection() {
             <div className="card stack">
               <h3 style={{ margin: 0 }}>Табылғандар (бекітілген, {found.length})</h3>
               <p className="small muted" style={{ margin: 0 }}>
-                Алып тастайтын контекст үзінділерін белгілеңіз. Бастапқы табылғандар тізімі өзгермейді; генератор белгіленген
-                үзінділерді алмайды.
+                Модельге берілген үзінділердің ішінен алып тастайтындарын белгілеңіз. Бастапқы табылғандар тізімі өзгермейді;
+                генератор белгіленген үзінділерді алмайды. Модельге берілмеген үзінділерді алып тастау жауапқа әсер етпейді,
+                сондықтан оларды белгілеу мүмкін емес.
               </p>
               {data.answer.citations.length > 0 && (
                 <div className="cluster small">
@@ -386,14 +387,23 @@ function TrialSection() {
                   {found.map((p, i) => (
                     <li key={p.chunk_id} className="result" style={{ padding: "var(--space-2) var(--space-3)" }}>
                       <label className="choice" style={{ padding: 0 }}>
-                        <input type="checkbox" checked={selected.has(p.chunk_id)} disabled={!given.has(p.chunk_id)} onChange={() => toggle(p.chunk_id)} />
+                        <input
+                          type="checkbox"
+                          checked={selected.has(p.chunk_id)}
+                          disabled={!given.has(p.chunk_id)}
+                          onChange={() => toggle(p.chunk_id)}
+                        />
                         <span>
                           <strong>
                             {i + 1}. {p.title || p.doc_id}
                           </strong>
                           <br />
                           <code>{p.chunk_id}</code>{" "}
-                          <span className="tag">{given.has(p.chunk_id) ? "Модельге берілді" : "Модельге берілмеді"}</span>{" "}
+                          {given.has(p.chunk_id) ? (
+                            <span className="tag">Модельге берілді</span>
+                          ) : (
+                            <span className="tag tag-muted">Модельге берілмеді</span>
+                          )}{" "}
                           {cited.has(p.chunk_id) && <span className="tag">Жауапта қолданылды</span>}
                         </span>
                       </label>
@@ -442,6 +452,7 @@ function TrialSection() {
               <h3 style={{ margin: 0 }}>Бастапқы жауап (толық контекст)</h3>
               <EvidenceImpact original={data.answer} excluded={selected} onSelect={setSelected} />
               <AnswerSummary answer={data.answer} from="lab" />
+              {data.sent && <SentContext sent={data.sent} />}
             </div>
           </div>
 
@@ -508,10 +519,51 @@ function AblationResult({ ablation, original, onRestart }: { ablation: Ablation;
             <div className="panel stack">
               <p className="eyebrow">Алынғаннан кейін</p>
               <AnswerSummary answer={d.answer} from="lab" />
+              {d.sent && <SentContext sent={d.sent} />}
             </div>
           </div>
         </>
       )}
     </article>
+  );
+}
+
+/** The exact units the server reports as given to the generator (`sent`). */
+function SentContext({ sent }: { sent: SentSource[] }) {
+  const units = sent.reduce((n, s) => n + s.units.length, 0);
+  return (
+    <details className="small sent-context">
+      <summary>
+        Модельге берілген нақты мәтін: {sent.length} үзінді, {units} бірлік
+      </summary>
+      {sent.length === 0 ? (
+        <p className="muted">Модельге ешбір үзінді берілмеді.</p>
+      ) : (
+        <ol className="plain-list stack">
+          {sent.map((s) => (
+            <li key={s.chunk_id} className="stack" style={{ gap: "var(--space-1)" }}>
+              <p style={{ margin: 0 }}>
+                <code>{s.chunk_id}</code>{" "}
+                <span className={`tag${s.citable ? "" : " tag-muted"}`}>
+                  {s.citable ? "Сілтеме жасауға болады" : "Тек мәнмәтін ретінде"}
+                </span>
+              </p>
+              <ul className="plain-list stack" style={{ gap: "var(--space-1)" }}>
+                {s.units.map((u) => (
+                  <li key={`${u.start}-${u.end}`}>
+                    <q className="law-quote" lang="kk">
+                      {u.quote}
+                    </q>{" "}
+                    <a href={sourceHref({ docId: u.doc_id, start: u.start, end: u.end, from: "lab" })}>
+                      [{u.start}, {u.end})
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      )}
+    </details>
   );
 }

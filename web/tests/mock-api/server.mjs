@@ -22,7 +22,10 @@ const DEFAULT_SCENARIO = {
   serverDown: false, // every /api route answers 502 without the JSON error body
   answerDelayMs: 400,
   searchDelayMs: 50,
-  answerError: null, // "timeout" | "server" | "bad_json"
+  // Codes as dalel/server.py returns them: "timeout" 504 model_timeout, "busy" 429 model_busy,
+  // "invalid_model" 502 invalid_model_response, "overflow" 422 context_overflow;
+  // "server" 500 and "bad_json" are generic failures.
+  answerError: null,
   trialTtlMs: 10 * 60 * 1000,
   healthShape: "flag", // "flag": model_ready boolean; "status": only status string
 };
@@ -222,10 +225,24 @@ async function readJson(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+const MAX_QUESTION = 1800;
+const badQuestion = (q) => typeof q !== "string" || !q.trim() || [...q].length > MAX_QUESTION;
+
+// Like dalel/server.py trial_wire: the exact units given to the generator.
+const sentOf = (context) =>
+  context.map((p) => ({
+    chunk_id: p.chunk_id,
+    citable: true,
+    units: [{ doc_id: p.doc_id, chunk_id: p.chunk_id, start: p.start, end: p.end, quote: p.text }],
+  }));
+
 async function generationGuard(res) {
   await sleep(scenario.answerDelayMs);
   if (scenario.model === "down") return fail(res, 503, "model_unavailable", "Модель қолжетімсіз."), false;
-  if (scenario.answerError === "timeout") return fail(res, 504, "generation_timeout", "Модель уақытында жауап бермеді."), false;
+  if (scenario.answerError === "timeout") return fail(res, 504, "model_timeout", "Модель жауабының уақыты аяқталды."), false;
+  if (scenario.answerError === "busy") return fail(res, 429, "model_busy", "Модель бос емес. Қайта көріңіз."), false;
+  if (scenario.answerError === "invalid_model") return fail(res, 502, "invalid_model_response", "Модель жауабы тексеруден өтпеді."), false;
+  if (scenario.answerError === "overflow") return fail(res, 422, "context_overflow", "Табылған үзінділер модель контекстіне сыймады."), false;
   if (scenario.answerError === "server") return fail(res, 500, "internal_error", "Ішкі қате."), false;
   return true;
 }
@@ -281,14 +298,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && route === "/search") {
       const { question, mode = "C", limit = 10 } = await readJson(req);
-      if (typeof question !== "string" || !question.trim()) return fail(res, 400, "invalid_question", "Сұрақ бос.");
+      if (badQuestion(question)) return fail(res, 400, "invalid_question", "Сұрақ 1–1800 таңба болуы тиіс.");
       if (mode !== "B" && mode !== "C") return fail(res, 400, "invalid_mode", "B немесе C.");
       await sleep(scenario.searchDelayMs);
       return send(res, 200, { mode, items: found(question, mode, Math.min(50, limit)) });
     }
     if (req.method === "POST" && route === "/answers") {
       const { question, mode = "C" } = await readJson(req);
-      if (typeof question !== "string" || !question.trim()) return fail(res, 400, "invalid_question", "Сұрақ бос.");
+      if (badQuestion(question)) return fail(res, 400, "invalid_question", "Сұрақ 1–1800 таңба болуы тиіс.");
       if (!(await generationGuard(res))) return;
       if (scenario.answerError === "bad_json") {
         res.writeHead(200, { "Content-Type": "application/json" });
@@ -298,13 +315,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === "POST" && route === "/trials") {
       const { question } = await readJson(req);
-      if (typeof question !== "string" || !question.trim()) return fail(res, 400, "invalid_question", "Сұрақ бос.");
+      if (badQuestion(question)) return fail(res, 400, "invalid_question", "Сұрақ 1–1800 таңба болуы тиіс.");
       const fixed = found(question, "C", 6);
       if (!(await generationGuard(res))) return;
       const trialId = randomUUID();
-      const ans = answer(question, "C", fixed.slice(0, 5));
-      trials.set(trialId, { question, found: fixed, created: Date.now() });
-      return send(res, 200, { trial_id: trialId, found: fixed, answer: ans });
+      const context = fixed.slice(0, 5);
+      const ans = answer(question, "C", context);
+      trials.set(trialId, { question, found: fixed, context, created: Date.now() });
+      return send(res, 200, { trial_id: trialId, found: fixed, answer: ans, sent: sentOf(context) });
     }
     const m = /^\/trials\/([^/]+)\/ablate$/.exec(route);
     if (req.method === "POST" && m) {
@@ -314,14 +332,25 @@ const server = http.createServer(async (req, res) => {
         return fail(res, 410, "trial_expired", "Сынақтың мерзімі өтті. Жаңа сынақ құрыңыз.");
       }
       const { exclude_chunk_ids: exclude } = await readJson(req);
-      if (!Array.isArray(exclude) || exclude.length === 0) return fail(res, 400, "invalid_exclude", "Алып тасталатын ID керек.");
-      const known = new Set(trial.found.map((p) => p.chunk_id));
-      const unknown = exclude.filter((x) => !known.has(x));
-      if (unknown.length) return fail(res, 400, "unknown_chunk", `Белгісіз ID: ${unknown.join(", ")}`);
-      if (!(await generationGuard(res))) return;
+      // As in dalel/server.py: only chunks of the original context may be excluded.
+      const known = new Set(trial.context.map((p) => p.chunk_id));
+      if (!Array.isArray(exclude) || exclude.length === 0 || exclude.length > 50 || exclude.some((x) => !known.has(x)))
+        return fail(res, 400, "invalid_request", "Алынатын фрагмент бастапқы берілген контексте болуы тиіс.");
       const drop = new Set(exclude);
-      const context = trial.found.slice(0, 5).filter((p) => !drop.has(p.chunk_id));
-      return send(res, 200, { trial_id: m[1], found: trial.found, answer: answer(trial.question, "C", context) });
+      const context = trial.context.filter((p) => !drop.has(p.chunk_id));
+      if (context.length === 0) {
+        // Nothing left to send: the real service answers without calling the model.
+        const parts = trial.question.match(/[^?？]+[?？]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [trial.question];
+        const empty = {
+          question: trial.question, mode: "C", status: "insufficient",
+          answer: parts.map(() => "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.").join("\n"),
+          claims: parts.map((part) => ({ part, text: "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.", status: "missing", evidence: [] })),
+          retrieved: [], citations: [], abstain: true, latency_s: 0.01, llm_calls: 0, snapshot: SNAPSHOT,
+        };
+        return send(res, 200, { trial_id: m[1], found: trial.found, answer: empty, sent: [] });
+      }
+      if (!(await generationGuard(res))) return;
+      return send(res, 200, { trial_id: m[1], found: trial.found, answer: answer(trial.question, "C", context), sent: sentOf(context) });
     }
     return fail(res, 404, "not_found", "Маршрут жоқ.");
   } catch (e) {

@@ -49,6 +49,34 @@ test("timeout and malformed answers are technical errors", async ({ page }) => {
   await expect(page.locator('[data-error-kind="server"]')).toContainText("bad_json");
 });
 
+test("busy model, unverifiable model output and context overflow are technical errors", async ({ page }) => {
+  await scenario(page, { answerError: "busy", answerDelayMs: 50 });
+  await ask(page, QUESTIONS.holiday);
+  const err = page.locator('[data-error-kind="model"]');
+  await expect(err).toContainText("Техникалық қате · Модель бос емес");
+  await expect(err).toContainText("HTTP 429");
+  // Found passages stay available while generation fails.
+  await expect(page.getByRole("list", { name: "Табылған үзінділер тізімі" }).locator("li").first()).toBeVisible();
+  await scenario(page, { answerError: "invalid_model" });
+  await page.getByRole("button", { name: "Жауапты қайталау" }).click();
+  await expect(err).toContainText("Модель жауабы тексеруден өтпеді");
+  await expect(page.getByText("Негіз жеткіліксіз")).toHaveCount(0); // never shown as a legal outcome
+  await scenario(page, { answerError: "overflow" });
+  await page.getByRole("button", { name: "Жауапты қайталау" }).click();
+  await expect(err).toContainText("Үзінділер модельге сыймады");
+  await scenario(page, { answerError: null });
+  await page.getByRole("button", { name: "Жауапты қайталау" }).click();
+  await expect(page.getByText("Толық жауап").first()).toBeVisible();
+});
+
+test("question longer than the server limit cannot be typed", async ({ page }) => {
+  await page.goto("./");
+  const area = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
+  await area.fill("ә".repeat(1900));
+  expect((await area.inputValue()).length).toBe(1800);
+  await expect(page.getByText("1800 / 1800 таңба.")).toBeVisible();
+});
+
 test("server unreachable is shown as such", async ({ page }) => {
   await scenario(page, { serverDown: true });
   await page.goto("./");
