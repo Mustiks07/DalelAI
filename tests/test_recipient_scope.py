@@ -53,6 +53,15 @@ class RecipientScopeTests(unittest.TestCase):
                 if archived:
                     self.assertIn("Күшін жойған", out.text)
 
+    def test_a_shared_rule_for_a_general_and_a_limited_group_within_one_quote(self):
+        q = "Билетімді ауыстыра аламын ба?"
+        quotes = ("Жолаушының билеті мектепте ауыстырылады. Кәмелетке толмаған оқушының билеті де мектепте ауыстырылады.",
+                  "Кәмелетке толмаған оқушының билеті де, кез келген жолаушының билеті де мектепте ауыстырылады.")
+        for quote in quotes:
+            with self.subTest(quote=quote):
+                out, src = self.parse(q, quote)
+                self.assertEqual((out.status, out.text, out.evidence), ("supported", quote, [src.units[0][1]]))
+
     def test_a_general_authority_alongside_the_restriction_is_preserved(self):
         general = source("a", "Жолаушының билеті мектепте ауыстырылады.")
         scoped = source("b", "Кәмелетке толмаған оқушының билеті мектепте ауыстырылады.")
