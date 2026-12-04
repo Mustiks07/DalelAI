@@ -1,0 +1,204 @@
+{
+  "known_cases": [
+    {
+      "id": "holiday-rest",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "Жұмыс істеген мереке немесе демалыс күніне жұмыскердің қалауы бойынша басқа демалыс күні беріледі."
+        },
+        {
+          "section": 2,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "marriage-fabrication",
+      "expected_accept": false,
+      "action": "missing",
+      "claims": [
+        {
+          "section": 1,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        },
+        {
+          "section": 2,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "d057-with-exception",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "«Несие беруші құқықтарының басқа адамға ауысуы үшін, егер заңдарда немесе шартта өзгеше көзделмесе, борышқордың келісімі талап етілмейді.»"
+        }
+      ]
+    },
+    {
+      "id": "marriage-wrong-subject",
+      "expected_accept": false,
+      "action": "missing",
+      "claims": [
+        {
+          "section": 1,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        },
+        {
+          "section": 2,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "holiday-pay",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        },
+        {
+          "section": 2,
+          "status": "supported",
+          "text": "Ақы төленетін жағдайда жұмыскердің күндік немесе сағаттық мөлшерлемесіне сәйкес бір жарым еседен төмен болмайтын мөлшерде төленеді."
+        }
+      ]
+    },
+    {
+      "id": "d057-unqualified",
+      "expected_accept": false,
+      "action": "reworded",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "«Несие беруші құқықтарының басқа адамға ауысуы үшін, егер заңдарда немесе шартта өзгеше көзделмесе, борышқордың келісімі талап етілмейді.»"
+        }
+      ]
+    },
+    {
+      "id": "marriage-presence",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "Екеуміз де келуіміз керек."
+        },
+        {
+          "section": 2,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "holiday-cited-wrong-law",
+      "expected_accept": false,
+      "action": "missing",
+      "claims": [
+        {
+          "section": 1,
+          "status": "missing",
+          "text": "Берілген үзінділер сұралған қорытындыны және оған қойылған шарттарды растамайды."
+        },
+        {
+          "section": 2,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "marriage-surname",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "Ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қала алады."
+        },
+        {
+          "section": 2,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "d057-third-party",
+      "expected_accept": false,
+      "action": "missing",
+      "claims": [
+        {
+          "section": 1,
+          "status": "missing",
+          "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз."
+        }
+      ]
+    },
+    {
+      "id": "d057-payment-to-old-creditor",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "Бастапқы несие берушіге міндеттемені орындағаны тиісті несие берушіге орындағаны болып танылады."
+        }
+      ]
+    },
+    {
+      "id": "negation-kept",
+      "expected_accept": true,
+      "action": "kept",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "Кезекшілік кезінде бөтен бөлмеге кіруге тыйым салынады."
+        }
+      ]
+    },
+    {
+      "id": "negation-reversed",
+      "expected_accept": false,
+      "action": "reworded",
+      "claims": [
+        {
+          "section": 1,
+          "status": "supported",
+          "text": "«Кезекшілік кезінде бөтен бөлмеге кіруге тыйым салынады.»"
+        }
+      ]
+    }
+  ],
+  "reference_preservation": {
+    "clean": 61,
+    "eligible_probes": 45,
+    "kept": 44,
+    "reworded": [],
+    "missing": [
+      "D-021"
+    ]
+  }
+}

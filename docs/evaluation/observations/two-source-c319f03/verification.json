@@ -1,0 +1,260 @@
+{
+  "holiday": {
+    "full": {
+      "file": "holiday/full.json",
+      "sha256": "2c04d3c6da6cb3fd3b196fea15c93d92db16f3da85fa8d4c914c994368221488",
+      "top5": [
+        "K1500000414:85",
+        "K030000442_:62",
+        "K070000251_:1",
+        "K1500000414:109",
+        "K070000251_:122"
+      ],
+      "sent": [
+        "K1500000414:85#0",
+        "K030000442_:62#4",
+        "K1500000414:109#0",
+        "K070000251_:122#0"
+      ],
+      "removed": [],
+      "status": "complete",
+      "latency_s": 91.703,
+      "llm_calls": 1,
+      "parts": [
+        {
+          "part": "choice",
+          "ref_doc_id": "K1500000414:85",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": true,
+          "missing_in_expected_section": false
+        },
+        {
+          "part": "minimum",
+          "ref_doc_id": "K1500000414:109",
+          "basis_sent": true,
+          "cited_in_sections": [
+            2
+          ],
+          "expected_section_with_citation": true,
+          "missing_in_expected_section": false
+        }
+      ]
+    },
+    "reduced": {
+      "file": "holiday/reduced.json",
+      "sha256": "6d4adf862dd4df44e8739b5d1383629753b6a4ed720e1b66d1a2da485b082b2b",
+      "top5": [
+        "K1500000414:85",
+        "K030000442_:62",
+        "K070000251_:1",
+        "K1500000414:109",
+        "K070000251_:122"
+      ],
+      "sent": [
+        "K1500000414:85#0",
+        "K030000442_:62#4",
+        "K070000251_:122#0"
+      ],
+      "removed": [
+        "K1500000414:109#0"
+      ],
+      "status": "partial",
+      "latency_s": 81.11,
+      "llm_calls": 1,
+      "parts": [
+        {
+          "part": "choice",
+          "ref_doc_id": "K1500000414:85",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": true,
+          "missing_in_expected_section": false
+        },
+        {
+          "part": "minimum",
+          "ref_doc_id": "K1500000414:109",
+          "basis_sent": false,
+          "cited_in_sections": [],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": true
+        }
+      ]
+    },
+    "reverse": {
+      "file": "holiday/reverse.json",
+      "sha256": "161360122521651d36d7fe90d45f1731822530550ae81039c0561e827bdfed2d",
+      "top5": [
+        "K1500000414:85",
+        "K030000442_:62",
+        "K070000251_:1",
+        "K1500000414:109",
+        "K070000251_:122"
+      ],
+      "sent": [
+        "K030000442_:62#4",
+        "K1500000414:109#0",
+        "K070000251_:122#0"
+      ],
+      "removed": [
+        "K1500000414:85#0"
+      ],
+      "status": "partial",
+      "latency_s": 186.766,
+      "llm_calls": 2,
+      "parts": [
+        {
+          "part": "choice",
+          "ref_doc_id": "K1500000414:85",
+          "basis_sent": false,
+          "cited_in_sections": [],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": true
+        },
+        {
+          "part": "minimum",
+          "ref_doc_id": "K1500000414:109",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": false
+        }
+      ]
+    }
+  },
+  "marriage": {
+    "full": {
+      "file": "marriage/full.json",
+      "sha256": "b983e3667a695d4833a6383781ac6acd9c02bf1569e04efbf5844429b5c56587",
+      "top5": [
+        "K1100000518:31",
+        "K1100000518:13",
+        "K1100000518:247",
+        "K1100000518:240",
+        "K1100000518:246"
+      ],
+      "sent": [
+        "K1100000518:31#0",
+        "K1100000518:13#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "removed": [],
+      "status": "complete",
+      "latency_s": 86.328,
+      "llm_calls": 1,
+      "parts": [
+        {
+          "part": "presence",
+          "ref_doc_id": "K1100000518:13",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": true,
+          "missing_in_expected_section": false
+        },
+        {
+          "part": "surname",
+          "ref_doc_id": "K1100000518:31",
+          "basis_sent": true,
+          "cited_in_sections": [
+            2
+          ],
+          "expected_section_with_citation": true,
+          "missing_in_expected_section": false
+        }
+      ]
+    },
+    "reduced": {
+      "file": "marriage/reduced.json",
+      "sha256": "97b5905c5086f8b28ccd695dad238d811b7ff4692682357cec2736d57b9fa692",
+      "top5": [
+        "K1100000518:31",
+        "K1100000518:13",
+        "K1100000518:247",
+        "K1100000518:240",
+        "K1100000518:246"
+      ],
+      "sent": [
+        "K1100000518:13#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "removed": [
+        "K1100000518:31#0"
+      ],
+      "status": "partial",
+      "latency_s": 84.516,
+      "llm_calls": 1,
+      "parts": [
+        {
+          "part": "presence",
+          "ref_doc_id": "K1100000518:13",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": true,
+          "missing_in_expected_section": false
+        },
+        {
+          "part": "surname",
+          "ref_doc_id": "K1100000518:31",
+          "basis_sent": false,
+          "cited_in_sections": [],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": true
+        }
+      ]
+    },
+    "reverse": {
+      "file": "marriage/reverse.json",
+      "sha256": "037a03506dd46ab13f0e78a463dc26b26a227e273e633e48e60c68fc8d197eea",
+      "top5": [
+        "K1100000518:31",
+        "K1100000518:13",
+        "K1100000518:247",
+        "K1100000518:240",
+        "K1100000518:246"
+      ],
+      "sent": [
+        "K1100000518:31#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "removed": [
+        "K1100000518:13#0"
+      ],
+      "status": "complete",
+      "latency_s": 101.703,
+      "llm_calls": 1,
+      "parts": [
+        {
+          "part": "presence",
+          "ref_doc_id": "K1100000518:13",
+          "basis_sent": false,
+          "cited_in_sections": [],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": false
+        },
+        {
+          "part": "surname",
+          "ref_doc_id": "K1100000518:31",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": false
+        }
+      ]
+    }
+  }
+}
