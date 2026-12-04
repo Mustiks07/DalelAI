@@ -1,0 +1,66 @@
+body:has(.ask-review) { background: var(--surface); }
+body:has(.ask-review) .site-header::after { display: none; }
+body:has(.ask-review) .header-inner { min-height: 5rem; }
+body:has(.ask-review) .brand-tag { display: none; }
+body:has(.ask-review) .brand-name { font-family: var(--font-ui); font-weight: 700; letter-spacing: -.065em; }
+body:has(.ask-review) .main-nav a[aria-current] { background: transparent; border-radius: 0; border-bottom: 2px solid var(--brand); }
+.ask-review { max-width: 74rem; margin: auto; padding: clamp(2.3rem,5.3vw,5.25rem) clamp(1.15rem,3.5vw,3rem) 3rem; }
+.ask-desk { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.88fr); align-items: center; gap: clamp(2.7rem,5vw,5.3rem); }
+.ask-work { min-width: 0; }
+.ask-section { display: flex; align-items: center; gap: .65rem; margin: 0 0 1.4rem; color: var(--brand); font-size: .88rem; font-weight: 600; }
+.ask-section::before { content: ""; width: 1.9rem; height: 2px; background: currentColor; }
+.ask-review h1 { font-family: var(--font-ui); margin: 0 0 1rem; font-weight: 600; font-size: clamp(3rem,6.4vw,5.9rem); line-height: 1.01; letter-spacing: -.05em; word-spacing: .025em; }
+.ask-review h1 span { color: var(--brand); }
+.ask-intro { max-width: 33rem; margin-bottom: 1.45rem; font-size: clamp(1rem,1.35vw,1.15rem); line-height: 1.55; color: var(--ink-2); }
+.ask-compose { border: 1px solid var(--line-strong); border-radius: 12px; padding: .85rem 1rem .7rem; background: var(--surface); }
+.ask-compose:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ask-compose label { font-size: .85rem; font-weight: 600; }
+.ask-compose textarea { display: block; width: 100%; border: 0; background: transparent; color: var(--ink); margin: .3rem 0; padding: .15rem 0; font: inherit; line-height: 1.4; resize: vertical; min-height: 4rem; }
+.ask-compose textarea:focus-visible { outline: none; }
+.ask-compose textarea::placeholder { color: var(--ink-3); }
+.compose-bar { display: flex; gap: .5rem; align-items: center; justify-content: space-between; }
+.compose-bar > span, .ask-note { font-size: .77rem; color: var(--ink-3); }
+.compose-go { display: inline-flex; align-items: center; gap: 1.1rem; min-height: 2.8rem; padding: .5rem .9rem; background: var(--brand); color: var(--brand-ink); border: 0; border-radius: 6px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.compose-go:hover { background: var(--brand-strong); }
+.ask-compose [role=alert] { color: var(--error-ink); font-size: .875rem; }
+.ask-note { margin: .4rem 0 0; }
+.ask-topics { display: flex; flex-wrap: wrap; gap: .3rem .85rem; align-items: baseline; margin-top: 1rem; }
+.ask-topics h2 { flex-basis: 100%; font-size: .8rem; margin: 0 0 .1rem; color: var(--ink-3); }
+.ask-topics button { background: transparent; color: var(--brand); border: 0; text-align: left; padding: .12rem 0; cursor: pointer; font-size: .85rem; border-bottom: 1px dotted var(--line-strong); }
+.source-study { position: relative; min-width: 0; isolation: isolate; overflow: hidden; background: #0c423e; border: 1px solid #174c45; border-radius: 4px; color: #f6f0df; padding: clamp(1.25rem,3vw,2.4rem) clamp(1rem,2.25vw,2rem) 1.2rem; box-shadow: -.5rem .55rem 0 #d5d8c7; }
+.source-study::before { position: absolute; z-index: -1; content: ""; inset: 0 auto 0 .75rem; width: 2px; border-inline: 1px solid #35615a; }
+.study-cover { text-transform: uppercase; letter-spacing: .16em; line-height: 1.5; font-weight: 600; font-size: .7rem; color: #c9d8c7; margin-left: .4rem; }
+.study-sheet { position: relative; z-index: 0; margin: 1.45rem 0 1.25rem; padding: clamp(1.15rem,2.5vw,2.1rem); background: #f7f3e6; color: #222b27; border-radius: 1px; box-shadow: 3px 4px 0 -1px #d3cfbb, 6px 7px 0 -2px #aea995; transform: rotate(-1.1deg); }
+.study-kicker { font-size: .7rem; color: #58615a; padding-bottom: .7rem; margin-bottom: .9rem; border-bottom: 1px solid #c8c7b9; }
+.study-sheet h2 { font-family: var(--font-law); font-size: clamp(1.2rem,2.05vw,1.75rem); line-height: 1.14; letter-spacing: -.025em; margin-bottom: 1.1rem; }
+.study-sheet blockquote { font-family: var(--font-law); font-size: clamp(1rem,1.4vw,1.22rem); line-height: 1.6; margin: 0 0 1.1rem; }
+.study-sheet mark { color: #1f3027; background: #f0d784; padding-inline: .07em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.study-sheet a { display: inline-flex; align-items: center; gap: .6rem; font-size: .82rem; font-weight: 600; color: #0c5047; text-underline-offset: .2em; }
+.study-foot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .25rem; margin-inline: .35rem; font: .7rem var(--font-ui); color: #d7e0d3; }
+.study-foot code { color: inherit; font-size: .75rem; background: transparent; }
+.ask-index { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: clamp(2.1rem,5vw,4.5rem); }
+.ask-index a { display: grid; grid-template-columns: 1fr auto; gap: .35rem 1rem; align-items: baseline; text-decoration: none; border-top: 1px solid var(--line-strong); padding-top: 1rem; color: var(--ink); }
+.ask-index a:hover span { text-decoration: underline; }
+.ask-index span { display: flex; gap: .65rem; align-items: center; font-size: 1.06rem; font-weight: 600; }
+.ask-index svg { color: var(--brand); }
+.ask-index small { grid-column: 1; margin-left: 2rem; color: var(--ink-3); }
+.ask-index b { grid-area: 1/2; color: var(--brand); }
+.ask-history { margin-top: 2rem; }
+@media (max-width: 50rem) {
+  .ask-desk { grid-template-columns: 1fr; gap: 2rem; }
+  .ask-work { max-width: 40rem; }
+  .source-study { max-width: 35rem; }
+  .study-sheet { margin: 1.15rem 0; }
+}
+@media (max-width: 36rem) {
+  body:has(.ask-review) .header-inner { display: grid; grid-template-columns: auto minmax(0,1fr); gap: .2rem .35rem; align-items: center; }
+  body:has(.ask-review) .header-tools { grid-column: 2; grid-row: 1; justify-content: end; }
+  body:has(.ask-review) .main-nav { grid-column: 1/-1; grid-row: 2; }
+  body:has(.ask-review) .theme-select { max-width: 7rem; }
+  .ask-index { grid-template-columns: 1fr; gap: 1.1rem; }
+  .ask-review { padding-top: 1.6rem; }
+  .ask-review h1 { font-size: 3.45rem; }
+  .ask-section { margin-bottom: .9rem; }
+  .ask-intro { margin-bottom: 1rem; }
+  .compose-go { gap: .65rem; }
+}
