@@ -21,7 +21,7 @@
 Требуется Python 3.11+ с SQLite FTS5. Первая команда загрузки корпуса требует интернет. Следующие запросы к API выполняются на компьютере жюри.
 
 ```shell
-git clone --branch progress-2026-12-04.1 --depth 1 https://github.com/Mustiks07/DalelAI.git
+git clone --branch progress-2026-12-04.2 --depth 1 https://github.com/Mustiks07/DalelAI.git
 cd DalelAI
 python -m dalel.prepare --output data
 python -m dalel.retrieval --corpus data/corpus.jsonl --index data/search.sqlite3
