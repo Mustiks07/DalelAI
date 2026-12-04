@@ -214,31 +214,113 @@ export function buildReportFile(c: CaseRecord, version: number, articles: Record
 
 export class ReportFileError extends Error {}
 
+type JsonObject = Record<string, unknown>;
+
+function isObject(value: unknown): value is JsonObject {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function stringFields(value: JsonObject, ...keys: string[]): boolean {
+  return keys.every((key) => typeof value[key] === "string");
+}
+
+function nonnegativeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function stringList(value: unknown): boolean {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function sourceMetadata(value: JsonObject): boolean {
+  return typeof value.act_status === "string" && typeof value.repealed_article === "boolean"
+    && (value.valid_from === null || typeof value.valid_from === "string")
+    && (value.valid_until === null || typeof value.valid_until === "string");
+}
+
+function isArticleSummary(value: unknown): value is ArticleSummary {
+  return isObject(value) && stringFields(value, "doc_id", "act_id", "act_title_ru", "article", "title")
+    && sourceMetadata(value);
+}
+
+function isSpan(value: JsonObject): boolean {
+  return stringFields(value, "doc_id", "chunk_id") && nonnegativeInteger(value.start)
+    && nonnegativeInteger(value.end) && value.end > value.start;
+}
+
+function isPassage(value: unknown): boolean {
+  return isObject(value) && isSpan(value) && stringFields(value, "text", "title")
+    && sourceMetadata(value) && Number.isFinite(value.score);
+}
+
+function isClaim(value: unknown): boolean {
+  // Import checks structure. The reader compares the saved quote and offsets with the corpus.
+  return isObject(value) && stringFields(value, "part", "text")
+    && ["supported", "missing", "conditional", "conflict", "unverified"].some((s) => s === value.status)
+    && (value.section == null || nonnegativeInteger(value.section))
+    && Array.isArray(value.evidence)
+    && value.evidence.every((ev) => isObject(ev) && isSpan(ev) && typeof ev.quote === "string");
+}
+
+function isSavedAnswer(value: unknown): boolean {
+  return isObject(value) && stringFields(value, "question", "answer", "snapshot")
+    && ["A", "B", "C"].some((mode) => mode === value.mode)
+    && ["complete", "partial", "insufficient", "unverified"].some((s) => s === value.status)
+    && typeof value.abstain === "boolean" && Number.isFinite(value.latency_s) && nonnegativeInteger(value.llm_calls)
+    && stringList(value.retrieved) && stringList(value.citations)
+    && Array.isArray(value.claims) && value.claims.every(isClaim);
+}
+
+function optionalSlotError(value: unknown): boolean {
+  return value === undefined || (isObject(value) && stringFields(value, "code", "message")
+    && nonnegativeInteger(value.status)
+    && ["network", "aborted", "not_found", "model", "timeout", "expired", "invalid", "server"].some((k) => k === value.kind));
+}
+
+function isSavedVersion(value: unknown): value is CaseVersion {
+  if (!isObject(value) || !nonnegativeInteger(value.index) || !stringFields(value, "question", "createdAt")
+      || !(value.basedOn === null || nonnegativeInteger(value.basedOn))) return false;
+  const { search, answer } = value;
+  // Export writes only completed answers, and reduces unfinished searches to an idle slot.
+  return isObject(search) && (search.state === "done" || search.state === "idle")
+    && Array.isArray(search.items) && search.items.every(isPassage) && optionalSlotError(search.error)
+    && isObject(answer) && answer.state === "done" && isSavedAnswer(answer.data) && optionalSlotError(answer.error)
+    && (answer.startedAt === undefined || Number.isFinite(answer.startedAt))
+    && (answer.finishedAt === undefined || Number.isFinite(answer.finishedAt));
+}
+
 export function importReport(fileName: string, text: string): { id: string; version: number } {
-  let data: SavedReport;
+  let data: unknown;
   try {
-    data = JSON.parse(text) as SavedReport;
+    data = JSON.parse(text);
   } catch {
     throw new ReportFileError("json");
   }
-  if (!data || data.format !== REPORT_FORMAT || !Array.isArray(data.case?.versions) || !data.case.versions.length) {
+  if (!isObject(data) || data.format !== REPORT_FORMAT || typeof data.savedAt !== "string"
+      || !(data.version == null || nonnegativeInteger(data.version))
+      || !isObject(data.case) || !(data.case.createdAt == null || typeof data.case.createdAt === "string")
+      || !Array.isArray(data.case.versions) || !data.case.versions.length || !data.case.versions.every(isSavedVersion)) {
     throw new ReportFileError("format");
   }
-  for (const v of data.case.versions) {
-    const a = v.answer?.data;
-    if (typeof v.question !== "string" || !a || !Array.isArray(a.claims) || typeof a.snapshot !== "string") {
-      throw new ReportFileError("format");
+  const versions = data.case.versions;
+  const articles: Record<string, ArticleSummary> = Object.create(null);
+  if (data.articles != null) {
+    if (!isObject(data.articles)) throw new ReportFileError("format");
+    for (const [docId, meta] of Object.entries(data.articles)) {
+      if (!isArticleSummary(meta) || meta.doc_id !== docId) throw new ReportFileError("format");
+      articles[docId] = meta;
     }
   }
+  if (new Set(versions.map((v) => v.index)).size !== versions.length) throw new ReportFileError("format");
   const id = newId();
   const record: CaseRecord = {
     id,
     createdAt: data.case.createdAt ?? data.savedAt,
-    versions: data.case.versions,
+    versions,
     imported: { fileName, importedAt: new Date().toISOString(), savedAt: data.savedAt },
-    articles: data.articles ?? {},
+    articles,
   };
   session.set((s) => ({ cases: [record, ...s.cases] }));
-  const version = data.case.versions.some((v) => v.index === data.version) ? data.version : data.case.versions[0]!.index;
+  const version = versions.find((v) => v.index === data.version)?.index ?? versions[0]!.index;
   return { id, version };
 }
