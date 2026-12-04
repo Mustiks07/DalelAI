@@ -12,7 +12,7 @@ import subprocess
 import sys
 import threading
 import time
-from contextlib import ExitStack, contextmanager, suppress
+from contextlib import contextmanager, suppress
 from dataclasses import fields
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -198,9 +198,9 @@ def prepare_assets(data, index_path, dist):
         subprocess.run([npm, *command], cwd=dist.parent, check=True)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "check", "start", "batch", "evaluate"))
+def arguments(description, actions):
+    parser = argparse.ArgumentParser(description=description)
+    parser.add_argument("action", choices=actions)
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     parser.add_argument("--model-store", type=Path, default=Path(os.environ.get("OLLAMA_MODELS") or Path.home() / ".ollama/models"))
     parser.add_argument("--ollama-url", default=DEFAULT_URL)
@@ -208,10 +208,39 @@ def main(argv=None):
     parser.add_argument("--port", type=int, default=8070)
     parser.add_argument("--mode", choices=("A", "B", "C"), default="C")
     parser.add_argument("--questions", type=Path)
-    parser.add_argument("--gold", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--resume", action="store_true")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def check_offline_data(data):
+    try:
+        prepare(data, offline=True)
+    except ValueError as exc:
+        raise ValueError(f"{exc}. Run DalelAI.ps1 -Action Prepare with a connection.") from exc
+
+
+@contextmanager
+def verified_runtime(args, data, dist, url):
+    index_path = data / "search.sqlite3"
+    check_ui(dist)
+    if not index_path.is_file():
+        raise ValueError(f"Missing index: {index_path}. Run .\\DalelAI.ps1 -Action Prepare.")
+    with LegalIndex(index_path) as index:
+        check_index(index, data / "corpus.jsonl")
+        print(f"Verified {index.metadata['articles']} source articles against {index_path}.", flush=True)
+        check_weight_files(args.model_store.resolve())
+        os.environ.update(DALEL_MODEL_DIGEST=MODEL_DIGEST, DALEL_MODEL=DEFAULT_MODEL,
+                          DALEL_OLLAMA_URL=url, DALEL_CPU_ONLY="1" if args.device == "CPU" else "0",
+                          DALEL_MODEL_TIMEOUT_S="900" if args.device == "CPU" else "240")
+        print(f"{args.device} profile, timeout {os.environ['DALEL_MODEL_TIMEOUT_S']} s. "
+              f"NVIDIA GPU, total/free VRAM, driver: {inspect_gpu() or 'not detected'}", flush=True)
+        with local_model(url, args.model_store.resolve()) as model:
+            yield index, model
+
+
+def main(argv=None):
+    args = arguments(__doc__, ("prepare", "check", "start", "batch")).parse_args(argv)
     if hasattr(signal, "SIGBREAK"):
         signal.signal(signal.SIGBREAK, signal.default_int_handler)
     data, dist = args.data.resolve(), ROOT / "web/dist"
@@ -224,50 +253,25 @@ def main(argv=None):
             raise ValueError(f"Port {args.port} is already in use. The existing service was left running. Choose -Port or use its window.")
         if args.action == "batch" and (args.questions is None or args.out is None):
             raise ValueError("Batch requires -Questions <input.jsonl> and -Out <predictions.jsonl>.")
-        if args.action == "evaluate" and args.questions is not None:
-            raise ValueError("Evaluate uses the pinned reference set. For a diagnostic reference set use -Gold.")
-        if args.action != "evaluate" and args.gold is not None:
-            raise ValueError("-Gold is an Evaluate option.")
         if args.action == "prepare":
             prepare_assets(data, index_path, dist)
         else:
-            try:
-                prepare(data, offline=True)
-            except ValueError as exc:
-                raise ValueError(f"{exc}. Run DalelAI.ps1 -Action Prepare with a connection.") from exc
-        check_ui(dist)
-        if not index_path.is_file():
-            raise ValueError(f"Missing index: {index_path}. Run .\\DalelAI.ps1 -Action Prepare.")
-        with ExitStack() as stack:
-            if args.action == "evaluate":
-                from evaluation.windows_evaluate import evaluate, evaluation_run
-                plan = stack.enter_context(evaluation_run(args, ROOT, data))
-            index = stack.enter_context(LegalIndex(index_path))
-            check_index(index, data / "corpus.jsonl")
-            print(f"Verified {index.metadata['articles']} source articles against {index_path}.", flush=True)
-            check_weight_files(args.model_store.resolve())
-            os.environ.update(DALEL_MODEL_DIGEST=MODEL_DIGEST, DALEL_MODEL=DEFAULT_MODEL,
-                              DALEL_OLLAMA_URL=url, DALEL_CPU_ONLY="1" if args.device == "CPU" else "0",
-                              DALEL_MODEL_TIMEOUT_S="900" if args.device == "CPU" else "240")
-            print(f"{args.device} profile, timeout {os.environ['DALEL_MODEL_TIMEOUT_S']} s. "
-                  f"NVIDIA GPU, total/free VRAM, driver: {inspect_gpu() or 'not detected'}", flush=True)
-            with local_model(url, args.model_store.resolve()) as model:
-                if args.action == "start":
-                    with WindowsLocalServer(("127.0.0.1", args.port), handler_for(WebApp(AnswerService(index, model), dist))) as server:
-                        print(f"DalelAI: http://127.0.0.1:{args.port}  |  Stop: Ctrl+C", flush=True)
-                        server.serve_forever()
-                elif args.action == "batch":
-                    import run
-                    batch = ["--mode", args.mode, "--index", str(index_path), "--model", DEFAULT_MODEL,
-                             "--questions", str(args.questions), "--out", str(args.out)]
-                    return run.main(batch + (["--resume"] if args.resume else []))
-                elif args.action == "evaluate":
-                    evaluate(plan, ROOT, data, DEFAULT_MODEL, url)
+            check_offline_data(data)
+        with verified_runtime(args, data, dist, url) as (index, model):
+            if args.action == "start":
+                with WindowsLocalServer(("127.0.0.1", args.port), handler_for(WebApp(AnswerService(index, model), dist))) as server:
+                    print(f"DalelAI: http://127.0.0.1:{args.port}  |  Stop: Ctrl+C", flush=True)
+                    server.serve_forever()
+            elif args.action == "batch":
+                import run
+                batch = ["--mode", args.mode, "--index", str(index_path), "--model", DEFAULT_MODEL,
+                         "--questions", str(args.questions), "--out", str(args.out)]
+                return run.main(batch + (["--resume"] if args.resume else []))
         return 0
     except KeyboardInterrupt:
         print("DalelAI stopped.", flush=True)
-        return 130 if args.action == "evaluate" else 0
-    except (OSError, ValueError, RuntimeError, sqlite3.Error, SearchIndexError, subprocess.SubprocessError) as exc:
+        return 0
+    except (OSError, ValueError, sqlite3.Error, SearchIndexError, subprocess.SubprocessError) as exc:
         print(f"DalelAI: {exc}", file=sys.stderr, flush=True)
         return 1
 
