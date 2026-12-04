@@ -1,4 +1,5 @@
 import "./audit.css";
+import { t, type Key } from "../i18n";
 import "./CaseSource.css";
 import { Icon } from "../components/Icon";
 import { toUtf16Range } from "../lib/codepoints";
@@ -13,14 +14,14 @@ import { useHealth } from "../state/health";
 import { useCase, type CaseRecord, type CaseVersion } from "../state/session";
 import { NotFound } from "./NotFound";
 
-const statusLabel: Record<Check, string> = { match: "Сәйкес", mismatch: "Сәйкес емес", unknown: "Дерек жоқ" };
+const statusLabel: Record<Check, Key> = { match: "audit.match", mismatch: "audit.mismatch", unknown: "audit.unknown" };
 type Audit = Awaited<ReturnType<typeof auditEvidence>>;
 
 export function AuditPage({ route }: { route: Route }) {
   const c = useCase(route.path[1]);
   const selected = route.params.get("v");
   const v = selected === null ? c?.versions.at(-1) : c?.versions.find(x => x.index === Number(selected));
-  if (!c || !v?.answer.data) return <NotFound what="Тексеру үшін сақталған жауапты ашыңыз." />;
+  if (!c || !v?.answer.data) return <NotFound what={t("audit.openSaved")} />;
   return <AuditView key={c.id + "." + v.index} c={c} v={v} />;
 }
 
@@ -59,45 +60,45 @@ function AuditView({ c, v }: { c: CaseRecord; v: CaseVersion }) {
     });
   }
   return <div className="evidence-audit">
-    <nav><a href={href(`/case/${c.id}`, { v: v.index })}>← Жауапқа оралу</a></nav>
-    <h1 tabIndex={-1} data-page-heading>Дәйексөздерді тексеру</h1>
-    <p className="audit-question">Дәйексөздердің мәтінін баптың түпнұсқасымен салыстырыңыз. Оқиға күнін енгізсеңіз, актінің мерзімін де тексеруге болады.</p>
-    <div className="audit-controls cluster"><button className="btn" onClick={save} disabled={!audit}><Icon name="download" size={16} /> Тексеру нәтижесін сақтау (JSON)</button>
-      <button className="btn" onClick={() => setRetry(x => x + 1)}><Icon name="refresh" size={16} /> Қайта тексеру</button>
-      <span className="small muted">Корпус нұсқасы · <strong>{statusLabel[snapshotCheck]}</strong></span></div>
-    <section className="audit-summary" aria-label="Тексеру қорытындысы">
-      <div><span>Дәйексөздер</span><strong>{audit ? rows.length : "…"}</strong><small>Дәйексөзсіз тұжырымдар · {audit ? missing : "…"}</small></div>
-      <div role="status"><span>Түпнұсқамен сәйкестік</span><strong>{audit ? textMatches + " / " + rows.length : "…"}</strong><small>Сөзбе-сөз дәл келді</small></div>
-      <div><span>Баптағы аралық</span><strong>{audit ? validRanges + " / " + rows.length : "…"}</strong><small>Тексерілген бап · {audit ? checkedRanges.length : "…"}</small></div>
-      <div><label htmlFor="audit-event">Оқиға күні (міндетті емес)</label>
-        <input type="date" id="audit-event" value={day} onChange={e => setDay(e.target.value)} /><small>Актінің мерзімімен салыстыру</small></div>
+    <nav><a href={href(`/case/${c.id}`, { v: v.index })}>← {t("reader.back.answer")}</a></nav>
+    <h1 tabIndex={-1} data-page-heading>{t("title.check")}</h1>
+    <p className="audit-question">{t("audit.lead")}</p>
+    <div className="audit-controls cluster"><button className="btn" onClick={save} disabled={!audit}><Icon name="download" size={16} /> {t("audit.save")}</button>
+      <button className="btn" onClick={() => setRetry(x => x + 1)}><Icon name="refresh" size={16} /> {t("audit.recheck")}</button>
+      <span className="small muted">{t("audit.snapshot")} <strong>{t(statusLabel[snapshotCheck])}</strong></span></div>
+    <section className="audit-summary" aria-label={t("audit.summary")}>
+      <div><span>{t("audit.quotes")}</span><strong>{audit ? rows.length : "…"}</strong><small>{t("audit.unquoted")} {audit ? missing : "…"}</small></div>
+      <div role="status"><span>{t("audit.textMatch")}</span><strong>{audit ? textMatches + " / " + rows.length : "…"}</strong><small>{t("audit.verbatim")}</small></div>
+      <div><span>{t("audit.range")}</span><strong>{audit ? validRanges + " / " + rows.length : "…"}</strong><small>{t("audit.checkedArticles")} {audit ? checkedRanges.length : "…"}</small></div>
+      <div><label htmlFor="audit-event">{t("audit.eventDate")}</label>
+        <input type="date" id="audit-event" value={day} onChange={e => setDay(e.target.value)} /><small>{t("audit.eventCompare")}</small></div>
     </section>
-    <h2 className="audit-parts-title">Әр бөлік бойынша</h2>
+    <h2 className="audit-parts-title">{t("case.byPart")}</h2>
     {audit?.map(({ claim, rows: checks }, index) => <section className="audit-claim" key={index}>
-      {!checks.length && <div className="audit-empty"><span className="audit-kicker">{index + 1}-бөлік · {claimStatus(claim.status).label}</span>
-        <h3>{claim.part || claim.text}</h3><p>Бұл тұжырымға дәйексөз тіркелмеген.</p></div>}
+      {!checks.length && <div className="audit-empty"><span className="audit-kicker">{t("part.n", { n: index + 1 })} · {claimStatus(claim.status).label}</span>
+        <h3 lang="kk" translate="no">{claim.part || claim.text}</h3><p>{t("audit.noQuote")}</p></div>}
       {checks.map(({ e, text, cited, passage, metadata, article }, i) => <div className="audit-row" key={i}>
-        <div className="audit-original"><p className="audit-kicker">{index + 1}-бөлік · {article?.article && article.article + "-бап · "}<code>{e.doc_id}</code></p>
-          <blockquote className="audit-quote">{text === "match" ? <mark>{e.quote}</mark> : e.quote}</blockquote>
-          <a href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: `audit.${c.id}.${v.index}` })}>Бапты ашу · {e.start}–{e.end}</a>
+        <div className="audit-original"><p className="audit-kicker">{t("part.n", { n: index + 1 })} · {article?.article && t("source.articleN", { n: article.article }) + " · "}<code>{e.doc_id}</code></p>
+          <blockquote className="audit-quote" lang="kk" translate="no">{text === "match" ? <mark>{e.quote}</mark> : e.quote}</blockquote>
+          <a href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: `audit.${c.id}.${v.index}` })}>{t("audit.openArticle", { start: e.start, end: e.end })}</a>
         </div>
-        <div><ul className="audit-checks"><AuditCheck name="Баптың түпнұсқасы" check={text} />
-          <AuditCheck name="Жауаптың дереккөздер тізімі" check={cited ? "match" : "mismatch"} />
-          <AuditCheck name="Іздеуден сақталған үзінді" check={passage} />
-          {c.imported && <AuditCheck name="Файлдағы акт мәртебесі мен мерзімі" check={metadata} />}</ul>
+        <div><ul className="audit-checks"><AuditCheck name={t("audit.check.original")} check={text} />
+          <AuditCheck name={t("audit.check.cited")} check={cited ? "match" : "mismatch"} />
+          <AuditCheck name={t("audit.check.passage")} check={passage} />
+          {c.imported && <AuditCheck name={t("audit.check.metadata")} check={metadata} />}</ul>
         {article && day && <p className="small">{eventWindow(day, article)}</p>}</div>
       </div>)}
-      {!!checks.length && <details className="audit-extra"><summary>Тұжырым мен акт мәліметтері</summary>
-        <p>{claim.part}</p><p>{claim.text}</p>
-        {checks.map(({article},i) => article && <div key={i}><strong>{article.title}</strong><SourceTags meta={article}/></div>)}
+      {!!checks.length && <details className="audit-extra"><summary>{t("audit.details")}</summary>
+        <p lang="kk" translate="no">{claim.part}</p><p lang="kk" translate="no">{claim.text}</p>
+        {checks.map(({article},i) => article && <div key={i}><strong lang="kk" translate="no">{article.title}</strong><SourceTags meta={article}/></div>)}
       </details>}
     </section>)}
-    <details className="audit-context"><summary>Сұрақ және тексеру шегі</summary><p>{v.question}</p>
-      <p>Күн тек актінің корпустағы мерзімімен салыстырылады. Дәйексөздің сөзбе-сөз сәйкестігі заңның нақты жағдайға қолданылуын растамайды.</p></details>
+    <details className="audit-context"><summary>{t("audit.context")}</summary><p translate="no">{v.question}</p>
+      <p>{t("audit.limits")}</p></details>
   </div>;
 }
 
 function AuditCheck({ name, check }: { name: string; check: Check }) {
   return <li className={"audit-" + check}><Icon name={check === "match" ? "supported" : check === "mismatch" ? "error" : "unverified"} size={16} />
-    <span>{name} · <strong>{statusLabel[check]}</strong></span></li>;
+    <span>{name} · <strong>{t(statusLabel[check])}</strong></span></li>;
 }

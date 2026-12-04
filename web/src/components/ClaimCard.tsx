@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Answer, ArticleSummary, Claim } from "../api/types";
 import { claimStatus } from "../lib/labels";
+import { t } from "../i18n";
 import { Badge } from "./Status";
 import { EvidenceItem } from "./Source";
 import { FeedbackDialog } from "./Feedback";
@@ -65,18 +66,18 @@ export function ClaimCard({
       aria-labelledby={`${claimDomId(version, index)}-t`}
     >
       <div className="claim-head">
-        <span className="small muted">{claim.section || index + 1}-бөлік{claim.part && <> · <q id={partId}>{claim.part}</q></>}</span>
+        <span className="small muted">{t("part.n", { n: claim.section || index + 1 })}{claim.part && <> · <q id={partId} lang="kk" translate="no">{claim.part}</q></>}</span>
         <Badge tone={st.tone}>{st.label}</Badge>
-        {selected && <span className="tag tag-focus">Нақтылауға таңдалды</span>}
-        {refined && <span className="tag tag-focus">Осы нұсқада нақтыланған бөлік</span>}
+        {selected && <span className="tag tag-focus">{t("claim.selected")}</span>}
+        {refined && <span className="tag tag-focus">{t("claim.refinedHere")}</span>}
       </div>
-      <p className="claim-text" id={`${claimDomId(version, index)}-t`}>
+      <p className="claim-text" id={`${claimDomId(version, index)}-t`} lang="kk" translate="no">
         {claim.text}
       </p>
       {(claim.status !== "supported" || unbacked) && <p className="claim-hint small muted">{st.hint}</p>}
-      {unbacked && <p className="check-note">Сервер бұл тұжырымды расталды деп белгіледі, бірақ дәйексөз бермеді.</p>}
+      {unbacked && <p className="check-note">{t("claim.unbacked")}</p>}
       {claim.status === "conflict" && claim.evidence.length > 1 && (
-        <p className="small">Төмендегі нормаларды қатар оқыңыз: олардың қайсысы сіздің жағдайыңызға қолданылатыны мән-жайға байланысты.</p>
+        <p className="small">{t("claim.conflictHint")}</p>
       )}
       {claim.evidence.length > 0 && (
         <ul className="evidence-list">
@@ -102,10 +103,10 @@ export function ClaimCard({
             aria-describedby={claim.part ? partId : undefined}
             onClick={onRefinePart}
           >
-            Осы бөлікті нақтылау
+            {t("claim.refinePart")}
           </button>
         )}
-        <button type="button" className="claim-feedback" aria-label="Қате туралы хабарлау" title="Қате туралы хабарлау" onClick={() => setFeedback(true)}>
+        <button type="button" className="claim-feedback" aria-label={t("claim.report")} title={t("claim.report")} onClick={() => setFeedback(true)}>
           <Icon name="flag" size={16} />
         </button>
       </div>

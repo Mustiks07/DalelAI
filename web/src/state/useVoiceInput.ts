@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "../api/client";
 import { recordingToWav, VOICE_RATE } from "../lib/voiceAudio";
+import { t, type Key } from "../i18n";
 
 type Phase = "idle" | "preparing" | "recording" | "transcribing";
 interface Capture {
@@ -24,31 +25,32 @@ function release(capture: Capture) {
   capture.stream?.getTracks().forEach(track => track.stop());
 }
 
-const unavailable = "Қазақша дауысты тану модулі дайын емес. Сұрақты теріп жаза аласыз.";
-function errorMessage(error: unknown) {
+// Notices are kept as keys and translated when shown, so a language switch re-labels them.
+const unavailable: Key = "voice.notice.unavailable";
+function errorMessage(error: unknown): Key {
   if (error instanceof ApiError) {
     if (error.code === "voice_unavailable" || error.status === 404) return unavailable;
-    if (error.code === "voice_no_speech") return "Сөз естілмеді. Микрофонға жақынырақ сөйлеп, қайталап көріңіз.";
-    if (error.code === "voice_busy") return "Дауыс модулі қазір бос емес. Сәлден кейін қайталаңыз.";
-    if (error.code === "audio_too_large") return "Жазба тым ұзақ. Қысқаша қайта жазыңыз.";
-    if (error.kind === "network") return "Жергілікті сервермен байланыс үзілді. Қайта көріңіз.";
+    if (error.code === "voice_no_speech") return "voice.notice.noSpeech";
+    if (error.code === "voice_busy") return "voice.notice.busy";
+    if (error.code === "audio_too_large") return "voice.notice.tooLong";
+    if (error.kind === "network") return "voice.notice.network";
   }
   if (error instanceof DOMException) {
-    if (error.name === "NotAllowedError" || error.name === "SecurityError") return "Микрофонға рұқсат берілмеді. Браузердің сайт баптауларынан рұқсат бере аласыз.";
-    if (error.name === "NotFoundError") return "Микрофон табылмады. Микрофонды қосып, қайта көріңіз.";
-    if (error.name === "NotReadableError") return "Микрофон қолжетімсіз. Оны пайдаланып жатқан қолданбаны жауып көріңіз.";
+    if (error.name === "NotAllowedError" || error.name === "SecurityError") return "voice.notice.denied";
+    if (error.name === "NotFoundError") return "voice.notice.noMicrophone";
+    if (error.name === "NotReadableError") return "voice.notice.microphoneBusy";
   }
-  return "Жазбаны тану мүмкін болмады. Микрофонды тексеріп, қайта көріңіз.";
+  return "voice.notice.failed";
 }
 
 export function useVoiceInput(onTranscript: (text: string) => void) {
   const [phase, setPhase] = useState<Phase>("idle");
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<Key | "">("");
   const [elapsed, setElapsed] = useState(0);
   const [limit, setLimit] = useState(60);
   const active = useRef<Capture | null>(null);
 
-  function cancel(message = "Жазба тоқтатылды.") {
+  function cancel(message: Key = "voice.notice.stopped") {
     const capture = active.current;
     if (!capture) return;
     active.current = null;
@@ -81,7 +83,7 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
   async function start() {
     if (active.current) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined" || typeof OfflineAudioContext === "undefined") {
-      setNotice("Бұл браузерде микрофон қолжетімсіз. Қолданбаны осы құрылғыда localhost арқылы немесе HTTPS арқылы ашыңыз.");
+      setNotice("voice.notice.noBrowserSupport");
       return;
     }
     const capture: Capture = {controller: new AbortController()};
@@ -117,12 +119,12 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
           const result = await api.transcribe(wav, signal);
           if (signal.aborted) return;
           if (result.language !== "kk" || typeof result.text !== "string" || !result.text.trim()) {
-            cancel("Сөз танылмады. Қайта жазып көріңіз.");
+            cancel("voice.notice.notRecognized");
             return;
           }
           active.current = null;
           setPhase("idle");
-          setNotice("Мәтін қосылды. Оны тексеріп, қажет болса түзетіңіз.");
+          setNotice("voice.notice.added");
           onTranscript(result.text.trim());
         } catch (error) { fail(error); }
       };
@@ -133,5 +135,5 @@ export function useVoiceInput(onTranscript: (text: string) => void) {
       setPhase("recording");
     } catch (error) { fail(error); }
   }
-  return {phase, elapsed, limit, notice, start, stop, cancel};
+  return {phase, elapsed, limit, notice: notice ? t(notice) : "", start, stop, cancel};
 }

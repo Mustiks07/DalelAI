@@ -8,15 +8,17 @@ import { WorkspaceIcon as Icon } from "../components/WorkspaceIcon";
 import { useVoiceInput } from "../state/useVoiceInput";
 import { importantFragments } from "../lib/voiceCheck";
 import "./voice.css";
+import { t, useLang, type Key } from "../i18n";
 
-const examples = [
-  ["Мереке күнгі жұмыс", "Еңбек кодексі"],
-  ["Некені тіркеу", "Неке (ерлі-зайыптылық) және отбасы туралы кодекс"],
-  ["Демалыс ақысы", "Еңбек кодексі"],
+const examples: [Key, Key][] = [
+  ["ask.example.holiday", "act.labourCode"],
+  ["ask.example.marriage", "act.familyCode"],
+  ["ask.example.vacation", "act.labourCode"],
 ];
 
 export function AskPage() {
   const id = useId();
+  const lang = useLang();
   const [text, setText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
   // Numbers, dates and amounts in dictated text: shown for checking, never rewritten.
@@ -61,56 +63,58 @@ export function AskPage() {
   };
   return <section className="ask-hero"><div className="ask-col">
     <div className="ask-intro">
-      <h1 data-page-heading tabIndex={-1}>Жағдайыңызды өз сөзіңізбен айтыңыз</h1>
-      <p>Дәлел жауапты бөліктерге бөледі де, әр бөлігін Қазақстан заңының нақты бабымен растайды.</p>
+      <h1 data-page-heading tabIndex={-1}>{t("ask.heading")}</h1>
+      <p>{t("ask.lead")}</p>
+      {lang === "ru" && <p className="ask-language-note" role="note">{t("ask.kazakhOnly")}</p>}
     </div>
     <form className="ask-composer" onSubmit={e => { e.preventDefault(); submit(); }}>
-      <label htmlFor={id} className="visually-hidden">Сіздің жағдайыңыз немесе сұрағыңыз</label>
+      <label htmlFor={id} className="visually-hidden">{t("ask.inputLabel")}</label>
       <textarea id={id} ref={area} data-composer rows={3} value={text} aria-invalid={!!error}
         aria-describedby={error ? id + "-error" : id + "-note"}
-        placeholder="Мысалы: мереке күні жұмыс істедім, орнына демалыс аламын ба?"
+        placeholder={t("ask.placeholder")}
         onChange={e => setText(e.target.value)} onKeyDown={e => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing &&
               (e.ctrlKey || e.metaKey || matchMedia("(hover: hover) and (pointer: fine)").matches)) {
             e.preventDefault(); submit();
           }
         }} />
-      <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} /><span>Осы құрылғыда өңделеді</span></span>
+      <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} /><span>{t("ask.localNote")}</span></span>
         {count > MAX_QUESTION * .8 && <span className="ask-count">{count} / {MAX_QUESTION}</span>}
-        {voice.phase === "recording" && <button className="ask-voice-stop" type="button" onClick={voice.stop} aria-label="Жазуды аяқтау">
+        {voice.phase === "recording" && <button className="ask-voice-stop" type="button" onClick={voice.stop} aria-label={t("voice.stop")}>
           <span className="voice-stop-square" aria-hidden="true" />
-          <span aria-hidden="true">Аяқтау</span>
+          <span aria-hidden="true">{t("voice.finish")}</span>
           <span aria-hidden="true" className="voice-timer">{Math.floor(voice.elapsed / 60)}:{String(voice.elapsed % 60).padStart(2, "0")}</span>
         </button>}
-        {busy ? <button type="button" className="ask-voice-control" onClick={() => voice.cancel()} aria-label="Жазбадан бас тарту" title="Жазбадан бас тарту"><Icon name="x" size={18} /><span aria-hidden="true">Бас тарту</span></button>
-          : <button type="button" className="ask-voice-control ask-voice-start" onClick={() => void voice.start()} title="Қазақша сөйлеңіз: сөзіңіз осы құрылғыда мәтінге айналады">
+        {busy ? <button type="button" className="ask-voice-control" onClick={() => voice.cancel()} aria-label={t("voice.cancel")} title={t("voice.cancel")}><Icon name="x" size={18} /><span aria-hidden="true">{t("voice.cancelShort")}</span></button>
+          : <button type="button" className="ask-voice-control ask-voice-start" onClick={() => void voice.start()} title={t("voice.startHint")}>
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" className="ws-icon"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 10.5v1a6.5 6.5 0 0 0 13 0v-1M12 18v3.5m-3 0h6"/></svg>
-            <span>Дауыспен айту</span>
+            <span>{t("voice.startLabel")}</span>
           </button>}
-        <button className="ask-send" aria-label="Жауап алу" disabled={busy || !question || !!error}><span>Жауап алу</span><Icon name="up" size={18} /></button>
+        <button className="ask-send" aria-label={t("ask.send")} disabled={busy || !question || !!error}><span>{t("ask.send")}</span><Icon name="up" size={18} /></button>
       </div>
-      <div role="status" aria-live="polite" className="voice-message">{voice.phase === "preparing" ? "Микрофон дайындалуда…"
-        : voice.phase === "recording" ? `Қазақша сөйлеңіз. Жазба ${voice.limit} секундтан кейін аяқталады.`
-        : voice.phase === "transcribing" ? "Дауыс осы құрылғыда мәтінге айналуда…" : voice.notice}</div>
+      <div role="status" aria-live="polite" className="voice-message">{voice.phase === "preparing" ? t("voice.preparing")
+        : voice.phase === "recording" ? t("voice.recording", { limit: voice.limit })
+        : voice.phase === "transcribing" ? t("voice.transcribing") : voice.notice}</div>
       {error && <div id={id + "-error"} className="ask-error" role="alert">{error}</div>}
       {toCheck.length > 0 && !busy && <div className="voice-check" role="group" aria-labelledby={id + "-check"}>
-        <p id={id + "-check"}><strong>Сандарды тексеріңіз.</strong> Дауыс сан, күн мен соманы қате тануы мүмкін. Үзіндіні басыңыз: ол мәтінде белгіленеді, қажет болса сол жерде түзетіңіз.</p>
+        <p id={id + "-check"}><strong>{t("voice.checkNumbers")}</strong> {t("voice.checkHelp")}</p>
         <ul className="voice-check-list">
           {toCheck.map(fragment => {
             const present = text.includes(fragment);
             return <li key={fragment}>{present
               ? <button type="button" className="voice-fragment" onClick={() => showFragment(fragment)}>«{fragment}»</button>
-              : <span className="voice-fragment is-changed">«{fragment}» <small>өзгертілді</small></span>}</li>;
+              : <span className="voice-fragment is-changed">«{fragment}» <small>{t("voice.changed")}</small></span>}</li>;
           })}
         </ul>
-        <button type="button" className="link-button" onClick={() => { setToCheck([]); area.current?.focus(); }}>Тексердім</button>
+        <button type="button" className="link-button" onClick={() => { setToCheck([]); area.current?.focus(); }}>{t("voice.checked")}</button>
       </div>}
     </form>
-    <div className="ask-example-list"><h2>Мысалдар</h2>
-      {examples.map(([name, act], i) => <button type="button" key={name} onClick={() => { setText(EXAMPLES[i]!.text); area.current?.focus(); }}>
-        <span><strong>{name}</strong><small>{act}</small></span><Icon name="arrow" size={18} />
+    <div className="ask-example-list"><h2>{t("ask.examples")}</h2>
+      {examples.map(([name, act], i) => <button type="button" key={name} title={t("ask.example.insertsKazakh")}
+        onClick={() => { setText(EXAMPLES[i]!.text); area.current?.focus(); }}>
+        <span><strong>{t(name)}</strong><small>{t(act)}</small></span><Icon name="arrow" size={18} />
       </button>)}
     </div>
-    <p className="ask-fineprint">Дәлел — ақпараттық анықтама, заң кеңесі емес. Корпус: 41 акт, 12 277 бап · KazLegalQA, CC BY 4.0</p>
+    <p className="ask-fineprint">{t("ask.fineprint")}</p>
   </div></section>;
 }

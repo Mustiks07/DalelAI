@@ -16,7 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .contracts import Article, ArticleSummary, Passage
-from .search_refinement import attendance_topic, question_parts, refine
+from .search_refinement import attendance_topic, grounds_span, grounds_topic, question_parts, refine
 from .search_storage import COLUMNS, VERSION, build_index, keys, unpack, words
 
 DOC_ID = re.compile(r"(?<![\w:])([A-Za-z][A-Za-z0-9_]*:\d+(?:[-.]\d+)*)(?![\w:])")
@@ -298,12 +298,34 @@ class LegalIndex:
         if DOC_ID.search(question) or HISTORIC.search(question):
             return self._improved(question, limit)
         parts = question_parts(question)
+        if not parts and (topic := grounds_topic(question)):
+            hits = self._improved(question, limit)
+            return [self._grounds_window(hit, topic) for hit in hits]
         if not parts:
             if not attendance_topic(question):
                 return self._improved(question, limit)
             parts = [question]
         initial = self._improved(question, max(limit, 8))
         return refine(self, parts, initial, limit)
+
+    def _grounds_window(self, hit, topic):
+        # Change only the cited window of an already retrieved article. Trial removals
+        # operate on this frozen search result and never rerun window selection.
+        aid = self._id_to_num[hit.doc_id]
+        first = self._first[aid]
+        if first + 1 == len(self._windows) or self._windows[first + 1][0] != aid:
+            return hit
+        article = self.article(hit.doc_id)
+        span = grounds_span(topic, article.text)
+        if not span or hit.start <= span[0] <= span[1] <= hit.end:
+            return hit
+        for wid in range(first, len(self._windows)):
+            owner, _, start, end, _ = self._windows[wid]
+            if owner != aid or start > span[0]:
+                break
+            if end >= span[1]:
+                return self._passage(aid, wid, hit.score)
+        return hit
 
     def _temporal(self, aid, question_date, historic):
         since, until = self._dates[aid]

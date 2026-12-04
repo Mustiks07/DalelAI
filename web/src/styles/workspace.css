@@ -31,12 +31,20 @@ body { font: 400 15px/22px var(--font-ui); hyphens: manual; }
 .ws-topbar { position: sticky; top: 0; z-index: 5; height: var(--topbar); flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
 .ws-crumb { flex: 1; min-width: 0; font-size: 14px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-privacy { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: var(--panel); border-radius: 999px; color: var(--ink-2); font-size: 12px; }
+/* Interface language: two labelled buttons, reachable in the top bar at every width. */
+.ws-lang { display: inline-flex; flex: none; gap: 2px; padding: 2px; border-radius: 999px; background: var(--panel); }
+.ws-lang button { min-height: 28px; min-width: 40px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 500; cursor: pointer; }
+.ws-lang button:hover { background: var(--hover); }
+.ws-lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.ws-lang button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ws-lang-short { display: none; }
 .workspace-view { flex: 1; min-width: 0; width: 100%; margin: 0; padding: 0; outline: none; }
 .ws-scrim { position: fixed; inset: 0; z-index: 35; background: var(--scrim); }
 .ask-hero { min-height: calc(100dvh - var(--topbar)); display: flex; flex-direction: column; justify-content: center; padding: 24px 24px 64px; }
 .ask-col { width: 100%; max-width: var(--column); margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
 .ask-intro { display: flex; flex-direction: column; gap: 12px; }
 .ask-intro h1 { margin: 0; font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -.035em; text-wrap: balance; }
+.ask-language-note { padding: 10px 14px; border-radius: 12px; background: var(--panel); font-size: 15px !important; line-height: 22px !important; }
 .ask-intro p { margin: 0; font-size: 17px; line-height: 26px; color: var(--ink-2); }
 .ask-composer { background: var(--surface); border: 1px solid var(--line-2); border-radius: 20px; padding: 16px 16px 12px; box-shadow: var(--shadow-md); }
 .ask-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md); }
@@ -72,6 +80,8 @@ body { font: 400 15px/22px var(--font-ui); hyphens: manual; }
   .ws-close { opacity: 1; width: 40px; height: 40px; }
   .ws-topbar { padding: env(safe-area-inset-top) 8px 0; height: calc(var(--topbar) + env(safe-area-inset-top)); }
   .ws-privacy { padding: 0 8px; } .ws-privacy span { display: none; }
+  .ws-lang button { min-height: 36px; padding: 0 8px; }
+  .ws-lang-full { display: none; } .ws-lang-short { display: inline; }
 }
 @media (max-width: 700px) {
   .ask-hero { padding: 16px 20px 24px; min-height: auto; }

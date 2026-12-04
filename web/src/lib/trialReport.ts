@@ -1,3 +1,4 @@
+// Exported protocol document: written in Kazakh whatever the interface language (labels use "kk" explicitly).
 import type { Evidence, TrialResult } from "../api/types";
 import { sliceCodePoints } from "./codepoints";
 import { actStatus, answerStatus, claimStatus } from "./labels";
@@ -22,19 +23,19 @@ function runSection(title: string, run: TrialResult, prefix: string) {
       ${supplied === undefined ? "" : supplied ? "Бұл дәйексөз модельге берілген." : "Бұл дәйексөз берілген жолдардан табылмады."}</small>`;
   }
   const claims = answer.claims.map((c) => `<li><h4>${escape(c.part)}</h4>
-    <p>${escape(c.text)}</p><small>${escape(claimStatus(c.status).label)}</small>
+    <p>${escape(c.text)}</p><small>${escape(claimStatus(c.status, "kk").label)}</small>
     ${c.evidence.map(cite).join("")}</li>`).join("");
   const sources = found.map((p, i) => {
     const units = run.sent?.find((s) => s.chunk_id === p.chunk_id);
     const quoted = answer.claims.some((c) => c.evidence.some((e) => e.chunk_id === p.chunk_id));
     return `<li id="${prefix}-${i}"><strong>${escape(p.title || p.doc_id)}</strong>
-      <div>${codes([p.chunk_id])} · ${escape(actStatus(p.act_status))}${p.repealed_article ? " · Бап алып тасталған" : ""}</div>
+      <div>${codes([p.chunk_id])} · ${escape(actStatus(p.act_status, "kk"))}${p.repealed_article ? " · Бап алып тасталған" : ""}</div>
       <small>${answer.retrieved.includes(p.chunk_id) ? "Модельге берілді" : "Модельге берілмеді"}${quoted ? " · Жауапта сілтеме бар" : ""}</small>
       <details><summary>Іздеуде табылған мәтін</summary><blockquote>${escape(p.text)}</blockquote></details>
       ${units ? `<details><summary>Модельге берілген нақты мәтін</summary>${units.units.map((e) =>
         `<blockquote>${escape(e.quote)}</blockquote><small>[${e.start}, ${e.end})</small>`).join("")}</details>` : ""}</li>`;
   }).join("");
-  return `<section><h2>${title}</h2><p>${escape(answerStatus(answer.status).label)} · ${escape(String(answer.latency_s))} с · ${escape(String(answer.llm_calls))} модель шақыруы</p>${run.generation ? `<details><summary>${escape(run.generation.model)}</summary><code>${escape(run.generation.digest ?? "")}</code>
+  return `<section><h2>${title}</h2><p>${escape(answerStatus(answer.status, "kk").label)} · ${escape(String(answer.latency_s))} с · ${escape(String(answer.llm_calls))} модель шақыруы</p>${run.generation ? `<details><summary>${escape(run.generation.model)}</summary><code>${escape(run.generation.digest ?? "")}</code>
     <p>${escape(JSON.stringify(run.generation.options))}</p></details>` : ""}
     <ol>${claims}</ol><h3>Іздеу реті және модельге берілген мәтін</h3><ol>${sources}</ol></section>`;
 }

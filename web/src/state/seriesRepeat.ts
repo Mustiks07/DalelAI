@@ -2,6 +2,7 @@ import { api, toErrorInfo, type ApiErrorInfo } from "../api/client";
 import type { Answer, Mode } from "../api/types";
 import { manifest } from "../lib/recordedSeries";
 import { Store, useStore } from "./store";
+import { keyedError } from "../i18n";
 
 type Result = { answer: Answer; at: number };
 interface State {
@@ -23,7 +24,7 @@ export async function repeatMode(mode: Mode): Promise<void> {
   state.set(s => ({ ...s, pending: { mode, at }, errors: { ...s.errors, [mode]: undefined } }));
   try {
     const answer = await api.answer(manifest.question, mode, controller.signal);
-    if (answer.question !== manifest.question || answer.mode !== mode) throw new Error("Сервер басқа сұрақтың жауабын берді.");
+    if (answer.question !== manifest.question || answer.mode !== mode) throw keyedError("recorded.error.otherQuestion");
     state.set(s => ({ ...s, results: { ...s.results, [mode]: { answer, at: Date.now() } } }));
   } catch (error) {
     state.set(s => ({ ...s, errors: { ...s.errors, [mode]: toErrorInfo(error) } }));

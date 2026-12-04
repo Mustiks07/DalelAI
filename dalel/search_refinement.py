@@ -11,7 +11,8 @@ from math import log1p
 from typing import TYPE_CHECKING
 
 from .contracts import Passage
-from .search_storage import TRANSLATE, words
+from .search_storage import FOLD, TRANSLATE, words
+from .text_units import unit_ranges
 
 if TYPE_CHECKING:
     from .retrieval import LegalIndex
@@ -60,6 +61,33 @@ _QUESTION = re.compile(
     r"қандай|кандай|qandai|қалай|калай|қашан|қала[йи]|қанша|кім|неге|қай|\b(?:ма|ме|па|пе|ба|бе|не|kim|me|ma|pe|pa)\b",
     re.IGNORECASE,
 )
+
+
+def grounds_topic(question: str) -> set[str]:
+    """Recognize a request for the grounds themselves, including keyboard-only spelling."""
+    folded = question.casefold().translate(FOLD).strip(" ?!.")
+    if not re.search(r"\b(?:негиздер[а-я]*\s+кандай|кандай\s+негиздер[а-я]*)$", folded):
+        return set()
+    return {_stem(w) for w in words(folded) if not w.startswith("негиз")
+            and w != "кандай" and len(w) > 2 and _form(w) not in _STOP}
+
+
+def grounds_span(topic, text):
+    """Return only an unambiguous, subject-matching enumeration in the original article."""
+    if len(topic) < 2 or ":" not in text:
+        return None
+    matched = []
+    for start, end in unit_ranges(text):
+        header, sep, items = text[start:end].partition(":")
+        if not sep or not re.search(r"\bнегіздер\w*", header, re.I):
+            continue
+        if not re.match(r"\s*1\)", items) or not re.search(r";\s*2\)", items):
+            continue
+        header_terms = {_stem(w) for w in words(header.casefold().translate(FOLD))}
+        overlap = len(topic & header_terms)
+        if overlap >= 2 and 3 * overlap >= 2 * len(topic):
+            matched.append((start, end))
+    return matched[0] if len(matched) == 1 else None
 
 
 def question_parts(question: str) -> list[str]:

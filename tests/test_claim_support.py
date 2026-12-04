@@ -41,6 +41,31 @@ class OmittedQuantityTests(unittest.TestCase):
         self.assertEqual(concrete.status, "conditional")
 
 
+class ExplicitGroundsTests(unittest.TestCase):
+    clean = "Лицензияны тоқтатудың негіздері қандай?"
+    noisy = "Лицензияны токтатудын негиздери кандай?"
+    procedure = "Лицензияны тоқтату үшін сот шешімі негіз болып табылады."
+    grounds = "Лицензияны тоқтатуға мыналар негіздер болып табылады: 1) жалған өтініш; 2) алымның төленбеуі."
+    unrelated = "Төлемді тағайындауға мыналар негіздер болып табылады: 1) өтінім; 2) тіркеу."
+
+    def test_only_a_transmitted_matching_list_can_replace_a_disposition(self):
+        for q in (self.clean, self.noisy):
+            with self.subTest(q=q):
+                sent = [source("P", self.procedure), source("G", self.grounds), source("U", self.unrelated)]
+                got = parse(q, [row(self.procedure, ["P"])], sent)
+                self.assertEqual((got.text, got.evidence[0].doc_id), ("«" + self.grounds + "»", "G"))
+                removed = parse(q, [row(self.procedure, ["P"])], [sent[0], sent[2]])
+                self.assertEqual((removed.status, [e.doc_id for e in removed.evidence]), ("conditional", ["P"]))
+                self.assertNotIn("алымның", removed.text)
+
+    def test_procedure_question_and_ambiguous_lists_keep_original_citation(self):
+        sent = [source("P", self.procedure), source("G", self.grounds)]
+        q = "Лицензияны тоқтату туралы шешімді кім қабылдайды?"
+        for question, eligible in [(q, sent), (self.clean, sent + [source("H", self.grounds)])]:
+            got = parse(question, [row(self.procedure, ["P"])], eligible)
+            self.assertEqual(got.evidence[0].doc_id, "P")
+
+
 class AnchorTests(unittest.TestCase):
     question = "Жәрдемақы алу үшін қандай шарт қажет?"
 

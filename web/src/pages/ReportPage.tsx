@@ -11,6 +11,7 @@ import { Banner } from "../components/Status";
 import { Icon, Logo } from "../components/Icon";
 import { sourceHref } from "../components/Source";
 import { NotFound } from "./NotFound";
+import { t } from "../i18n";
 
 function summaryOf(a: ArticleSummary): ArticleSummary {
   const { doc_id, act_id, act_title_ru, article, title, act_status, repealed_article, valid_from, valid_until } = a;
@@ -54,10 +55,10 @@ function useArticleSummaries(c: CaseRecord, v: CaseVersion): { map: Record<strin
 
 export function ReportPage({ route }: { route: Route }) {
   const c = useCase(route.path[1]);
-  if (!c) return <NotFound what="Бұл анықтама осы сессияда жоқ." />;
+  if (!c) return <NotFound what={t("report.notInSession")} />;
   const v = c.versions.find((x) => x.index === Number(route.params.get("v"))) ?? c.versions[c.versions.length - 1]!;
   if (v.answer.state !== "done" || !v.answer.data)
-    return <NotFound what="Анықтама жасау үшін алдымен жауап дайын болуы керек." />;
+    return <NotFound what={t("report.needAnswer")} />;
   return <Report c={c} v={v} />;
 }
 
@@ -65,7 +66,8 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
   const answer = v.answer.data!;
   const { map, missing, loading } = useArticleSummaries(c, v);
   const [generatedAt] = useState(() => new Date());
-  const st = answerStatus(answer.status);
+  // The sheet below is a Kazakh document: its labels use "kk" whatever the screen language.
+  const st = answerStatus(answer.status, "kk");
   const previous = v.basedOn !== null ? c.versions.find((x) => x.index === v.basedOn) : undefined;
   const open = answer.claims
     .map((claim, i) => ({ claim, i }))
@@ -81,51 +83,49 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
   return (
     <div className="page">
       <div className="no-print stack" style={{ marginBottom: "var(--space-5)" }}>
-        <p className="eyebrow">Алдын ала қарау</p>
+        <p className="eyebrow">{t("report.preview")}</p>
         <h1 tabIndex={-1} data-page-heading>
-          Анықтама
+          {t("title.report")}
         </h1>
         <p className="lead">
-          Төмендегі бет қағазға немесе PDF файлына дәл осылай шығады. PDF алу үшін басып шығару терезесінде «PDF ретінде
-          сақтау» тармағын таңдаңыз.
+          {t("report.lead")} {t("report.documentLanguage")}
         </p>
         <div className="cluster">
           <button type="button" className="btn btn-primary" onClick={() => window.print()} disabled={loading}>
             <Icon name="print" />
-            Басып шығару немесе PDF
+            {t("report.print")}
           </button>
           <button type="button" className="btn" onClick={saveFile} disabled={loading}>
             <Icon name="download" />
-            Файлға сақтау (JSON)
+            {t("report.saveJson")}
           </button>
-          <a className="btn" href={href(`/case/${c.id}/audit`, { v: v.index })}>Дәйексөздерді тексеру</a>
+          <a className="btn" href={href(`/case/${c.id}/audit`, { v: v.index })}>{t("case.action.audit")}</a>
           <a className="btn" href={href(`/case/${c.id}/letter`, { v: v.index })}>
-            Өтініш жобасын әзірлеу
+            {t("case.action.letter")}
           </a>
           <button type="button" className="btn btn-ghost" onClick={() => back(href(`/case/${c.id}`, { v: v.index }))}>
             <Icon name="back" />
-            Жауапқа оралу
+            {t("reader.back.answer")}
           </button>
         </div>
         <p className="small muted">
-          Файл осы құрылғыға ғана сақталады. Оны кейін «Сессия» бетінде қайта ашсаңыз, тұжырымдар мен дәйексөздер
-          сақталған күйінде көрсетіледі.
+          {t("report.fileNote")}
         </p>
         {saved && (
           <p role="status" className="small" style={{ color: "var(--supported-ink)" }}>
-            Файл жүктелді: {saved}
+            {t("feedback.downloaded", { name: saved })}
           </p>
         )}
         {missing.length > 0 && (
-          <Banner tone="missing" title="Кейбір баптардың атауы жүктелмеді">
+          <Banner tone="missing" title={t("report.titlesMissing")}>
             <p className="small">
-              Анықтамада олардың идентификаторы ғана көрсетіледі: {missing.join(", ")}.
+              {t("report.titlesMissingBody", { ids: missing.join(", ") })}
             </p>
           </Banner>
         )}
       </div>
 
-      <article className="report-sheet" aria-label="Басып шығаруға арналған анықтама" lang="kk">
+      <article className="report-sheet" aria-label={t("report.sheet")} lang="kk" translate="no">
         <header className="report-head">
           <div className="brand" style={{ margin: 0 }}>
             <Logo />
@@ -152,7 +152,7 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
           <p className="situation">{v.question}</p>
           {previous && (
             <p className="small">
-              Бұл — {versionLabel(v.index, v.basedOn)}. {versionLabel(previous.index, previous.basedOn)} нұсқасынан өзгерісі:{" "}
+              Бұл — {versionLabel(v.index, v.basedOn, "kk")}. {versionLabel(previous.index, previous.basedOn, "kk")} нұсқасынан өзгерісі:{" "}
               <DiffText tokens={wordDiff(previous.question, v.question)} />
             </p>
           )}
@@ -169,7 +169,7 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
           <h3>3. Тұжырымдар және заңнан дәйексөздер</h3>
           <ol className="report-claims">
             {answer.claims.map((claim, i) => {
-              const cs = claim.status === "supported" && !claim.evidence.length ? claimStatus("unverified") : claimStatus(claim.status);
+              const cs = claim.status === "supported" && !claim.evidence.length ? claimStatus("unverified", "kk") : claimStatus(claim.status, "kk");
               return (
                 <li key={i}>
                   <p className="small" style={{ marginBottom: 2 }}>
@@ -186,7 +186,7 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
                         <p className="small" style={{ margin: "4px 0 0" }}>
                           {a ? (
                             <>
-                              {a.title} · <span lang="ru">{a.act_title_ru}</span> · {actStatus(a.act_status)}
+                              {a.title} · <span lang="ru">{a.act_title_ru}</span> · {actStatus(a.act_status, "kk")}
                               {a.repealed_article ? " · бап алып тасталған" : ""} ·{" "}
                             </>
                           ) : null}
@@ -213,7 +213,7 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
             <ul>
               {open.map(({ claim, i }) => (
                 <li key={i}>
-                  «{claim.part}» — {claimStatus(claim.status).label.toLowerCase()}. {claimStatus(claim.status).hint}
+                  «{claim.part}» — {claimStatus(claim.status, "kk").label.toLowerCase()}. {claimStatus(claim.status, "kk").hint}
                 </li>
               ))}
             </ul>
@@ -234,9 +234,9 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
                     {a && (
                       <>
                         {" "}
-                        — {a.title}, <span lang="ru">{a.act_title_ru}</span>. {actStatus(a.act_status)}
-                        {a.repealed_article ? ", бап алып тасталған" : ""}. Күшіне енген күні: {formatDate(a.valid_from)}
-                        {a.valid_until ? `, аяқталған күні: ${formatDate(a.valid_until)}` : ""}.
+                        — {a.title}, <span lang="ru">{a.act_title_ru}</span>. {actStatus(a.act_status, "kk")}
+                        {a.repealed_article ? ", бап алып тасталған" : ""}. Күшіне енген күні: {formatDate(a.valid_from, "kk")}
+                        {a.valid_until ? `, аяқталған күні: ${formatDate(a.valid_until, "kk")}` : ""}.
                       </>
                     )}
                   </li>
@@ -249,7 +249,7 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
         <section className="report-section small">
           <h3>6. Техникалық мәліметтер</h3>
           <p>
-            Нұсқа: {versionLabel(v.index, v.basedOn)} · іздеу режимі {answer.mode} · уақыты {seconds(answer.latency_s * 1000)} ·
+            Нұсқа: {versionLabel(v.index, v.basedOn, "kk")} · іздеу режимі {answer.mode} · уақыты {seconds(answer.latency_s * 1000, "kk")} ·
             модельге сұрау: {answer.llm_calls} · модельге берілген үзінділер: {answer.retrieved.join(", ") || "жоқ"}.
           </p>
           <p>

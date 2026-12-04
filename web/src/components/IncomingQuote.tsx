@@ -1,3 +1,4 @@
+import { t, useLang } from "../i18n";
 import "./IncomingQuote.css";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type RefObject } from "react";
 import type { Article } from "../api/types";
@@ -25,6 +26,7 @@ export function IncomingQuote({
   rangeHref: (start: number, end: number) => string;
   onClose: () => void;
 }) {
+  useLang();
   const [draft, setDraft] = useState("");
   const [result, setResult] = useState<QuoteCheck | null>(null);
   const [chosen, setChosen] = useState(0);
@@ -60,15 +62,10 @@ export function IncomingQuote({
   return (
     <section className="incoming-quote" id="incoming-quote" aria-labelledby="incoming-quote-title">
       <div className="incoming-head">
-        <h2 id="incoming-quote-title">Келтірілген дәйексөзді тексеру</h2>
-        <button type="button" className="btn btn-ghost btn-small" onClick={onClose}>
-          Жабу
-        </button>
+        <h2 id="incoming-quote-title">{t("incoming.open")}</h2>
+        <button type="button" className="btn btn-ghost btn-small" onClick={onClose}>{t("incoming.close")}</button>
       </div>
-      <p className="small">
-        Хатта немесе жауапта «заңнан» деп келтірілген сөйлемді ғана қойыңыз. Дәлел оны осы баптың корпустағы түпнұсқа мәтінімен
-        таңбама-таңба салыстырады.
-      </p>
+      <p className="small">{t("incoming.intro")}</p>
       <form
         className="stack"
         onSubmit={(e) => {
@@ -77,7 +74,7 @@ export function IncomingQuote({
         }}
       >
         <div className="field">
-        <label htmlFor="incoming-quote-text">Келтірілген мәтін</label>
+        <label htmlFor="incoming-quote-text">{t("incoming.input")}</label>
         <textarea
           id="incoming-quote-text"
           ref={areaRef}
@@ -94,27 +91,18 @@ export function IncomingQuote({
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={onKey}
         />
-        <p id="incoming-quote-privacy" className="hint">
-          Мәтін тек осы браузерде салыстырылады: серверге, сілтемеге, іс тарихына және модельге жіберілмейді. Беттен шыққанда
-          өшеді. Ctrl+Enter да тексереді.
-        </p>
+        <p id="incoming-quote-privacy" className="hint">{t("incoming.privacy")}</p>
         </div>
         <div className="cluster">
-          <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>
-            Тексеру
-          </button>
+          <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>{t("incoming.check")}</button>
           {(draft || result) && (
-            <button type="button" className="btn" onClick={clear}>
-              Тазалау
-            </button>
+            <button type="button" className="btn" onClick={clear}>{t("incoming.clear")}</button>
           )}
         </div>
       </form>
 
       {stale && (
-        <p className="small incoming-stale" role="note">
-          Өріс өзгертілді: төмендегі нәтиже алдыңғы мәтінге қатысты. Қайта тексеріңіз.
-        </p>
+        <p className="small incoming-stale" role="note">{t("incoming.stale")}</p>
       )}
       {result && result.kind !== "empty" && (
         <Result
@@ -135,16 +123,16 @@ function verdict(result: Exclude<QuoteCheck, { kind: "empty" }>): { tone: Tone; 
   switch (result.kind) {
     case "exact":
       return result.found.some((f) => f.startWord || f.endWord)
-        ? { tone: "conditional", title: "Сөзбе-сөз бар, бірақ сөздің ішінен кесілген" }
-        : { tone: "supported", title: "Сөзбе-сөз сәйкес" };
+        ? { tone: "conditional", title: t("incoming.cut") }
+        : { tone: "supported", title: t("incoming.exact") };
     case "spacing":
-      return { tone: "neutral", title: "Тек бос орындар мен жол ауыстыру ерекшеленеді" };
+      return { tone: "neutral", title: t("incoming.whitespace") };
     case "close":
-      return { tone: "conflict", title: "Ұқсас үзінді бар, бірақ мәтін өзгеше" };
+      return { tone: "conflict", title: t("incoming.similar") };
     case "ambiguous":
-      return { tone: "unverified", title: "Сенімді салыстыру мүмкін емес" };
+      return { tone: "unverified", title: t("incoming.ambiguous") };
     case "none":
-      return { tone: "missing", title: "Бұл бапта ұқсас үзінді табылмады" };
+      return { tone: "missing", title: t("incoming.missing") };
   }
 }
 
@@ -184,7 +172,7 @@ function Result({
 
       {place && result.kind !== "close" && (
         <figure className="incoming-source">
-          <figcaption className="small muted">Түпнұсқадағы мәтін</figcaption>
+          <figcaption className="small muted">{t("incoming.original")}</figcaption>
           <blockquote lang="kk">{place.text}</blockquote>
         </figure>
       )}
@@ -199,17 +187,15 @@ function Result({
             <li key={c.from}>
               <Context place={c} />
               <a className="btn btn-small" href={rangeHref(c.start, c.end)} onClick={follow}>
-                {i + 1}-үзіндіні түпнұсқадан ашу · {c.start}–{c.end}
+                {t("incoming.candidate", {n: i + 1})} · {c.start}–{c.end}
               </a>
             </li>
           ))}
         </ol>
       )}
 
-      <p className="small muted">
-        Салыстыру тек осы баптың корпустағы мәтінін сипаттайды (<code>{article.doc_id}</code>, корпус нұсқасы{" "}
-        <code title={snapshot}>{shortSnapshot(snapshot)}</code>). Бұл құқықтық қорытынды емес: түпнұсқаны өзіңіз оқып шығыңыз.
-      </p>
+      <p className="small muted">{t("incoming.scope")}<code>{article.doc_id}</code>{t("incoming.snapshot")}{" "}
+        <code title={snapshot}>{shortSnapshot(snapshot)}</code>{t("incoming.scopeEnd")}</p>
     </div>
   );
 }
@@ -218,44 +204,28 @@ function Explanation({ result }: { result: Exclude<QuoteCheck, { kind: "empty" }
   switch (result.kind) {
     case "exact":
       return (
-        <p className="small">
-          Келтірілген мәтін бапта дәл осы түрде бар.
-          {result.total > 1 && ` Ол бапта ${result.total} жерде кездеседі: қажетті орынды таңдаңыз.`}
+        <p className="small">{t("incoming.exactDetail")}{result.total > 1 && " "+t("incoming.locations", {n: result.total})}
         </p>
       );
     case "spacing":
       return (
-        <p className="small">
-          Әріптер, сандар мен тыныс белгілері түпнұсқамен бірдей. Айырмашылық тек бос орындарда немесе жол ауыстыруда, сондықтан
-          бұл сөзбе-сөз сәйкестік деп белгіленбейді. Төменде түпнұсқа мәтін мен оның нақты аралығы көрсетілген.
-          {result.total > 1 && ` Мұндай үзінді бапта ${result.total} жерде бар: қажетті орынды таңдаңыз.`}
+        <p className="small">{t("incoming.spaceDetail")}{result.total > 1 && " "+t("incoming.locations", {n: result.total})}
         </p>
       );
     case "close":
       return (
-        <p className="small">
-          Бапта ең жақын үзінді табылды, бірақ ол келтірілген мәтіннен {result.comparison.changes.length} жерде ерекшеленеді.
-          Төменде екеуі қатар көрсетілген, айырмашылықтар тізімделген.
-          {result.found.length > 1 && ` Бұл үзінді бапта ${result.found.length} жерде бірдей кездеседі: қажетті орынды таңдаңыз.`}
+        <p className="small">{t("incoming.countDiff", {n: result.comparison.changes.length})}{result.found.length > 1 && " "+t("incoming.locations", {n: result.found.length})}
         </p>
       );
     case "ambiguous":
       return (
-        <p className="small">
-          Бапта келтірілген мәтінге бірдей ұқсайтын бірнеше түрлі үзінді бар, сондықтан Дәлел олардың біреуін таңдамайды.
-          Төмендегі орындарды ашып, өзіңіз салыстырыңыз.
-        </p>
+        <p className="small">{t("incoming.ambiguousDetail")}</p>
       );
     case "none":
       return result.short ? (
-        <p className="small">
-          Келтірілген мәтін бұл бапта сөзбе-сөз жоқ. Мәтін үш сөзден қысқа болғандықтан, ұқсас үзінді ізделмеді.
-        </p>
+        <p className="small">{t("incoming.tooShort")}</p>
       ) : (
-        <p className="small">
-          Келтірілген мәтін бұл бапта жоқ, оған сенімді түрде ұқсайтын үзінді де табылмады. Сөйлем басқа бапта не басқа құжатта
-          болуы мүмкін: Дәлел тек осы бапты тексерді. Бапты өзіңіз толық оқып шығыңыз.
-        </p>
+        <p className="small">{t("incoming.missingDetail")}</p>
       );
   }
 }
@@ -292,13 +262,13 @@ function Places({
 }) {
   return (
     <fieldset className="incoming-places">
-      <legend>{kind === "close" ? "Ұқсас үзінді тұрған орындар" : "Бапта табылған орындар"}</legend>
+      <legend>{kind === "close" ? t("incoming.candidates") : t("incoming.found")}</legend>
       {places.map((p, i) => (
         <label key={p.from} className={i === chosen ? "is-chosen" : undefined}>
           <input type="radio" name="incoming-place" checked={i === chosen} onChange={() => onChoose(i)} />
           <span className="incoming-place-text">
             <strong>
-              {i + 1}-орын · {p.start}–{p.end}
+              {t("incoming.position", {n: i + 1})} {p.start}–{p.end}
             </strong>
             <Context place={p} />
           </span>
@@ -310,10 +280,8 @@ function Places({
 
 function CutWords({ place }: { place: Located }) {
   return (
-    <p className="small incoming-cut" role="note">
-      Назар аударыңыз: үзіндінің шеті бапта сөздің ішіне түседі.
-      {place.startWord && ` Басындағы толық сөз: «${place.startWord}».`}
-      {place.endWord && ` Соңындағы толық сөз: «${place.endWord}».`}
+    <p className="small incoming-cut" role="note">{t("incoming.boundary")}{place.startWord && " "+t("incoming.startWord", {word: place.startWord})}
+      {place.endWord && " "+t("incoming.endWord", {word: place.endWord})}
     </p>
   );
 }
@@ -332,27 +300,24 @@ function SourceFacts({
   return (
     <div className="incoming-facts">
       <dl className="meta">
-        <dt>Дереккөз</dt>
+        <dt>{t("incoming.source")}</dt>
         <dd>
-          {article.title || `${article.article}-бап`} · <code>{article.doc_id}</code>
+          {article.title || t("jury.article", {n: article.article})} · <code>{article.doc_id}</code>
         </dd>
-        <dt>Аралық</dt>
+        <dt>{t("incoming.range")}</dt>
         <dd>
-          {place.start}–{place.end} (Unicode таңбалары; басы кіреді, соңы кірмейді)
-        </dd>
-        <dt>Мәртебесі</dt>
+          {place.start}–{place.end} {t("incoming.rangeUnits")}</dd>
+        <dt>{t("incoming.status")}</dt>
         <dd>
           <SourceTags meta={article} />
         </dd>
-        <dt>Корпус нұсқасы</dt>
+        <dt>{t("incoming.corpus")}</dt>
         <dd>
           <code title={snapshot}>{shortSnapshot(snapshot)}</code>
         </dd>
       </dl>
       <a className="btn btn-small" href={rangeHref(place.start, place.end)} onClick={follow}>
-        <Icon name="open" size={16} />
-        Түпнұсқадан осы аралықты ашу
-      </a>
+        <Icon name="open" size={16} />{t("incoming.openRange")}</a>
     </div>
   );
 }
@@ -378,14 +343,13 @@ function SideBySide({ place, changes }: { place: Located; changes: { source: Seg
     <>
       <div className="incoming-compare">
         <section aria-labelledby="incoming-quote-side">
-          <h4 id="incoming-quote-side">Сіз қойған мәтін</h4>
+          <h4 id="incoming-quote-side">{t("incoming.pasted")}</h4>
           <p lang="kk" className="incoming-side">
             <Marked segments={changes.quote} only="quote" />
           </p>
         </section>
         <section aria-labelledby="incoming-source-side">
-          <h4 id="incoming-source-side">
-            Баптағы ең жақын үзінді · {place.start}–{place.end}
+          <h4 id="incoming-source-side">{t("incoming.closest")} {place.start}–{place.end}
           </h4>
           <p lang="kk" className="incoming-side">
             <Marked segments={changes.source} only="source" />
@@ -393,17 +357,17 @@ function SideBySide({ place, changes }: { place: Located; changes: { source: Seg
         </section>
       </div>
       <section aria-labelledby="incoming-changes-title">
-        <h4 id="incoming-changes-title">Айырмашылықтар ({changes.changes.length})</h4>
+        <h4 id="incoming-changes-title">{t("incoming.differences")}{changes.changes.length})</h4>
         <ol className="incoming-changes">
           {changes.changes.map((c, i) => (
             <li key={i}>
               <span className="incoming-pair">
-                <span className="incoming-label">Бапта:</span>{" "}
-                {c.source ? <span lang="kk">«{c.sourceParts ? <Marked segments={c.sourceParts} only="source" /> : c.source}»</span> : <em>жоқ</em>}
+                <span className="incoming-label">{t("incoming.inArticle")}</span>{" "}
+                {c.source ? <span lang="kk">«{c.sourceParts ? <Marked segments={c.sourceParts} only="source" /> : c.source}»</span> : <em>{t("incoming.none")}</em>}
               </span>
               <span className="incoming-pair">
-                <span className="incoming-label">Келтірілген мәтінде:</span>{" "}
-                {c.quote ? <span lang="kk">«{c.quoteParts ? <Marked segments={c.quoteParts} only="quote" /> : c.quote}»</span> : <em>жоқ</em>}
+                <span className="incoming-label">{t("incoming.inQuote")}</span>{" "}
+                {c.quote ? <span lang="kk">«{c.quoteParts ? <Marked segments={c.quoteParts} only="quote" /> : c.quote}»</span> : <em>{t("incoming.none")}</em>}
               </span>
             </li>
           ))}

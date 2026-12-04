@@ -57,6 +57,26 @@ class RetrievalTests(unittest.TestCase):
         self.index = LegalIndex(self.db)
         self.addCleanup(self.index.close)
 
+    def test_grounds_window_reselects_an_original_span_without_changing_the_ranking(self):
+        from dalel.search_refinement import grounds_topic
+
+        header = "Лицензияны тоқтатуға мыналар негіздер болып табылады: 1) жалған өтініш; 2) алымның төленбеуі."
+        body = header + " " + "Лицензияны тоқтату туралы шешім беріледі. " * 65
+        corpus = self.corpus.with_name("grounds.jsonl")
+        corpus.write_text(json.dumps(article("G:9", "Лицензия", body), ensure_ascii=False), encoding="utf-8")
+        db = self.db.with_name("grounds.sqlite3")
+        build_index(corpus, db)
+        with LegalIndex(db) as index:
+            aid = index._id_to_num["G:9"]
+            later = index._passage(aid, index._first[aid] + 1, 0.68)
+            for question in ("Лицензияны тоқтатудың негіздері қандай?", "Лицензияны токтатудын негиздери кандай?"):
+                actual = index._grounds_window(later, grounds_topic(question))
+                self.assertEqual((actual.doc_id, actual.score), (later.doc_id, later.score))
+                self.assertEqual(actual.text, body[actual.start:actual.end])
+                self.assertIn(header, actual.text)
+            unrelated = grounds_topic("Жәрдемақы төлеудің негіздері қандай?")
+            self.assertEqual(index._grounds_window(later, unrelated), later)
+
     def test_originals_colliding_numbers_and_pagination(self):
         current = self.index.article("A000:1")
         old = self.index.article("B000:1")

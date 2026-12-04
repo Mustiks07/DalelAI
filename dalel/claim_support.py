@@ -9,13 +9,18 @@ request are consulted: no article id, gold answer, removed text or earlier respo
 from __future__ import annotations
 
 import math
+import re
 
 from .answer_grounding import MISSING_BASIS
 from .claim_scope import _key, concepts
+from .search_refinement import grounds_span, grounds_topic
 
 # Particles, negation and quantifier words carry no legal specifics of their own.
 _PARTICLES = {_key(w) for w in """емес жоқ иә көп кем кемінде артық аз болса болмайды болады болу болған
 болмаса айдан айына тек ғана әрі сондай егер бап бабы бабына тармақ""".split()}
+
+
+_DISPOSITION = re.compile(r"(?:арызды қанағаттандыру туралы шешім|сот(?:тың)? шешім)", re.I)
 
 
 # Withdrawing a statement whose specifics occur nowhere in the context was measured (variant C in
@@ -47,6 +52,17 @@ def anchor_statement(section, text, state, evidence, units):
     """
     if not ENABLED or state not in ("supported", "conditional") or not evidence:
         return text, state, evidence
+    # A court disposition may authorize implementation without enumerating the
+    # conditions asked for. Use the actual list only if it is in the sent context.
+    if state == "supported" and len(evidence) == 1 and _DISPOSITION.search(evidence[0].quote):
+        topic = grounds_topic(section)
+        if topic and grounds_span(topic, evidence[0].quote) is None:
+            matching = [u for u in units if grounds_span(topic, u.quote) is not None]
+            if len(matching) == 1:
+                unit = matching[0]
+                return "«" + unit.quote + "»", state, [unit]
+            qualified = "«" + evidence[0].quote + "» Сұралған негіздердің толық тізбесі бұл дәйексөзбен расталмайды."
+            return qualified, "conditional", evidence
     asked = concepts(section)
     cited = set().union(*(concepts(e.quote) for e in evidence))
     novel = _absent(_content(text), asked | cited)

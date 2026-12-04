@@ -10,6 +10,7 @@ from .answer_quantity import missing_quantity, omitted_quantity
 from .claim_support import anchor_statement
 from .claim_scope import constrain_scope
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
+from .text_units import unit_ranges
 from .ollama import Ollama, ServiceError
 from .personal_records import PERSONAL_RECORD_MISSING, asks_for_record_id, record_sections, with_record_gaps
 
@@ -130,24 +131,6 @@ class Context:
     found: tuple[Passage, ...]
     sources: tuple[Source, ...]
     citable: frozenset[str]
-
-
-def unit_ranges(text):
-    # Newlines and sentence boundaries yield complete, contiguous source quotes.
-    # A long unpunctuated unit is left intact; the packer may skip it.
-    marker_start = None
-    for match in re.finditer(r".+?(?:[.!?](?=\s|$)|(?=\n)|$)", text):
-        raw = match.group()
-        start = match.start() + len(raw) - len(raw.lstrip())
-        end = match.end() - len(raw) + len(raw.rstrip())
-        if start >= end:
-            continue
-        if re.fullmatch(r"\d+[.)]", raw.strip()):
-            if marker_start is None:
-                marker_start = start
-            continue
-        yield marker_start if marker_start is not None else start, end
-        marker_start = None
 
 
 def _terms(text):

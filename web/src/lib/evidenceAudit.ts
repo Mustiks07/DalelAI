@@ -1,4 +1,5 @@
 import type { Answer, Article, ArticleSummary, Evidence, Passage } from "../api/types";
+import { t } from "../i18n";
 import { sliceCodePoints } from "./codepoints";
 import { docIdOf } from "./labels";
 
@@ -12,13 +13,13 @@ export function quoteMatches(text: string, e: Evidence, origin = 0): boolean {
 export function eventWindow(day: string, meta: ArticleSummary): string {
   if (!day) return "";
   const { valid_from: first, valid_until: last } = meta;
-  if (first && day < first) return "Оқиға корпустағы басталу күнінен бұрын.";
-  if (last && day > last) return "Оқиға корпустағы аяқталу күнінен кейін.";
-  if (day === last || day === first) return "Оқиға корпустағы шекаралық күнге сәйкес келеді.";
-  if (!first && !last) return "Корпуста мерзімнің басталу және аяқталу күндері көрсетілмеген.";
-  if (!first) return "Корпуста мерзімнің басталу күні көрсетілмеген.";
-  if (!last) return "Корпуста мерзімнің аяқталу күні көрсетілмеген.";
-  return "Оқиға корпуста көрсетілген екі күннің арасында.";
+  if (first && day < first) return t("audit.window.before");
+  if (last && day > last) return t("audit.window.after");
+  if (day === last || day === first) return t("audit.window.boundary");
+  if (!first && !last) return t("audit.window.noDates");
+  if (!first) return t("audit.window.noStart");
+  if (!last) return t("audit.window.noEnd");
+  return t("audit.window.inside");
 }
 
 export async function auditEvidence(answer: Answer, found: Passage[] | null, saved: Record<string, ArticleSummary>,

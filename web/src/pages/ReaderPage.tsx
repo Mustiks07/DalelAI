@@ -1,4 +1,6 @@
 import "./CaseSource.css";
+import { formatNumber, t } from "../i18n";
+import { tx } from "../i18n/tx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Article, Evidence } from "../api/types";
 import { useArticle } from "../state/articles";
@@ -30,7 +32,7 @@ function origin(from: string | null): Origin {
     const data = version?.answer.data;
     const evidence = data?.claims[Number(claim)]?.evidence[Number(ev)];
     return {
-      label: "Тұжырымға оралу",
+      label: t("reader.back.claim"),
       fallback: href(`/case/${caseId}`, { v, claim, src: parts[5] === "panel" ? claim + "." + ev : null }),
       expected: evidence,
       snapshot: data?.snapshot,
@@ -41,26 +43,25 @@ function origin(from: string | null): Origin {
     const [, caseId, v, claim, ev] = parts;
     const data = getCase(caseId!)?.versions.find((x) => x.index === Number(v))?.answer.data;
     return {
-      label: "Өтінішке оралу",
+      label: t("incoming.backLetter"),
       fallback: href(`/case/${caseId}/letter`, { v }),
       expected: data?.claims[Number(claim)]?.evidence[Number(ev)],
       snapshot: data?.snapshot,
     };
   }
   if (kind === "found" && parts.length >= 3) {
-    return { label: "Жауапқа оралу", fallback: href(`/case/${parts[1]}`, { v: parts[2] }) };
+    return { label: t("reader.back.answer"), fallback: href(`/case/${parts[1]}`, { v: parts[2] }) };
   }
   if (kind === "report" && parts.length >= 3) {
-    return { label: "Анықтамаға оралу", fallback: href(`/case/${parts[1]}/report`, { v: parts[2] }) };
+    return { label: t("reader.back.report"), fallback: href(`/case/${parts[1]}/report`, { v: parts[2] }) };
   }
-  if (kind === "audit" && parts.length >= 3) return { label: "Тексеруге оралу", fallback: href(`/case/${parts[1]}/audit`, { v: parts[2] }) };
-  if (kind === "lab") return { label: "Зертханаға оралу", fallback: href("/lab") };
-  if (kind === "four") return { label: "Төрт сынаққа оралу", fallback: href("/lab/four-trials", {series: parts[1], case: parts[2]}) };
-  // "jury" is the archived D-057 answer; "jury.<pair>" is a pair chosen in the protocol.
-  if (kind === "jury") return { label: "Бақылау хаттамасына оралу", fallback: href("/lab/jury", { id: parts[1] }) };
-  if (kind === "pairs") return { label: "Сұрақтар жұбына оралу", fallback: href("/lab/pairs", { id: parts[1] }) };
-  if (kind === "search") return { label: "Іздеу нәтижесіне оралу", fallback: href("/catalog", { tab: "text" }) };
-  return { label: "Каталогқа оралу", fallback: href("/catalog") };
+  if (kind === "audit" && parts.length >= 3) return { label: t("reader.back.audit"), fallback: href(`/case/${parts[1]}/audit`, { v: parts[2] }) };
+  if (kind === "lab") return { label: t("reader.back.lab"), fallback: href("/lab") };
+  if (kind === "four") return { label: t("reader.back.four"), fallback: href("/lab/four-trials", {series: parts[1], case: parts[2]}) };
+  if (kind === "jury") return { label: t("reader.back.jury"), fallback: href("/lab/jury", { id: parts[1] }) };
+  if (kind === "pairs") return { label: t("reader.back.pairs"), fallback: href("/lab/pairs", { id: parts[1] }) };
+  if (kind === "search") return { label: t("reader.back.search"), fallback: href("/catalog", { tab: "text" }) };
+  return { label: t("reader.back.catalog"), fallback: href("/catalog") };
 }
 
 export function ReaderPage({ route }: { route: Route }) {
@@ -69,9 +70,9 @@ export function ReaderPage({ route }: { route: Route }) {
   const state = useArticle(docId, attempt);
   const parent = route.params.get("parent");
   const from = route.params.get("from") === "reference" && parent
-    ? { label: "Сілтеме берілген бапқа оралу", fallback: href(`/source/${parent}`, { s: route.params.get("ps"), e: route.params.get("pe") }) }
+    ? { label: t("reader.back.reference"), fallback: href(`/source/${parent}`, { s: route.params.get("ps"), e: route.params.get("pe") }) }
     : route.params.get("from") === "comparison" && parent
-    ? { label: "Салыстыруға оралу", fallback: href(`/source/${parent}/compare`, { with: route.params.get("peer") }) }
+    ? { label: t("reader.back.comparison"), fallback: href(`/source/${parent}/compare`, { with: route.params.get("peer") }) }
     : origin(route.params.get("from"));
   const s = route.params.get("s");
   const e = route.params.get("e");
@@ -95,7 +96,7 @@ export function ReaderPage({ route }: { route: Route }) {
         </button>
         {loaded && (
           <a className="btn" href={href(`/source/${docId}/compare`, Object.fromEntries(route.params))}>
-            Басқа баппен салыстыру
+            {t("reader.compareOther")}
           </a>
         )}
         {loaded && (state.article.text ?? "").length > 0 && (
@@ -105,30 +106,28 @@ export function ReaderPage({ route }: { route: Route }) {
             aria-expanded={checking}
             aria-controls={checking ? "incoming-quote" : undefined}
             onClick={() => setChecking((v) => !v)}
-          >
-            Келтірілген дәйексөзді тексеру
-          </button>
+          >{t("incoming.open")}</button>
         )}
       </div>
       {state.state === "loading" && (
         <div role="status" className="cluster">
-          <span className="spinner" aria-hidden="true" /> Бап жүктелуде…
+          <span className="spinner" aria-hidden="true" /> {t("reader.loading")}
         </div>
       )}
       {state.state === "error" &&
         (state.error.kind === "not_found" ? (
           <>
             <h1 tabIndex={-1} data-page-heading>
-              Бап табылмады
+              {t("reader.notFound")}
             </h1>
             <p>
-              Корпуста <code>{docId}</code> идентификаторы бар бап жоқ.
+              {tx("reader.notFoundBody", { id: <code>{docId}</code> })}
             </p>
           </>
         ) : (
           <>
             <h1 tabIndex={-1} data-page-heading>
-              Бапты ашу мүмкін болмады
+              {t("reader.openFailed")}
             </h1>
             <ErrorPanel error={state.error} onRetry={() => setAttempt((n) => n + 1)} />
           </>
@@ -221,50 +220,50 @@ function Reader({
   return (
     <article className="reader-grid" aria-labelledby="reader-title">
       <div className="reader-heading">
-      <p className="eyebrow" lang="ru">
+      <p className="eyebrow" lang="ru" translate="no" title={t("source.actNameFromData")}>
         {article.act_title_ru}
       </p>
-      <h1 id="reader-title" tabIndex={-1} data-page-heading>
-        {article.title || `${article.article}-бап`}
+      <h1 id="reader-title" tabIndex={-1} data-page-heading lang="kk" translate="no">
+        {article.title || t("source.articleN", { n: article.article })}
       </h1>
       <div className="cluster" style={{ marginBottom: "var(--space-4)" }}>
         <SourceTags meta={article} />
       </div>
 
       </div>
-      <aside className="reader-meta" aria-label="Баптың деректері">
+      <aside className="reader-meta" aria-label={t("reader.metaAside")}>
       <details open className="disclosure">
-        <summary>Дереккөз туралы толық мәлімет</summary>
+        <summary>{t("reader.metaSummary")}</summary>
         <dl className="meta" style={{ marginTop: "var(--space-3)" }}>
-          <dt>Акт</dt>
-          <dd lang="ru">{article.act_title_ru}</dd>
-          <dt>Акт ID</dt>
+          <dt>{t("reader.meta.act")}</dt>
+          <dd lang="ru" translate="no">{article.act_title_ru}</dd>
+          <dt>{t("reader.meta.actId")}</dt>
           <dd>
             <code>{article.act_id}</code>
           </dd>
-          <dt>Бап</dt>
+          <dt>{t("reader.meta.article")}</dt>
           <dd>{article.article}</dd>
-          <dt>Құжат ID</dt>
+          <dt>{t("reader.meta.docId")}</dt>
           <dd>
             <code>{article.doc_id}</code>
           </dd>
-          <dt>Актінің мәртебесі</dt>
+          <dt>{t("reader.meta.actStatus")}</dt>
           <dd>{actStatus(article.act_status)}</dd>
-          <dt>Баптың күйі</dt>
-          <dd>{article.repealed_article ? "Бап алып тасталған" : "Бап алып тасталмаған"}</dd>
-          <dt>Күшіне енген күні</dt>
+          <dt>{t("reader.meta.articleState")}</dt>
+          <dd>{article.repealed_article ? t("source.excluded") : t("reader.notExcluded")}</dd>
+          <dt>{t("reader.meta.from")}</dt>
           <dd>{formatDate(article.valid_from)}</dd>
-          <dt>Қолданылуы аяқталған күні</dt>
-          <dd>{article.valid_until ? formatDate(article.valid_until) : "көрсетілмеген"}</dd>
-          <dt>Мәтін ұзындығы</dt>
-          <dd>{codePointLength(text).toLocaleString("ru-RU")} таңба</dd>
-          <dt>Корпус нұсқасы</dt>
+          <dt>{t("reader.meta.until")}</dt>
+          <dd>{article.valid_until ? formatDate(article.valid_until) : t("reader.notSpecified")}</dd>
+          <dt>{t("reader.meta.length")}</dt>
+          <dd>{t("reader.chars", { n: formatNumber(codePointLength(text)) })}</dd>
+          <dt>{t("case.meta.snapshot")}</dt>
           <dd>
             <code title={snapshot}>{shortSnapshot(snapshot)}</code>
           </dd>
         </dl>
         <p className="small muted" style={{ marginTop: "var(--space-3)", marginBottom: 0 }}>
-          Күндер актінің метадеректерінен алынған. Олар әр тармақтың барлық редакциясын көрсетпейді.
+          {t("reader.datesNote")}
         </p>
       </details>
       </aside>
@@ -275,24 +274,22 @@ function Reader({
       {range && (
         <div className="stack" style={{ marginBottom: "var(--space-4)" }}>
           {hl ? (
-            <Banner tone={quoteOk === false ? "conflict" : "neutral"} title={fromCheck ? "Тексеру көрсеткен үзінді" : "Белгіленген үзінді"}>
+            <Banner tone={quoteOk === false ? "conflict" : "neutral"} title={(fromCheck ? t("incoming.marked") : t("reader.marked"))}>
               <p className="small">
-                {fromCheck ? "Келтірілген дәйексөзді тексеру тапқан аралық" : "Сервер көрсеткен аралық"}: {range.start}–{range.end}{" "}
-                (Unicode таңбалары). Төменде түпнұсқа мәтін өзгертілмей көрсетілген.
+                {t(fromCheck ? "incoming.rangeNote" : "reader.rangeNote", { start: range.start, end: range.end })}
               </p>
-              {quoteOk === true && <p className="small">Тұжырымдағы дәйексөз осы аралықпен дәл сәйкес келеді.</p>}
+              {quoteOk === true && <p className="small">{t("reader.quoteOk")}</p>}
               {quoteOk === false && (
-                <p className="small">Назар аударыңыз: тұжырымдағы дәйексөздің құжаты, аралығы немесе мәтіні сәйкес келмейді.</p>
+                <p className="small">{t("reader.quoteBad")}</p>
               )}
               <button type="button" className="btn btn-small" onClick={jump}>
-                Үзіндіге өту
+                {t("source.jump")}
               </button>
             </Banner>
           ) : (
-            <Banner tone="conflict" title="Аралық мәтіннен тыс">
+            <Banner tone="conflict" title={t("reader.outside")}>
               <p className="small">
-                Көрсетілген {range.start}–{range.end} аралығы бұл баптың мәтініне сыймайды. Бап толық көрсетілді, бірақ үзінді
-                белгіленбеді.
+                {t("reader.outsideNote", { start: range.start, end: range.end })}
               </p>
             </Banner>
           )}
@@ -300,34 +297,34 @@ function Reader({
       )}
 
       <div className="cluster" style={{ marginBottom: "var(--space-3)" }}>
-        <div className="segmented" role="group" aria-label="Мәтінді көрсету тәсілі">
+        <div className="segmented" role="group" aria-label={t("source.viewMode")}>
           <button type="button" aria-pressed={split} onClick={() => setSplit(true)}>
-            Тармақтарға бөліп
+            {t("source.byParagraph")}
           </button>
           <button type="button" aria-pressed={!split} onClick={() => setSplit(false)}>
-            Бір жолмен, корпустағыдай
+            {t("reader.asInCorpus")}
           </button>
         </div>
-        <span className="small muted">Мәтін өзгертілмейді: тек тармақтар жаңа жолдан басталады.</span>
+        <span className="small muted">{t("reader.unchangedNote")}</span>
       </div>
 
       {references.links.length > 0 && (
-        <p className="small muted">Мәтіндегі сілтемені басып, осы актінің тиісті бабын ашыңыз.</p>
+        <p className="small muted">{t("reader.referencesHint")}</p>
       )}
       {references.failed && (
-        <p className="small">Бапаралық сілтемелер жүктелмеді. <button className="btn btn-small" onClick={references.retry}>Қайталау</button></p>
+        <p className="small">{t("reader.referencesFailed")} <button className="btn btn-small" onClick={references.retry}>{t("error.retry")}</button></p>
       )}
       {text.length === 0 ? (
-        <Banner tone="unverified" title="Мәтін бос">
-          <p className="small">Бұл жазбаның мәтіні корпуста бос. Одан дәйексөз алынбайды.</p>
+        <Banner tone="unverified" title={t("reader.empty")}>
+          <p className="small">{t("reader.emptyNote")}</p>
         </Banner>
       ) : (
-        <div className={`law-text${split ? "" : " law-raw"}`} data-check={quoteOk === false ? "different" : undefined} lang="kk">
+        <div className={`law-text${split ? "" : " law-raw"}`} data-check={quoteOk === false ? "different" : undefined} lang="kk" translate="no">
           {blocks.map((b) => (
             <p key={b.from} className={`law-block law-${b.kind}`}>
               {pieces(b.from, b.to, hl, null).map((p) => {
-                const t = renderText(p.from, p.to);
-                if (!p.mark) return <span key={p.from}>{t}</span>;
+                const piece = renderText(p.from, p.to);
+                if (!p.mark) return <span key={p.from}>{piece}</span>;
                 const first = firstMark;
                 firstMark = false;
                 return (
@@ -337,7 +334,7 @@ function Reader({
                     ref={first ? (el) => void (markRef.current = el) : undefined}
                     tabIndex={first ? -1 : undefined}
                   >
-                    {t}
+                    {piece}
                   </mark>
                 );
               })}

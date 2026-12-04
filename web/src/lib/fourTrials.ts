@@ -1,5 +1,6 @@
 import type { TrialResult, SentSource } from "../api/types";
 import { trialIntegrity } from "./evidenceImpact";
+import { keyedError } from "../i18n";
 import afterChecks from "../../../docs/evaluation/observations/two-source-222d18a/verification.json";
 import afterChecksUrl from "../../../docs/evaluation/observations/two-source-222d18a/verification.json?url";
 import reverseChecksUrl from "../../../docs/evaluation/observations/two-source-222d18a/reverse-verification.json?url";
@@ -21,7 +22,7 @@ const originals = import.meta.glob<string>(
 
 const beforeReviews = {
   holiday: {
-    title: "Мереке күнгі жұмыс",
+    title: "Мереке күнгі жұмыс", // recorded label; shown via four.case.* keys
     full: "85-бап қызметкердің өз қалауымен басқа демалыс күнін алуын, 109-бап ақы таңдағандағы ең төменгі мөлшерді растайды. Екі қорытынды да дұрыс.",
     reduced: "109-бап алынған соң демалыс күні туралы тұжырым сақталды. Екінші бөлікте төлем мөлшерін анықтауға негіз жетіспейтіні ашық айтылды.",
   },
@@ -71,26 +72,26 @@ export const seriesList = [latestSeries, beforeSeries];
 export function originalUrl(series: Series, id: CaseId, variant: Variant | "reverse"): string {
   const key = "../../../docs/evaluation/observations/two-source-" + series.sha.slice(0, 7) + "/" + id + "/" + variant + ".json";
   const url = originals[key];
-  if (!url) throw new Error("Серияның бастапқы файлы жинаққа кірмеген.");
+  if (!url) throw keyedError("recorded.error.noFile");
   return url;
 }
 
 async function readRun(series: Series, id: CaseId, variant: Variant, signal: AbortSignal): Promise<Run> {
   const response = await fetch(originalUrl(series, id, variant), { signal });
-  if (!response.ok) throw new Error("JSON файлы ашылмады.");
+  if (!response.ok) throw keyedError("recorded.error.jsonNotOpened");
   const bytes = await response.arrayBuffer();
   const reference = series.checks[id][variant];
   if (globalThis.crypto?.subtle) {
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (hash !== reference.sha256) throw new Error("Файлдың SHA-256 мәні хаттамаға сәйкес емес.");
+    if (hash !== reference.sha256) throw keyedError("recorded.error.sha");
   }
   const data: Run = JSON.parse(new TextDecoder().decode(bytes));
   const sentIds = data.sent.map(s => s.chunk_id);
   if (data.answer.mode !== "C" || data.answer.status !== reference.status || data.answer.latency_s !== reference.latency_s ||
       data.answer.llm_calls !== reference.llm_calls || JSON.stringify(data.found.slice(0, 5).map(p => p.doc_id)) !== JSON.stringify(reference.top5) ||
       JSON.stringify(sentIds) !== JSON.stringify(reference.sent) || JSON.stringify(sentIds) !== JSON.stringify(data.answer.retrieved)) {
-    throw new Error("Жауап деректері сақталған тексеріске сәйкес емес.");
+    throw keyedError("recorded.error.data");
   }
   return data;
 }
@@ -104,7 +105,7 @@ export async function readTrialPair(series: Series, id: CaseId, signal: AbortSig
       full.answer.snapshot !== reduced.answer.snapshot || JSON.stringify(full.generation) !== JSON.stringify(reduced.generation) ||
       !integrity.sameSearch || integrity.leaked.length || integrity.citedExcluded.length ||
       JSON.stringify(remaining) !== JSON.stringify(reduced.sent) || full.sent.length !== remaining.length + removed.size) {
-    throw new Error("Екі жазбаның бастапқы іздеуі немесе алып тасталған үзінділері сәйкес емес.");
+    throw keyedError("recorded.error.pair");
   }
   return { full, reduced, removed, hashesVerified: Boolean(globalThis.crypto?.subtle) };
 }

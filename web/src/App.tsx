@@ -3,6 +3,7 @@ import { href, lastNavigation, navigate, useRoute, type Route } from "./lib/rout
 import { checkHealth, useHealth } from "./state/health";
 import { Workspace } from "./components/Workspace";
 import { shortSnapshot } from "./lib/labels";
+import { t, useLang, type Key } from "./i18n";
 
 import { CheckEntry } from "./pages/CheckEntry";
 import { AskPage } from "./pages/AskPage";
@@ -28,12 +29,12 @@ const sourceFrom = (r: Route) => (r.path[0] === "source" ? (r.params.get("from")
 const NAV = [
   {
     to: "/",
-    label: "Сұрақ",
+    label: "nav.ask" as Key,
     match: (r: Route) => r.path.length === 0 || r.path[0] === "ask" || r.path[0] === "check" || r.path[0] === "case" || ["case", "found", "report", "audit", "letter"].includes(sourceFrom(r) ?? ""),
   },
-  { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
-  { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
-  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs", "jury", "four"].includes(sourceFrom(r) ?? "") },
+  { to: "/catalog", label: "nav.catalog" as Key, match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
+  { to: "/session", label: "nav.session" as Key, match: (r: Route) => r.path[0] === "session" },
+  { to: "/lab", label: "nav.lab" as Key, match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs", "jury", "four"].includes(sourceFrom(r) ?? "") },
 ];
 
 function page(route: Route, askKey: number) {
@@ -69,53 +70,53 @@ function page(route: Route, askKey: number) {
   }
 }
 
-function title(route: Route): string {
-  if (route.path[0] === "lab" && route.path[1] === "jury") return "Қазылардың бақылау хаттамасы — Дәлел";
-  if (route.path[0] === "lab" && route.path[1] === "four-trials") return "Екі сұрақ, төрт сынақ — Дәлел";
-  if (route.path[0] === "lab" && route.path[1] === "abc") return "Бір сұрақ, үш жауап — Дәлел";
-  if (route.path[0] === "lab" && route.path[1] === "pairs") return "Іздеу тұрақтылығы — Дәлел";
-  const names: Record<string, string> = {
-    check: "Дәйексөздерді тексеру",
-    ask: route.path[1] ? "Жауап" : "Сұрақ қою",
-    case: "Жауап",
-    source: "Бап",
-    catalog: "Каталог",
-    session: "Сессия",
-    lab: "Сарапшы зертханасы",
+function titleName(route: Route): string {
+  const [head, second, sub] = route.path;
+  if (head === "lab" && second === "jury") return t("title.jury");
+  if (head === "lab" && second === "four-trials") return t("title.fourTrials");
+  if (head === "lab" && second === "abc") return t("title.abc");
+  if (head === "lab" && second === "pairs") return t("title.pairs");
+  if (sub === "audit") return t("title.check");
+  if (head === "source" && sub === "compare") return t("title.sourceCompare");
+  if (sub === "letter") return t("title.letter");
+  if (sub === "report") return t("title.report");
+  if (sub === "compare") return t("title.compare");
+  const names: Record<string, Key> = {
+    check: "title.check", ask: second ? "title.answer" : "title.ask", case: "title.answer", source: "title.source",
+    catalog: "title.catalog", session: "title.session", lab: "title.lab",
   };
-  const head = route.path[0];
-  const sub = route.path[2];
-  if (sub === "audit") return "Дәйексөздерді тексеру — Дәлел";
-  if (head === "source" && sub === "compare") return "Екі бапты салыстыру — Дәлел";
-  if (sub === "letter") return "Өтініш жобасы — Дәлел";
-  const name = sub === "report" ? "Анықтама" : sub === "compare" ? "Нұсқаларды салыстыру" : head ? names[head] : "Сұрақ қою";
-  return `${name ?? "Дәлел"} — Дәлел`;
+  const name = head === undefined ? "title.ask" : names[head];
+  return name ? t(name) : t("title.notFound");
+}
+
+function title(route: Route): string {
+  return t("title.withApp", { name: titleName(route) });
 }
 
 function HealthChip() {
   const h = useHealth();
   let dot = "dot";
-  let text = "Тексерілуде…";
+  let text = t("health.checking");
   if (h.state === "unreachable") {
     dot = "dot dot-bad";
-    text = "Сервер жауап бермейді";
+    text = t("health.unreachable");
   } else if (h.state === "ready") {
     dot = "dot dot-ok";
-    text = "Жүйе дайын";
+    text = t("health.ready");
   } else if (h.state === "degraded") {
     dot = "dot dot-warn";
-    text = !h.indexReady ? "Индекс дайын емес" : h.modelReady === false ? "Модель қолжетімсіз" : "Ішінара дайын";
+    text = !h.indexReady ? t("health.indexNotReady") : h.modelReady === false ? t("health.modelUnavailable") : t("health.partial");
   }
   return (
     <button
       type="button"
       className="ws-device"
       onClick={() => void checkHealth()}
-      title="Күйді қайта тексеру"
-      aria-label={`Жүйе күйі: ${text}. Қайта тексеру`}
+      title={t("health.recheck")}
+      aria-label={t("health.aria", { state: text })}
     >
       <span className={dot} aria-hidden="true" />
-      <span><strong>{text}</strong><small>{h.state === "ready" || h.state === "degraded" ? [h.modelName, shortSnapshot(h.snapshot)].filter(Boolean).join(" · ") : "Жергілікті сервис"}</small></span>
+      <span><strong>{text}</strong><small>{h.state === "ready" || h.state === "degraded" ? [h.modelName, shortSnapshot(h.snapshot)].filter(Boolean).join(" · ") : t("health.localService")}</small></span>
     </button>
   );
 }
@@ -125,25 +126,22 @@ function HealthBanner() {
   if (h.state === "unreachable")
     return (
       <div className="health-banner tone-error" role="alert">
-        <strong>Жергілікті Дәлел сервері жауап бермейді.</strong> Сұрақ жіберу, каталог және іздеу уақытша қолжетімсіз.
-        Қолданбаның жергілікті сервері іске қосылғанын тексеріңіз.{" "}
+        <strong>{t("banner.unreachable.title")}</strong> {t("banner.unreachable.body")}{" "}
         <button type="button" className="link-button" onClick={() => void checkHealth()}>
-          Қайта тексеру
+          {t("banner.recheck")}
         </button>
       </div>
     );
   if (h.state === "degraded" && !h.indexReady)
     return (
       <div className="health-banner tone-error" role="alert">
-        <strong>Іздеу индексі дайын емес.</strong> Бұл техникалық күй: каталог пен жауаптар индекс дайын болғанда жұмыс
-        істейді.
+        <strong>{t("banner.index.title")}</strong> {t("banner.index.body")}
       </div>
     );
   if (h.state === "degraded" && h.modelReady === false)
     return (
       <div className="health-banner tone-missing" role="status">
-        <strong>Тіл моделі қолжетімсіз{h.modelName ? ` (${h.modelName})` : ""}.</strong> Каталог, баптарды оқу және үзінді
-        іздеу жұмыс істейді. Жауап алу үшін модельді іске қосып, қайталаңыз.
+        <strong>{t("banner.model.title", { model: h.modelName ? ` (${h.modelName})` : "" })}</strong> {t("banner.model.body")}
       </div>
     );
   return null;
@@ -151,6 +149,8 @@ function HealthBanner() {
 
 export function App() {
   const route = useRoute();
+  // Subscribing here re-renders the whole tree in the new language; no state is reset or refetched.
+  const lang = useLang();
   const [askKey, setAskKey] = useState(0);
   function newQuestion() {
     setAskKey(k => k + 1);
@@ -167,7 +167,7 @@ export function App() {
 
   useEffect(() => {
     document.title = title(route);
-  }, [route]);
+  }, [route, lang]);
 
   // In-app links go through the router, so every entry knows its place in the app history.
   useEffect(() => {
@@ -196,7 +196,7 @@ export function App() {
     heading?.focus({ preventScroll: true });
   }, [route.raw]);
 
-  const crumb = route.path.length === 0 || (route.path[0] === "ask" && !route.path[1]) ? "Жаңа сұрақ" : title(route).replace(/ — Дәлел$/, "");
+  const crumb = route.path.length === 0 || (route.path[0] === "ask" && !route.path[1]) ? t("crumb.newQuestion") : titleName(route);
 
   return (
     <>
@@ -204,7 +204,7 @@ export function App() {
         e.preventDefault();
         document.getElementById("main")?.focus();
       }}>
-        Негізгі мазмұнға өту
+        {t("app.skip")}
       </a>
       <Workspace route={route} nav={NAV} crumb={crumb} health={<HealthChip />} onNew={newQuestion}>
         <HealthBanner />

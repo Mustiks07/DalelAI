@@ -15,11 +15,13 @@ import { Icon } from "../components/Icon";
 import { questionLengthError } from "../lib/question";
 import { locatePart, matchRefinedClaim, staysInPart, type PartRange } from "../lib/parts";
 import { NotFound } from "./NotFound";
+import { t } from "../i18n";
+import { tx } from "../i18n/tx";
 
 export function CasePage({ route }: { route: Route }) {
   const caseId = route.path[1];
   const c = useCase(caseId);
-  if (!c) return <NotFound what="Бұл сұрақ осы сессияда жоқ. Мүмкін, сессия тазаланған немесе қойынды жабылған." />;
+  if (!c) return <NotFound what={t("case.notFound")} />;
   return <CaseView key={c.id + ":" + (route.params.get("v") ?? "")} c={c} route={route} />;
 }
 
@@ -90,12 +92,12 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
     <div className={`case-workspace${active >= 0 ? " case-source-open" : ""}`}>
     <div className="case-column">
       <h1 className="visually-hidden" tabIndex={-1} data-page-heading>
-        Жағдайыңыз бойынша жауап
+        {t("case.heading")}
       </h1>
 
       {c.versions.length > 1 && (
-        <nav aria-label="Мән-жай нұсқалары" className="toolbar">
-          <div className="segmented" role="group" aria-label="Нұсқаны таңдау">
+        <nav aria-label={t("case.versionsNav")} className="toolbar">
+          <div className="segmented" role="group" aria-label={t("case.chooseVersion")}>
             {c.versions.map((v) => (
               <button
                 key={v.index}
@@ -108,7 +110,7 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
             ))}
           </div>
           <a className="btn btn-small" href={href(`/case/${c.id}/compare`, { a: c.versions[0]!.index, b: current.index === c.versions[0]!.index ? c.versions[c.versions.length - 1]!.index : current.index })}>
-            Нұсқаларды салыстыру
+            {t("case.compareVersions")}
           </a>
         </nav>
       )}
@@ -117,22 +119,21 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
         <div className="stack">
           <section className="case-question" aria-labelledby="situation-h">
             <h2 id="situation-h" className="visually-hidden">
-              Сіздің сөзіңіз
+              {t("case.yourWords")}
             </h2>
-            <p className="situation" lang="kk">
+            <p className="situation" lang="kk" translate="no">
               {previous ? <DiffText tokens={wordDiff(previous.question, current.question)} /> : current.question}
             </p>
             {previous && (
               <p className="small muted" style={{ marginBottom: 0 }}>
-                {versionLabel(previous.index, previous.basedOn)} нұсқасымен салыстырғанда өзгерген сөздер белгіленген.
+                {t("case.changedSince", { version: versionLabel(previous.index, previous.basedOn) })}
               </p>
             )}
           </section>
 
           {c.imported && <details className="case-archive">
-            <summary><span>Сақталған анықтама</span></summary>
-            <p>Бұл анықтама «{c.imported.fileName}» файлынан ашылды ({formatDateTime(c.imported.savedAt)} сақталған).
-              Тұжырымдар мен дәйексөздер сол кездегі күйінде көрсетілген және қайта есептелмейді.</p>
+            <summary><span>{t("case.savedReport")}</span></summary>
+            <p>{tx("case.importedNote", { file: <span translate="no">«{c.imported.fileName}»</span>, date: formatDateTime(c.imported.savedAt) })}</p>
           </details>}
           {current.refined && <RefinedPartBanner c={c} v={current} onShowClaim={showClaim} />}
 
@@ -148,15 +149,15 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
 
           {current.answer.state === "done" && (
             <div className="case-actions cluster">
-              <a className="btn" href={href(`/case/${c.id}/audit`, { v: current.index })}>Дәйексөздерді тексеру</a>
+              <a className="btn" href={href(`/case/${c.id}/audit`, { v: current.index })}>{t("case.action.audit")}</a>
               <a className="btn btn-primary" href={href(`/case/${c.id}/report`, { v: current.index })}>
                 <Icon name="print" />
-                Анықтаманы қарау
+                {t("case.action.report")}
               </a>
-              <a className="btn" href={href(`/case/${c.id}/letter`, { v: current.index })}>Өтініш жобасын әзірлеу</a>
+              <a className="btn" href={href(`/case/${c.id}/letter`, { v: current.index })}>{t("case.action.letter")}</a>
               {!c.imported && (
                 <button type="button" className="btn" onClick={focusRefine}>
-                  Мән-жайды нақтылау
+                  {t("case.action.refine")}
                 </button>
               )}
             </div>
@@ -164,7 +165,7 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
 
           {!c.imported && (
             <details className="case-refine-disclosure" open={current.answer.state !== "pending" || undefined}>
-            <summary hidden={current.answer.state !== "pending"}>Мән-жайды нақтылау</summary>
+            <summary hidden={current.answer.state !== "pending"}>{t("case.action.refine")}</summary>
             <RefineForm
               key={`${c.id}:${current.index}`}
               c={c}
@@ -178,27 +179,27 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
           )}
         </div>
 
-        <aside hidden={!answer} className="case-details" aria-label="Әрекеттер мен мәліметтер">
-          <a href={href("/")}>Жаңа сұрақ</a>
+        <aside hidden={!answer} className="case-details" aria-label={t("case.details")}>
+          <a href={href("/")}>{t("crumb.newQuestion")}</a>
           {answer && st && (
             <details className="disclosure small">
-              <summary>Техникалық мәліметтер</summary>
+              <summary>{t("case.technical")}</summary>
               <p className="case-edition">
                 {versionLabel(current.index, current.basedOn)} · {formatDateTime(current.createdAt)}
-                {c.imported ? " · файлдан ашылған анықтама" : ""}
+                {c.imported ? ` · ${t("case.fromFile")}` : ""}
               </p>
               <dl className="meta">
-                <dt>Нәтиже</dt>
+                <dt>{t("case.meta.result")}</dt>
                 <dd>{st.label}</dd>
-                <dt>Іздеу режимі</dt>
+                <dt>{t("case.meta.mode")}</dt>
                 <dd>{answer.mode}</dd>
-                <dt>Уақыт</dt>
+                <dt>{t("case.meta.time")}</dt>
                 <dd>{seconds(answer.latency_s * 1000)}</dd>
-                <dt>Модельге сұрау</dt>
+                <dt>{t("case.meta.calls")}</dt>
                 <dd>{answer.llm_calls}</dd>
-                <dt>Берілген үзінді</dt>
+                <dt>{t("case.meta.passages")}</dt>
                 <dd>{answer.retrieved.length}</dd>
-                <dt>Корпус нұсқасы</dt>
+                <dt>{t("case.meta.snapshot")}</dt>
                 <dd>
                   <code title={answer.snapshot}>{shortSnapshot(answer.snapshot)}</code>
                 </dd>
@@ -246,35 +247,35 @@ function AnswerSection({
   return (
     <section aria-labelledby="answer-h" className="stack">
       <h2 id="answer-h" className="visually-hidden">
-        Жауап
+        {t("title.answer")}
       </h2>
       <div aria-live="polite" className="stack">
         {pending && (
           <div className="case-progress" role="status">
             <p className="banner-title" style={{ color: "var(--ink)" }}>
               <span className="spinner" aria-hidden="true" />
-              Жауап дайындалуда · {seconds(elapsed)}
+              {t("case.progress", { time: seconds(elapsed) })}
             </p>
             <ol className="progress-steps small">
               <li className="step-done">
-                <Icon name="supported" size={16} /> Сұрақ қабылданды
+                <Icon name="supported" size={16} /> {t("case.step.received")}
               </li>
               <li className={v.search.state === "done" ? "step-done" : undefined}>
                 {v.search.state === "error" ? <Icon name="error" size={16} /> : v.search.state === "done" ? <Icon name="supported" size={16} /> : <span className="spinner" aria-hidden="true" />}
                 {v.search.state === "done"
-                  ? `Заңнан ${v.search.items.length} үзінді табылды — оларды төменде қазір ашуға болады`
+                  ? t("case.step.found", { n: v.search.items.length })
                   : v.search.state === "error"
-                    ? "Үзінділерді іздеу сәтсіз аяқталды"
-                    : "Заңнан үзінділер ізделуде"}
+                    ? t("case.step.searchFailed")
+                    : t("case.step.searching")}
               </li>
               <li>
-                <span className="spinner" aria-hidden="true" /> Серверден жауап күтілуде.
+                <span className="spinner" aria-hidden="true" /> {t("case.step.waiting")}
               </li>
             </ol>
             <div className="cluster" style={{ marginTop: "var(--space-3)" }}>
               <button type="button" className="btn" onClick={() => cancel(c.id, v.index)}>
                 <Icon name="stop" />
-                Тоқтату
+                {t("case.stop")}
               </button>
             </div>
           </div>
@@ -284,10 +285,10 @@ function AnswerSection({
           <ErrorPanel
             error={a.error}
             onRetry={c.imported ? undefined : () => run(c.id, v.index, { answerOnly: true })}
-            retryLabel={a.error.kind === "aborted" ? "Қайта жіберу" : "Жауапты қайталау"}
+            retryLabel={a.error.kind === "aborted" ? t("case.resend") : t("case.retryAnswer")}
           >
             {v.search.state === "done" && v.search.items.length > 0 && (
-              <p className="small">Төменде табылған {v.search.items.length} үзіндіні ашып, бапты өзіңіз оқи аласыз.</p>
+              <p className="small">{t("case.openFound", { n: v.search.items.length })}</p>
             )}
           </ErrorPanel>
         )}
@@ -343,12 +344,12 @@ function AnswerBody({
         <p className="small">{st.hint}</p>
         {answer.abstain && (
           <p className="small">
-            Бұл — құқықтық нәтиже: корпустан негіз табылмағандықтан Дәлел жауап бермеді. Жүйе ақаулығы емес.
+            {t("case.abstainNote")}
           </p>
         )}
         {answer.llm_calls === 0 && (
           <p className="small" data-no-model-call>
-            Модель шақырылған жоқ: бұл жауапты сервер дереккөзсіз бірден қайтарды.
+            {t("case.noModelCall")}
           </p>
         )}
       </div>
@@ -356,7 +357,7 @@ function AnswerBody({
       {answer.answer && (
         <section className="case-narrative" aria-labelledby={`short-${v.index}`}>
           <h2 id={`short-${v.index}`} className="visually-hidden">
-            Қысқа жауап
+            {t("case.shortAnswer")}
           </h2>
           <AnswerNarrative answer={answer} citations={citations} />
         </section>
@@ -367,8 +368,8 @@ function AnswerBody({
       {answer.claims.length > 0 && (
         <section aria-labelledby={`claims-${v.index}`} className="stack">
           <div className="section-head" style={{ marginTop: "var(--space-4)" }}>
-            <h2 id={`claims-${v.index}`}>Әр бөлік бойынша</h2>
-            {missing > 0 && <span className="small muted">Нақтылауды қажет ететін бөлік: {missing}</span>}
+            <h2 id={`claims-${v.index}`}>{t("case.byPart")}</h2>
+            {missing > 0 && <span className="small muted">{t("case.needClarify", { n: missing })}</span>}
           </div>
           {answer.claims.map((claim, i) => (
             <ClaimCard
@@ -403,11 +404,11 @@ function AnswerNarrative({ answer, citations }: { answer: Answer; citations: Cit
   const normalize = (s: string) => s.trim().replace(/\s+/g, " ");
   if (texts.length && texts.every(Boolean) && normalize(texts.join(" ")) === normalize(answer.answer)) {
     return <div className="case-narrative-text">{texts.map((text, i) => <p key={i}>
-      {text} {chips(citations.sources.filter(item => item.claim === i))}
+      <span lang="kk" translate="no">{text}</span> {chips(citations.sources.filter(item => item.claim === i))}
     </p>)}</div>;
   }
-  return <>{answer.answer && <p className="case-narrative-text">{answer.answer}</p>}
-    {citations.sources.length > 0 && <div className="case-chip-list" aria-label="Тұжырымдардың дереккөздері">
+  return <>{answer.answer && <p className="case-narrative-text" lang="kk" translate="no">{answer.answer}</p>}
+    {citations.sources.length > 0 && <div className="case-chip-list" aria-label={t("case.claimSources")}>
       {chips(citations.sources)}</div>}</>;
 }
 
@@ -430,9 +431,9 @@ function FoundPassages({
   return (
     <details className="disclosure card" open={open || undefined} id={`found-${v.index}`}>
       <summary>
-        Табылған үзінділер{s.state === "done" ? ` (${s.items.length})` : ""}
+        {t("case.found")}{s.state === "done" ? ` (${s.items.length})` : ""}
         <span className="small muted" style={{ fontWeight: 400 }}>
-          — жақсартылған іздеу (C), модельсіз жұмыс істейді
+          {t("case.foundNote")}
         </span>
       </summary>
       <div className="stack" style={{ marginTop: "var(--space-3)" }}>
@@ -445,10 +446,10 @@ function FoundPassages({
         )}
         {s.state === "error" && s.error && <ErrorPanel error={s.error} onRetry={c.imported ? undefined : () => run(c.id, v.index)} />}
         {s.state === "done" && s.items.length === 0 && (
-          <p>Іздеу бос нәтиже берді: корпуста бұл сұрақтың сөздеріне сәйкес үзінді жоқ.</p>
+          <p>{t("case.foundEmpty")}</p>
         )}
         {s.state === "done" && s.items.length > 0 && (
-          <ol className="result-list" aria-label="Табылған үзінділер тізімі">
+          <ol className="result-list" aria-label={t("case.foundList")}>
             {s.items.map((p, i) => (
               <PassageItem
                 key={p.chunk_id}
@@ -483,36 +484,36 @@ function RefinedPartBanner({ c, v, onShowClaim }: { c: CaseRecord; v: CaseVersio
   return (
     <section className="card stack refined-part" aria-labelledby={`refined-${v.index}`}>
       <h2 id={`refined-${v.index}`} className="eyebrow" style={{ fontSize: "0.8125rem" }}>
-        Нақтыланған бөлік
+        {t("case.refinedPart")}
       </h2>
       <p style={{ margin: 0 }}>
-        <span className="muted">{r.section || r.claim + 1}-бөлік:</span> <q lang="kk">{r.part}</q>
+        <span className="muted">{t("part.nLabel", { n: r.section || r.claim + 1 })}</span> <q lang="kk" translate="no">{r.part}</q>
       </p>
       <dl className="meta">
-        <dt>{base ? versionLabel(base.index, base.basedOn) : "Алдыңғы нұсқа"}</dt>
+        <dt>{base ? versionLabel(base.index, base.basedOn) : t("case.previousVersion")}</dt>
         <dd>
           <Badge tone={before.tone}>{before.label}</Badge>
         </dd>
-        <dt>Осы нұсқа</dt>
+        <dt>{t("case.thisVersion")}</dt>
         <dd>
           {after ? (
             <Badge tone={after.tone}>{after.label}</Badge>
           ) : v.answer.state === "pending" ? (
-            "Жауап дайындалуда"
+            t("case.answerPending")
           ) : v.answer.state === "done" ? (
-            "Жауапта бұл бөлік бөлек көрсетілмеген"
+            t("case.partNotShown")
           ) : (
-            "Жауап алынбады"
+            t("case.noAnswer")
           )}
         </dd>
       </dl>
       <div className="cluster">
         <a className="btn btn-small" href={href(`/case/${c.id}`, { v: first.index })}>
-          Бастапқы сұраққа оралу
+          {t("case.backToOriginal")}
         </a>
         {after && now !== null && (
           <button type="button" className="btn btn-small btn-ghost" onClick={() => onShowClaim(now)}>
-            Осы бөліктің тұжырымына өту
+            {t("case.goToClaim")}
           </button>
         )}
       </div>
@@ -589,17 +590,16 @@ function RefineForm({
   return (
     <section ref={sectionRef} className="card stack refine-form" aria-labelledby={`${id}-h`}>
       <div>
-        <h2 id={`${id}-h`}>{chosen ? "Сұрақтың бір бөлігін нақтылау" : "Мән-жайды нақтылау"}</h2>
+        <h2 id={`${id}-h`}>{chosen ? t("refine.headingPart") : t("refine.heading")}</h2>
         <p className="small muted">
-          Бір фактіні өзгертіңіз немесе қосыңыз (мысалы, «кесте бойынша» орнына «кестеден тыс»). Дәлел жаңа нұсқа құрып,
-          негіздерді қайта тексереді. Алдыңғы нұсқа осы сессияда сақталады.
+          {t("refine.lead")}
         </p>
       </div>
       {focus && chosen && answer && (
         <PartMap answer={answer} chosen={focus.claim} placed={placed} hintId={`${id}-part`} onShowClaim={onShowClaim} />
       )}
       <div className="field">
-        <label htmlFor={`${id}-t`}>Нақтыланған мән-жай</label>
+        <label htmlFor={`${id}-t`}>{t("refine.fieldLabel")}</label>
         <textarea
           id={`${id}-t`}
           ref={textareaRef}
@@ -618,34 +618,33 @@ function RefineForm({
         />
       </div>
       {chosen && outside && <div className="panel small" role="status">
-        <p>{targetRange ? "Өзгеріс таңдалған бөліктің шегінен шықты. Басқа бөліктерді бастапқы қалпына келтіріңіз немесе толық сұрақты нақтылаңыз."
-          : "Бөліктің шекарасы анықталмады. Мәтінді толық сұрақ ретінде нақтылауға болады."}</p>
-        <button type="button" className="link-button" onClick={() => { onClearFocus(); textareaRef.current?.focus(); }}>Толық сұрақты нақтылау</button>
+        <p>{targetRange ? t("refine.outside") : t("refine.noBoundary")}</p>
+        <button type="button" className="link-button" onClick={() => { onClearFocus(); textareaRef.current?.focus(); }}>{t("refine.whole")}</button>
       </div>}
       {tooLong && <p id={id + "-length"} role="alert">{tooLong}</p>}
       {changed && (
         <div className="panel small" aria-live="polite">
-          <p className="eyebrow">Өзгеріс</p>
-          <p className="situation" style={{ marginBottom: 0 }}>
+          <p className="eyebrow">{t("refine.change")}</p>
+          <p className="situation" lang="kk" translate="no" style={{ marginBottom: 0 }}>
             <DiffText tokens={tokens} />
           </p>
         </div>
       )}
       <div className="cluster">
         <button type="button" className="btn btn-primary" disabled={!changed || busy || outside} onClick={submit}>
-          Жаңа нұсқаны тексеру
+          {t("refine.submit")}
         </button>
         {changed && (
           <button type="button" className="btn btn-ghost" onClick={() => setText(v.question)}>
-            Өзгерісті болдырмау
+            {t("refine.undo")}
           </button>
         )}
         {chosen && (
           <button type="button" className="btn btn-ghost" onClick={cancelPart}>
-            Нақтылаудан бас тарту
+            {t("refine.cancelPart")}
           </button>
         )}
-        {busy && <span className="small muted">Ағымдағы жауап дайын болғанша күтіңіз.</span>}
+        {busy && <span className="small muted">{t("refine.wait")}</span>}
       </div>
     </section>
   );
@@ -670,22 +669,22 @@ function PartMap({
   return (
     <div className="panel stack part-focus">
       <div>
-        <p className="eyebrow">Нақтыланатын бөлік</p>
+        <p className="eyebrow">{t("part.focus")}</p>
         <p className="claim-head" style={{ justifyContent: "flex-start", marginBottom: "var(--space-1)" }}>
           <Badge tone={st.tone}>{st.label}</Badge>
-          <span className="small muted">{part.section || chosen + 1}-бөлік</span>
+          <span className="small muted">{t("part.n", { n: part.section || chosen + 1 })}</span>
         </p>
-        <p className="situation" lang="kk" style={{ marginBottom: "var(--space-2)" }}>
+        <p className="situation" lang="kk" translate="no" style={{ marginBottom: "var(--space-2)" }}>
           <q>{part.part}</q>
         </p>
         <p className="small" id={hintId} style={{ margin: 0 }}>
           {placed
-            ? "Курсор мәтіндегі осы бөліктің алдына қойылды. Осы бөлікке қатысты фактіні қосыңыз. Қалған сұрақтар жаңа нұсқаға бастапқы мәтінімен өтеді."
-            : "Таңдалған бөліктің мәтіндегі орны анықталмады."}
+            ? t("part.placed")
+            : t("part.notPlaced")}
         </p>
       </div>
       <div>
-        <p className="eyebrow">Сұрақтың бөліктері</p>
+        <p className="eyebrow">{t("part.list")}</p>
         <ul className="part-map">
           {answer.claims.map((claim, i) => {
             const s = shownClaimStatus(claim);
@@ -694,18 +693,18 @@ function PartMap({
               <li key={i} className={i === chosen ? "is-chosen" : undefined}>
                 <Badge tone={s.tone}>{s.label}</Badge>
                 <span className="part-map-text">
-                  <span className="muted">{claim.section || i + 1}-бөлік:</span> <q lang="kk">{claim.part}</q>
+                  <span className="muted">{t("part.nLabel", { n: claim.section || i + 1 })}</span> <q lang="kk" translate="no">{claim.part}</q>
                   <span className="small part-map-note">
                     {i === chosen
-                      ? "Осы бөлік нақтыланады"
+                      ? t("part.chosen")
                       : quoted
-                        ? `Дәйексөзбен жауап берілген (${claim.evidence.length})`
-                        : "Дәйексөз жоқ"}
+                        ? t("part.quoted", { n: claim.evidence.length })
+                        : t("part.noQuote")}
                   </span>
                 </span>
                 <button type="button" className="btn btn-small btn-ghost" onClick={() => onShowClaim(i)}>
-                  Тұжырымды көру
-                  <span className="visually-hidden">: {claim.section || i + 1}-бөлік</span>
+                  {t("part.showClaim")}
+                  <span className="visually-hidden">: {t("part.n", { n: claim.section || i + 1 })}</span>
                 </button>
               </li>
             );

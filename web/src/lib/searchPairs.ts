@@ -10,7 +10,6 @@ export type Dataset = {
   titles: Record<string, string>; pairs: Pair[];
 };
 export const modes = ["B", "C"] as const;
-export const noiseNames: Record<Noise, string> = { lat: "Латынша жазу", nokz: "Қазақ әріптерін алмастыру", typo: "Теру қатесі" };
 
 export async function readPairs(signal: AbortSignal): Promise<Dataset> {
   const response = await fetch("./examples/search-pairs.json", { signal });
