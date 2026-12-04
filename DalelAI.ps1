@@ -1,7 +1,7 @@
 #requires -version 5.1
 [CmdletBinding()]
 param(
-    [ValidateSet('Start', 'Prepare', 'Check', 'Batch')][string]$Action = 'Start',
+    [ValidateSet('Start', 'Prepare', 'Check', 'Batch', 'Evaluate')][string]$Action = 'Start',
     [ValidateSet('RTX3050', 'CPU')][string]$Device = 'RTX3050',
     [string]$DataDir = 'data',
     [string]$ModelStore = $env:OLLAMA_MODELS,
@@ -9,6 +9,7 @@ param(
     [ValidateRange(1, 65535)][int]$Port = 8070,
     [ValidateSet('A', 'B', 'C')][string]$Mode = 'C',
     [string]$Questions,
+    [string]$Gold,
     [string]$Out,
     [switch]$Resume
 )
@@ -30,6 +31,7 @@ try {
         '--data', $DataDir, '--ollama-url', $OllamaUrl, '--mode', $Mode)
     if ($ModelStore) { $options += @('--model-store', $ModelStore) }
     if ($Questions) { $options += @('--questions', $Questions) }
+    if ($Gold) { $options += @('--gold', $Gold) }
     if ($Out) { $options += @('--out', $Out) }
     if ($Resume) { $options += '--resume' }
     & $runner.Source @pythonArgs @options

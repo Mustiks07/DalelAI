@@ -88,7 +88,12 @@ def bundle(data: Path, output: Path) -> str:
             "Запуск на компьютере с RTX 3050:\n"
             "powershell -NoProfile -ExecutionPolicy Bypass -File .\\DalelAI.ps1\n"
             "На CPU добавьте -Device CPU. Откройте http://127.0.0.1:8070/ в браузере. "
-            "Для просмотра сохранённого испытания откройте Зертхана. Ctrl+C завершает сервер.\n",
+            "Для просмотра сохранённого испытания откройте Зертхана. Ctrl+C завершает сервер.\n\n"
+            "Полная оценка A/B/C на 122 вопросах партнёра. В новом окне PowerShell из папки DalelAI:\n"
+            "powershell -NoProfile -ExecutionPolicy Bypass -File .\\DalelAI.ps1 -Action Evaluate -Out .\\runs\\abc\n"
+            "Для продолжения после прерывания повторите эту команду с -Resume. Для CPU укажите "
+            "-Device CPU в обеих командах. Папка прогона и точная команда продолжения выводятся до генерации. "
+            "Итоговая таблица находится в runs\\abc\\report\\report.md.\n",
             encoding="utf-8-sig")
         if not (stage / "DalelAI.ps1").is_file():
             raise ValueError("The selected commit has no Windows launcher")
