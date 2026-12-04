@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="282" viewBox="0 0 480 282" role="img" aria-labelledby="title desc">
+  <title id="title">DalelAI · Дәлел</title>
+  <desc id="desc">Правовая справочная на казахском. Справа закладка статьи 109 Трудового кодекса.</desc>
+  <defs><clipPath id="cover"><rect width="480" height="282" rx="12"/></clipPath></defs>
+  <g clip-path="url(#cover)">
+    <path d="M0 0h480v282H0z" fill="#103e40"/>
+    <path d="M365 0h115v282H225z" fill="#174a4b"/>
+    <path d="m378 0-143 282m189-282-145 282m169-200H334m58 102H280" fill="none" stroke="#7b9e8b" opacity=".4"/>
+    <g transform="translate(22 18) scale(1.12)"><path d="M12 6.5H7.5v19H12M20 6.5h4.5v19H20" fill="none" stroke="#e8f7ec" stroke-width="3"/><rect x="11.5" y="14" width="9" height="4" rx="1" fill="#f0b429"/></g>
+    <g font-family="Segoe UI, Arial, sans-serif">
+      <text x="69" y="46" fill="#e2eee6" font-size="22" font-weight="600">DalelAI</text>
+      <text x="24" y="148" fill="#faf8ee" font-size="94" font-weight="650" letter-spacing="-4">Дәлел</text>
+      <text x="30" y="202" fill="#deebe3" font-size="27">Ответы на казахском</text>
+      <text x="30" y="237" fill="#deebe3" font-size="27">с цитатами из закона</text>
+      <g transform="rotate(8 403 54)">
+        <path d="M352-15h104v120l-52-19-52 19z" fill="#f5e8bd"/>
+        <path d="M367 32h74M367 72h74" stroke="#9c956c"/>
+        <text x="404" y="61" text-anchor="middle" fill="#26483d" font-family="Georgia,Cambria,serif" font-size="30" font-weight="bold">109</text>
+      </g>
+    </g>
+  </g>
+</svg>
