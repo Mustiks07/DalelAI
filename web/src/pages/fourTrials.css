@@ -1,0 +1,29 @@
+.four-page { max-width: 73rem; }
+.four-page > .eyebrow { margin-top: var(--space-5); }
+.four-measures, .four-runs { display: grid; gap: var(--space-3); }
+.four-measures { grid-template-columns: repeat(3,minmax(0,1fr)); background: var(--brand-soft); border-radius: var(--radius-m); padding: var(--space-4); }
+.four-measures div { display: grid; gap: .2rem; }
+.four-measures strong { font-size: var(--step-3); color: var(--brand); }
+.four-nav { display: flex; flex-wrap: wrap; gap: .55rem; margin: var(--space-5) 0; }
+.four-check, .four-review { border-left: 3px solid var(--brand); background: var(--surface-2); padding: var(--space-3) var(--space-4); }
+.four-check p, .four-review p, .four-claims p { margin: .3rem 0 0; }
+.four-runs { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+.four-run { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: clamp(.85rem,2vw,1.3rem); min-width: 0; }
+.four-run-title { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+.four-run-title h3, .four-review h4 { margin: 0; }
+.four-run h4 { font-size: var(--step-0); }
+.four-claims, .four-list { list-style: none; padding-left: 0; }
+.four-claims > li { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.four-quote { font-size: var(--step--1); margin-top: .35rem; }
+.four-quote blockquote { font-family: var(--font-law); margin: .5rem 0; background: var(--law-bg); padding: .65rem; border-left: 2px solid var(--gold); }
+.four-page summary { cursor: pointer; }
+.four-subsection { padding: .85rem 0; }
+.four-subsection > summary { font-weight: 600; }
+.four-list li, .four-ranked li { margin: .45rem 0; }
+.four-list ul { padding-left: 1.2rem; }
+.four-citations a { display: inline-block; margin-right: .45rem; }
+@media (max-width: 720px) {
+  .four-runs { grid-template-columns: minmax(0,1fr); }
+  .four-measures { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+  .four-measures div { grid-template-columns: 3.5rem 1fr; align-items: center; }
+}
