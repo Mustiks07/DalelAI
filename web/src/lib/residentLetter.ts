@@ -1,5 +1,5 @@
 import type { Answer, Article, Evidence } from "../api/types";
-import { sliceCodePoints } from "./codepoints";
+import { quoteMatches } from "./evidenceAudit";
 import { actStatus, docIdOf } from "./labels";
 
 export interface LetterFields {
@@ -44,8 +44,7 @@ export async function checkLetterSources(
     }
     try {
       const article = await read(e.doc_id);
-      if (article.doc_id !== e.doc_id || !e.quote.trim() || !Number.isInteger(e.start) ||
-          !Number.isInteger(e.end) || sliceCodePoints(article.text, e.start, e.end) !== e.quote) {
+      if (article.doc_id !== e.doc_id || !quoteMatches(article.text, e)) {
         return { ...base, reason: "Дәйексөз баптың көрсетілген жеріндегі мәтінмен дәл сәйкес келмейді." };
       }
       const status = actStatus(article.act_status) + (article.repealed_article ? ", бап алып тасталған" : "");

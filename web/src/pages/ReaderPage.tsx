@@ -40,6 +40,7 @@ function origin(from: string | null): Origin {
   if (kind === "report" && parts.length >= 3) {
     return { label: "Анықтамаға оралу", fallback: href(`/case/${parts[1]}/report`, { v: parts[2] }) };
   }
+  if (kind === "audit" && parts.length >= 3) return { label: "Тексеруге оралу", fallback: href(`/case/${parts[1]}/audit`, { v: parts[2] }) };
   if (kind === "lab") return { label: "Зертханаға оралу", fallback: href("/lab") };
   if (kind === "pairs") return { label: "Сұрақтар жұбына оралу", fallback: href("/lab/pairs", { id: parts[1] }) };
   if (kind === "search") return { label: "Іздеу нәтижесіне оралу", fallback: href("/catalog", { tab: "text" }) };

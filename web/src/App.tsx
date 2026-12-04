@@ -11,6 +11,7 @@ import { CatalogPage } from "./pages/CatalogPage";
 import { ComparePage } from "./pages/ComparePage";
 import { LetterPage } from "./pages/LetterPage";
 import { ReportPage } from "./pages/ReportPage";
+import { AuditPage } from "./pages/AuditPage";
 import { SessionPage } from "./pages/SessionPage";
 import { LabPage } from "./pages/LabPage";
 import { SearchPairsPage } from "./pages/SearchPairsPage";
@@ -23,7 +24,7 @@ const NAV = [
   {
     to: "/",
     label: "Сұрақ",
-    match: (r: Route) => r.path.length === 0 || r.path[0] === "case" || ["case", "found", "report"].includes(sourceFrom(r) ?? ""),
+    match: (r: Route) => r.path.length === 0 || r.path[0] === "case" || ["case", "found", "report", "audit"].includes(sourceFrom(r) ?? ""),
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
@@ -36,6 +37,7 @@ function page(route: Route) {
     case undefined:
       return <AskPage />;
     case "case":
+      if (sub === "audit") return <AuditPage route={route} />;
       if (sub === "compare") return <ComparePage route={route} />;
       if (sub === "letter") return <LetterPage route={route} />;
       if (sub === "report") return <ReportPage route={route} />;
@@ -65,6 +67,7 @@ function title(route: Route): string {
   };
   const head = route.path[0];
   const sub = route.path[2];
+  if (sub === "audit") return "Дәйексөздерді тексеру — Дәлел";
   if (sub === "letter") return "Өтініш жобасы — Дәлел";
   const name = sub === "report" ? "Анықтама" : sub === "compare" ? "Нұсқаларды салыстыру" : head ? names[head] : "Сұрақ қою";
   return `${name ?? "Дәлел"} — Дәлел`;

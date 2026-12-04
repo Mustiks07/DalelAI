@@ -107,6 +107,7 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
 
           {current.answer.state === "done" && (
             <div className="mobile-actions cluster">
+              <a className="btn" href={href(`/case/${c.id}/audit`, { v: current.index })}>Дәйексөздерді тексеру</a>
               <a className="btn btn-primary" href={href(`/case/${c.id}/report`, { v: current.index })}>
                 <Icon name="print" />
                 Анықтаманы қарау
@@ -128,6 +129,7 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
         <aside className="stack" aria-label="Әрекеттер мен мәліметтер">
           <section className="panel stack">
             <h2 style={{ fontSize: "var(--step-0)", margin: 0 }}>Әрекеттер</h2>
+            {current.answer.state === "done" && <a className="btn" href={href(`/case/${c.id}/audit`, { v: current.index })}>Дәйексөздерді тексеру</a>}
             <a
               className="btn btn-primary"
               href={href(`/case/${c.id}/report`, { v: current.index })}

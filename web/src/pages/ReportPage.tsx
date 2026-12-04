@@ -98,6 +98,7 @@ function Report({ c, v }: { c: CaseRecord; v: CaseVersion }) {
             <Icon name="download" />
             Файлға сақтау (JSON)
           </button>
+          <a className="btn" href={href(`/case/${c.id}/audit`, { v: v.index })}>Дәйексөздерді тексеру</a>
           <a className="btn" href={href(`/case/${c.id}/letter`, { v: v.index })}>
             Өтініш жобасын әзірлеу
           </a>

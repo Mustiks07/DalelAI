@@ -69,12 +69,15 @@ test("busy model, unverifiable model output and context overflow are technical e
   await expect(page.getByText("Толық жауап").first()).toBeVisible();
 });
 
-test("question longer than the server limit cannot be typed", async ({ page }) => {
+test("keeps overlength drafts and rejects submission using Unicode code points", async ({ page }) => {
   await page.goto("./");
   const area = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
-  await area.fill("ә".repeat(1900));
-  expect((await area.inputValue()).length).toBe(1800);
-  await expect(page.getByText("1800 / 1800 таңба.")).toBeVisible();
+  const draft = "😀".repeat(1801);
+  await area.fill(draft);
+  await area.press("Control+Enter");
+  await expect(area).toHaveValue(draft);
+  await expect(page.getByRole("alert")).toContainText("1801 таңба");
+  await expect(area).toBeFocused();
 });
 
 test("server unreachable is shown as such", async ({ page }) => {

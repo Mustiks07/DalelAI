@@ -1,0 +1,31 @@
+import fs from "node:fs";
+import { ask, expect, noHorizontalOverflow, QUESTIONS, test } from "./fixtures";
+
+test("checks the original file, flags an edited quotation and keeps the audit local", async ({ page }, info) => {
+  await ask(page, QUESTIONS.holiday);
+  await page.getByRole("link", { name: /Анықтаманы қарау/ }).filter({ visible: true }).first().click();
+  const receipt = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Файлға сақтау (JSON)" }).click();
+  const path = info.outputPath("before.json");
+  await (await receipt).saveAs(path);
+  const saved = JSON.parse(fs.readFileSync(path, "utf8"));
+  await page.getByRole("link", { name: "Дәйексөздерді тексеру" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "2 / 2" })).toBeVisible();
+  await page.getByLabel("Оқиға күні", { exact: false }).fill("1900-01-01");
+  await expect(page.getByText("Оқиға корпустағы басталу күнінен бұрын.").first()).toBeVisible();
+  await noHorizontalOverflow(page);
+  saved.case.versions[0].answer.data.claims[0].evidence[0].quote += " өзгертілген";
+  await page.goto("./#/session");
+  await page.locator('input[type="file"]').setInputFiles({ name: "changed.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(saved)) });
+  await page.getByRole("link", { name: "Дәйексөздерді тексеру" }).filter({ visible: true }).first().click();
+  await expect(page.getByRole("status").filter({ hasText: "1 / 2" })).toBeVisible();
+  const auditFile = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Тексеру нәтижесін сақтау (JSON)" }).click();
+  const result = info.outputPath("audit.json");
+  await (await auditFile).saveAs(result);
+  const report = JSON.parse(fs.readFileSync(result, "utf8"));
+  expect(report.claims[0].evidence[0].original_text).toBe("mismatch");
+  expect(report.claims[0].evidence[0].saved_passage).toBe("mismatch");
+  expect(report.claims[1].evidence[0].original_text).toBe("match");
+  expect(fs.readFileSync(result, "utf8")).not.toContain(QUESTIONS.holiday);
+});
