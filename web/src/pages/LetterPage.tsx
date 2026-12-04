@@ -8,6 +8,7 @@ import { loadArticle } from "../state/articles";
 import { useCase } from "../state/session";
 import { NotFound } from "./NotFound";
 import "../styles/letter.css";
+import "./secondaryPages.css";
 
 export function LetterPage({ route }: { route: Route }) {
   const c = useCase(route.path[1]);
@@ -25,7 +26,7 @@ type Checks = Awaited<ReturnType<typeof checkLetterSources>>;
 // Clearing the session (or reloading the tab) releases the associated draft.
 const drafts = new WeakMap<Answer, { fields: LetterFields; selected: Set<string> }>();
 
-function LetterEditor({ answer, original, caseUrl }: { answer: Answer; original: string; caseUrl: string }) {
+export function LetterEditor({ answer, original, caseUrl, embedded = false }: { answer: Answer; original: string; caseUrl: string; embedded?: boolean }) {
   const [fields, setFields] = useState<LetterFields>(() => drafts.get(answer)?.fields ?? blankLetter);
   const [checks, setChecks] = useState<Checks | null>(null);
   const [selected, setSelected] = useState<Set<string>>(() => drafts.get(answer)?.selected ?? new Set());
@@ -78,37 +79,32 @@ function LetterEditor({ answer, original, caseUrl }: { answer: Answer; original:
     } finally { setSaving(false); }
   };
 
-  return <div className="page letter-page" lang="kk">
-    <a href={caseUrl} className="letter-back"><Icon name="back" size={16} /> Жауапқа оралу</a>
-    <h1 tabIndex={-1} data-page-heading>Өтініш жобасы</h1>
-    <p className="lead">Түсіндірме сұрауға арналған хатты өз сөзіңізбен жазыңыз. Оны Word құжаты ретінде осы құрылғыға сақтай аласыз.</p>
-    <div className="letter-grid">
-      <div className="stack">
-        <section className="card stack" aria-labelledby="letter-fields">
-          <h2 id="letter-fields">Хат мәтіні</h2>
-          <div className="field"><label htmlFor="letter-to">Кімге</label>
-            <input className="input" id="letter-to" value={fields.recipient}
-              placeholder="Мекеме немесе жауапты адам" onChange={(e) => update("recipient", e.target.value)} /></div>
-          <div className="field"><label htmlFor="letter-from">Кімнен <span className="small muted">(міндетті емес)</span></label>
-            <input className="input" id="letter-from" value={fields.sender} onChange={(e) => update("sender", e.target.value)} /></div>
-          <div className="field"><label htmlFor="letter-facts">Жағдайым</label>
-            <textarea className="textarea" id="letter-facts" rows={3} value={fields.circumstances}
-              placeholder="Хатқа енгізгіңіз келетін мән-жайды ғана жазыңыз." onChange={(e) => update("circumstances", e.target.value)} /></div>
-          <div className="field"><label htmlFor="letter-question">Негізгі сұрағым</label>
-            <textarea ref={question} className="textarea" id="letter-question" required rows={3} value={fields.question}
-              onChange={(e) => update("question", e.target.value)} />
-            {!fields.question.trim() && <button className="btn btn-small" type="button" onClick={() => {
-              update("question", original); question.current?.focus();
-            }}>Бастапқы сұрағымды қолдану</button>}</div>
-          <div className="field"><label htmlFor="letter-open">Ашық қалған сұрағым <span className="small muted">(міндетті емес)</span></label>
-            <textarea className="textarea" id="letter-open" rows={2} value={fields.unresolved}
-              placeholder="Қай тұсты қосымша нақтылағыңыз келеді?" onChange={(e) => update("unresolved", e.target.value)} />
-            {!fields.unresolved.trim() && unresolvedParts.map((part) => (
-              <button key={part} className="btn btn-small" type="button" onClick={() => update("unresolved", part)}>
-                Қосу: {part}
-              </button>
-            ))}</div>
-        </section>
+  return <div className={embedded ? "letter-draft" : "secondary-page letter-work"} lang="kk">
+    {!embedded && <header className="secondary-head"><a href={caseUrl} className="letter-back"><Icon name="back" size={16}/> Жауапқа оралу</a>
+      <h1 tabIndex={-1} data-page-heading>Өтініш жобасы</h1><p>Өтініш мәтінін жазып, тексерілген дәйексөздерді қосыңыз.</p></header>}
+    <div className="letter-commands">
+      {embedded && <a href={caseUrl} className="btn">Анықтаманы ашу</a>}
+      <div className="cluster"><button type="button" className="btn" onClick={() => window.print()}><Icon name="print"/> Басып шығару</button>
+        <button type="button" className="btn btn-primary" disabled={saving || (selected.size > 0 && checks === null)} onClick={() => void save()}>
+          <Icon name="download"/>{saving ? "Файл дайындалып жатыр…" : "Word файлын сақтау (.docx)"}</button></div>
+    </div>
+    {error && <p role="alert" className="sec-feedback">{error}</p>}{notice && <p role="status" className="sec-feedback">{notice}</p>}
+    <div className="letter-desk">
+      <section className="letter-sheet" aria-label="Хат мәтіні">
+        <div className="letter-addresses">
+          <label>Кімге<input value={fields.recipient} placeholder="Мекеме немесе жауапты адам" onChange={e=>update("recipient",e.target.value)}/></label>
+          <label>Кімнен <span>(міндетті емес)</span><input value={fields.sender} placeholder="Аты-жөніңіз" onChange={e=>update("sender",e.target.value)}/></label>
+        </div>
+        <h2>ӨТІНІШ</h2>
+        <label>Жағдайым<textarea value={fields.circumstances} rows={2} placeholder="Өзіңіз сипаттайтын мән-жай" onChange={e=>update("circumstances",e.target.value)}/></label>
+        <label>Негізгі сұрағым<textarea ref={question} value={fields.question} required rows={3} placeholder="Нені түсіндіріп беруді сұрайсыз?" onChange={e=>update("question",e.target.value)}/></label>
+        {!fields.question.trim() && <button className="letter-use" type="button" onClick={()=>{update("question",original);question.current?.focus();}}>Бастапқы сұрағымды қолдану</button>}
+        <label>Ашық қалған сұрағым <span>(міндетті емес)</span><textarea value={fields.unresolved} rows={2} placeholder="Қосымша нақтылайтын мәселе" onChange={e=>update("unresolved",e.target.value)}/></label>
+        {!fields.unresolved.trim() && unresolvedParts.map(part=><button key={part} className="letter-use" type="button" onClick={()=>update("unresolved",part)}>Қосу: {part}</button>)}
+      </section>
+    </div>
+    <p className="letter-note"><Icon name="neutral" size={16}/> Сары өрістерді толтырыңыз. Жіберер алдында мәтінді және таңдалған дәйексөздерді тексеріңіз.</p>
+    <div className="letter-support">
         <section className="card stack" aria-labelledby="letter-sources">
           <h2 id="letter-sources">Хатқа қосылатын дәйексөздер</h2>
           {checks === null && <p role="status">Баптардың толық мәтінімен салыстырылып жатыр…</p>}
@@ -122,21 +118,12 @@ function LetterEditor({ answer, original, caseUrl }: { answer: Answer; original:
             setChecks(null); setNotice(""); setAttempt((n) => n + 1);
           }}>Дереккөздерді қайта тексеру</button>}
         </section>
-      </div>
-      <div className="stack letter-output">
+      <section className="letter-output">
         <h2 id="letter-preview">Хатты алдын ала қарау</h2>
         <article className="letter-paper" aria-labelledby="letter-preview">
           {paragraphs.map((p, i) => <p key={i} className={`letter-${p.role}`}>{p.text}</p>)}
         </article>
-        <div className="stack">
-          <button type="button" className="btn btn-primary" disabled={saving || (selected.size > 0 && checks === null)} onClick={() => void save()}>
-            <Icon name="download" />{saving ? "Файл дайындалып жатыр…" : "Word файлын сақтау (.docx)"}
-          </button>
-          <p className="small muted">Хат автоматты түрде жіберілмейді. Бетті жаңартпас немесе жаппас бұрын қажет жобаны сақтап алыңыз.</p>
-          {notice && <p role="status" className="small">{notice}</p>}
-          {error && <p role="alert" className="small">{error}</p>}
-        </div>
-      </div>
+      </section>
     </div>
   </div>;
 }

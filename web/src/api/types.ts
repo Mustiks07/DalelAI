@@ -84,6 +84,8 @@ export interface Health {
 }
 
 export interface CatalogPage {
+  total?: number;
+  acts?: number;
   items: ArticleSummary[];
   offset: number;
   limit: number;

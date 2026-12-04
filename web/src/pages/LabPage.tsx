@@ -28,6 +28,8 @@ import { AnswerSummary } from "../components/AnswerSummary";
 import { SourceTags, sourceHref } from "../components/Source";
 import { Badge, ErrorPanel } from "../components/Status";
 import { Icon } from "../components/Icon";
+import { RecordedLabOverview } from "./RecordedLabOverview";
+import "./secondaryPages.css";
 
 export function LabPage() {
   const id = useId();
@@ -88,36 +90,23 @@ export function LabPage() {
   };
 
   return (
-    <div className="page">
-      <p className="eyebrow">Сарапшыға</p>
-      <h1 tabIndex={-1} data-page-heading>
-        Сарапшы зертханасы
-      </h1>
-      <p className="lead">
-        Кәдімгі іздеу (B) мен жақсартылған іздеуді (C) бір сұрақпен салыстырыңыз. C сынағында табылған үзінділер бекітіледі:
-        олардың біреуін не бірнешеуін алып тастап, жауаптың қалай өзгеретінін тексеріңіз. Төмендегі сұрақ өрісінен
-        іске қосылған сынақтар жергілікті серверде жаңадан есептеледі.
-      </p>
-
-      <p><a href="#/lab/jury">Қазылардың бақылау хаттамасы</a> <span className="small muted">· D-057, өзгертілген сұрақ және жеке дерек туралы сынақ</span></p>
-      <p><a href="#/lab/four-trials">Екі сұрақ, төрт сынақ</a> <span className="small muted">· дереккөзді алып тастау · екі жауапты қатар тексеру</span></p>
-      <p><a href="#/lab/abc">Бір сұрақ, үш жауап · A/B/C тәжірибесін ашу</a> <span className="small muted">· D-057 · жауаптар, дәйексөздер және сараптау</span></p>
-      <p><a href="#/lab/pairs">Іздеу тұрақтылығы · сұрақтар жұбын салыстыру</a></p>
-      <p><a href="./examples/holiday-trial-v2.html" target="_blank" rel="noopener noreferrer">
-        Мереке күнгі жұмыс туралы сақталған сынақты ашу
-      </a> <span className="small muted">· 85 және 109-бап · екі жауап пен дәйексөздер · офлайн</span></p>
-      <p><button type="button" className="link-button" disabled={sampleState === "pending"} onClick={() => void openRecordedCase()}>
-        Сақталған жауапты іс ретінде ашу
-      </button> <span className="small muted">· дәйексөзді тексеру және өтініш әзірлеу</span></p>
-      {sampleState === "error" && <p role="alert">Сақталған мысал ашылмады. Қайта көріңіз.</p>}
-      <details className="small" style={{marginBottom: "1rem"}}><summary>Алдыңғы сынақ</summary>
-        <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">Демалыс күніне қате бап көрсетілген алғашқы хаттама</a></p>
-      </details>
-
+    <div className="secondary-page laboratory-work">
+      <RecordedLabOverview/>
+      <section className="lab-resources" aria-label="Зертханадағы басқа сынақтар">
+        <h2>Басқа сынақтар мен материалдар</h2>
+        <div className="lab-resource-grid">
+          <a href="#/lab/jury">Қазылардың бақылау хаттамасы <span>↗</span></a>
+          <a href="#/lab/abc">Бір сұрақ, үш жауап · A/B/C тәжірибесін ашу <span>↗</span></a>
+          <a href="#/lab/pairs">Іздеу тұрақтылығы · сұрақтар жұбын салыстыру <span>↗</span></a>
+          <a href="./examples/holiday-trial-v2.html" target="_blank" rel="noopener noreferrer">Сақталған сынақ хаттамасын ашу <span>↗</span></a>
+          <button type="button" disabled={sampleState==="pending"} onClick={()=>void openRecordedCase()}>Сақталған жауапты іс ретінде ашу <span>→</span></button>
+        </div>
+        {sampleState==="error" && <p role="alert">Сақталған мысал ашылмады. Қайта көріңіз.</p>}
+        <details className="small"><summary>Алдыңғы сынақ</summary>
+          <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">Демалыс күніне қате бап көрсетілген алғашқы хаттама</a></p></details>
+      </section>
       <section className="card stack" aria-labelledby={`${id}-q-h`}>
-        <h2 id={`${id}-q-h`} className="visually-hidden">
-          Сұрақ
-        </h2>
+        <h2 id={`${id}-q-h`}>Жергілікті модельмен жаңа сынақ</h2>
         <div className="field">
           <label htmlFor={`${id}-q`}>Сұрақ мәтіні (кез келген)</label>
           <textarea

@@ -127,9 +127,9 @@ const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
 export const api = {
   health: (signal?: AbortSignal) => request<Health>("/health", { signal }),
 
-  catalog: (q: string, offset: number, limit: number, signal?: AbortSignal) =>
+  catalog: (q: string, offset: number, limit: number, signal?: AbortSignal, status?: "all" | "active" | "repealed") =>
     request<CatalogPage>(
-      `/catalog?${new URLSearchParams({ q, offset: String(offset), limit: String(limit) })}`,
+      `/catalog?${new URLSearchParams({ q, offset: String(offset), limit: String(limit), ...(status ? {status} : {}) })}`,
       { signal },
     ),
 
