@@ -36,6 +36,17 @@ function origin(from: string | null): Origin {
       snapshot: data?.snapshot,
     };
   }
+  if (kind === "letter" && parts.length >= 5) {
+    // The basis of the letter's calculation: the reader re-checks the same cited range.
+    const [, caseId, v, claim, ev] = parts;
+    const data = getCase(caseId!)?.versions.find((x) => x.index === Number(v))?.answer.data;
+    return {
+      label: "Өтінішке оралу",
+      fallback: href(`/case/${caseId}/letter`, { v }),
+      expected: data?.claims[Number(claim)]?.evidence[Number(ev)],
+      snapshot: data?.snapshot,
+    };
+  }
   if (kind === "found" && parts.length >= 3) {
     return { label: "Жауапқа оралу", fallback: href(`/case/${parts[1]}`, { v: parts[2] }) };
   }

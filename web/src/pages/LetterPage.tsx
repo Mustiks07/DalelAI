@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Answer } from "../api/types";
 import { Icon } from "../components/Icon";
 import { downloadBlob, stamp } from "../lib/download";
-import { blankLetter, checkLetterSources, hasHolidayChoice, holidayRequests, letterParagraphs, type HolidayChoice, type LetterFields } from "../lib/residentLetter";
+import { blankLetter, checkLetterSources, hasHolidayChoice, holidayRequests, letterParagraphs, payState, type HolidayChoice, type LetterCalculationDraft, type LetterFields } from "../lib/residentLetter";
+import { calculate } from "../lib/holidayPay";
+import { blankCalculation, HolidayPay } from "../components/HolidayPay";
+import "../components/HolidayPay.css";
 import { href, type Route } from "../lib/router";
 import { loadArticle } from "../state/articles";
 import { saveLetterDraft, session, useCase } from "../state/session";
@@ -56,7 +59,11 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
     if (fields.question.trim() && !ownsText) setProposed(choice);
     else applyChoice(choice);
   };
-  const update = (field: keyof Omit<LetterFields, "holidayChoice">, value: string) => {
+  const updateCalculation = (next: LetterCalculationDraft) => {
+    saveLetterDraft(caseId, versionIndex, { ...fields, calculation: next }, [...selected]);
+    setError(""); setNotice("");
+  };
+  const update = (field: keyof Omit<LetterFields, "holidayChoice" | "calculation">, value: string) => {
     saveLetterDraft(caseId, versionIndex, {...fields, [field]: value}, [...selected]);
     setError(""); setNotice("");
   };
@@ -68,7 +75,13 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
   };
 
   const sources = (checks ?? []).flatMap((row) => "source" in row && selected.has(row.key) ? [row.source] : []);
-  const paragraphs = letterParagraphs(fields, sources);
+  // The amount is recomputed from the current basis and inputs on every render: a rest day,
+  // a source that no longer passes the check or a changed field can never export an old sum.
+  const pay = payState(answer, original, checks, fields.holidayChoice);
+  const calculation = fields.calculation ?? blankCalculation;
+  const computed = pay.kind === "ready" && calculation.attached ? calculate(calculation, pay.basis.multiple) : null;
+  const attachedPay = pay.kind === "ready" && computed && "result" in computed ? { basis: pay.basis, result: computed.result } : null;
+  const paragraphs = letterParagraphs(fields, sources, attachedPay);
   const unresolvedParts = [...new Set(answer.claims.filter((c) => c.status !== "supported" || !c.evidence.length)
     .map((c) => c.part.trim()).filter((part) => part && original.includes(part)))];
   const save = async () => {
@@ -99,7 +112,7 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
         {onDelete && <button type="button" className="btn btn-small" onClick={onDelete} aria-label="Өшіру" title="Өшіру">
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M3 5h14M7 5V3h6v2M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6"/></svg></button>}</div>}
       <div className="cluster"><button type="button" className="btn" onClick={() => window.print()}><Icon name="print"/> Басып шығару</button>
-        <button type="button" className="btn btn-primary" aria-label="Word файлын сақтау (.docx)" disabled={saving || (selected.size > 0 && checks === null)} onClick={() => void save()}>
+        <button type="button" className="btn btn-primary" aria-label="Word файлын сақтау (.docx)" disabled={saving || (checks === null && (selected.size > 0 || calculation.attached))} onClick={() => void save()}>
           <Icon name="download"/>{saving ? "Дайындалуда…" : "Word"}</button></div>
     </div>
     {error && <p role="alert" className="sec-feedback">{error}</p>}{notice && <p role="status" className="sec-feedback">{notice}</p>}
@@ -116,6 +129,7 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
           <button type="button" className="btn btn-primary" onClick={() => applyChoice(proposed)}>Ұсынылған мәтінді қолдану</button></div>
       </div>}
     </section>}
+    <HolidayPay state={pay} draft={calculation} onChange={updateCalculation} caseId={caseId} versionIndex={versionIndex} />
     <div className="letter-desk">
       <section className="letter-sheet" aria-label="Хат мәтіні">
         <div className="letter-addresses">

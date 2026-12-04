@@ -29,7 +29,7 @@ const NAV = [
   {
     to: "/",
     label: "Сұрақ",
-    match: (r: Route) => r.path.length === 0 || r.path[0] === "ask" || r.path[0] === "check" || r.path[0] === "case" || ["case", "found", "report", "audit"].includes(sourceFrom(r) ?? ""),
+    match: (r: Route) => r.path.length === 0 || r.path[0] === "ask" || r.path[0] === "check" || r.path[0] === "case" || ["case", "found", "report", "audit", "letter"].includes(sourceFrom(r) ?? ""),
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
