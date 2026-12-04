@@ -18,7 +18,7 @@ const examples: [Key, Key][] = [
 
 export function AskPage() {
   const id = useId();
-  const lang = useLang();
+  useLang();
   const [text, setText] = useState("");
   const area = useRef<HTMLTextAreaElement>(null);
   // Numbers, dates and amounts in dictated text: shown for checking, never rewritten.
@@ -65,7 +65,6 @@ export function AskPage() {
     <div className="ask-intro">
       <h1 data-page-heading tabIndex={-1}>{t("ask.heading")}</h1>
       <p>{t("ask.lead")}</p>
-      {lang === "ru" && <p className="ask-language-note" role="note">{t("ask.kazakhOnly")}</p>}
     </div>
     <form className="ask-composer" onSubmit={e => { e.preventDefault(); submit(); }}>
       <label htmlFor={id} className="visually-hidden">{t("ask.inputLabel")}</label>

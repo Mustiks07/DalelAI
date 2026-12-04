@@ -11,7 +11,6 @@ const RU = {
   openBasis: "Открыть основание",
   quoteOk: "Цитата из вывода точно совпадает с этим диапазоном.",
   backToClaim: "Вернуться к выводу",
-  kazakhOnly: "Вопрос пишите или диктуйте на казахском языке",
 };
 
 async function choose(page: Page, lang: "Қазақша" | "Русский") {
@@ -65,7 +64,7 @@ test("opens in Kazakh, switches to Russian in place and remembers only the langu
   await expect(page.locator("html")).toHaveAttribute("lang", "ru");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(RU.heading);
   await expect(page.getByLabel(RU.field)).toHaveValue(draft);
-  await expect(page.getByText(RU.kazakhOnly)).toBeVisible();
+  await expect(page.locator(".ask-intro").getByRole("note")).toHaveCount(0);
   await expect(page).toHaveTitle(/Задать вопрос/);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("dalel.language")))).toEqual(["dalel.language"]);
   expect(await page.evaluate(() => localStorage.getItem("dalel.language"))).toBe("ru");
