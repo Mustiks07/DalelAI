@@ -1,0 +1,112 @@
+.series-page {
+  max-width: 64rem;
+}
+.series-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-bottom: var(--space-5);
+}
+.series-question {
+  border-left: 4px solid var(--brand);
+  padding: .25rem 0 .25rem var(--space-4);
+  margin: var(--space-5) 0;
+}
+.series-question h2, .series-sources h4, .series-review h3, .series-claim h4 {
+  font-size: var(--step--1);
+  margin: 0 0 .3rem;
+}
+.series-question p {
+  max-width: 52rem;
+  font-size: var(--step-1);
+  margin: 0;
+}
+.series-choices {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--space-3);
+}
+.series-choice {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  align-items: center;
+  gap: .55rem .65rem;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: var(--radius-m);
+  padding: var(--space-4);
+  cursor: pointer;
+}
+.series-choice[aria-pressed="true"] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+.series-choice:hover { border-color: var(--brand); }
+.series-mode {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  border-radius: var(--radius-s);
+}
+.series-choice[aria-pressed="true"] .series-mode { background: var(--brand); color: var(--brand-ink); }
+.series-choice-name { font-weight: 700; }
+.series-finding, .series-metric { grid-column: 1 / -1; }
+.series-metric { font-size: var(--step--1); color: var(--ink-2); }
+.series-detail, .series-live {
+  padding: clamp(1rem, 2vw, 1.6rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  margin-top: var(--space-4);
+}
+.series-detail-head { display: flex; flex-wrap: wrap; gap: .35rem 1rem; align-items: baseline; justify-content: space-between; }
+.series-detail-head h2, .series-live h2, .series-live-answer h3 { margin: 0; }
+.series-review {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border-radius: var(--radius-s);
+  margin-top: var(--space-3);
+}
+.series-review p, .series-sources p { margin: 0; }
+.series-original-title { margin: var(--space-4) 0 .3rem; font-size: var(--step--1); }
+.series-answer { white-space: pre-line; margin: 0 0 var(--space-4); }
+.series-sources {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  border-top: 1px solid var(--line);
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+.series-ids, .series-files { list-style: none; margin: 0; padding: 0; }
+.series-ids { display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
+.series-disclosure { padding: var(--space-3) 0; }
+.series-disclosure summary { font-weight: 650; cursor: pointer; }
+.series-method { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-m); }
+.series-method .meta { grid-template-columns: minmax(8rem,auto) minmax(0,1fr); }
+.series-files li { display: grid; grid-template-columns: 4.5rem 5.5rem minmax(0,1fr); gap: .2rem 1rem; align-items: baseline; margin: .4rem 0; }
+.series-claim { margin: var(--space-4) 0; }
+.series-claim p { margin: 0; }
+.series-evidence { padding: var(--space-3); background: var(--law-bg); border-left: 2px solid var(--gold); }
+.series-evidence blockquote { margin: 0 0 .5rem; font-family: var(--font-law); }
+.series-evidence code { display: inline-block; margin-inline-start: .5rem; }
+.series-live { border-top: 3px solid var(--brand); }
+.series-live-answer { border-top: 1px solid var(--line); padding-top: var(--space-4); margin-top: var(--space-4); }
+@media (max-width: 700px) {
+  .series-choices { grid-template-columns: 1fr; gap: .5rem; }
+  .series-choice { padding: .65rem .85rem; gap: .2rem .65rem; }
+  .series-mode { grid-row: 1 / 3; }
+  .series-choice-name, .series-metric, .series-finding { grid-column: 2; }
+  .series-sources { grid-template-columns: 1fr; }
+  .series-files li { grid-template-columns: auto 1fr; }
+  .series-method .meta { grid-template-columns: minmax(0,1fr); }
+  .series-files code { grid-column: 1/-1; }
+}

@@ -99,6 +99,7 @@ export function LabPage() {
         іске қосылған сынақтар жергілікті серверде жаңадан есептеледі.
       </p>
 
+      <p><a href="#/lab/abc">Бір сұрақ, үш жауап · A/B/C тәжірибесін ашу</a> <span className="small muted">· D-057 · жауаптар, дәйексөздер және сараптау</span></p>
       <p><a href="#/lab/pairs">Іздеу тұрақтылығы · сұрақтар жұбын салыстыру</a></p>
       <p><a href="./examples/holiday-trial-v2.html" target="_blank" rel="noopener noreferrer">
         Мереке күнгі жұмыс туралы сақталған сынақты ашу
