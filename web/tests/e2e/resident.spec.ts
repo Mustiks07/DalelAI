@@ -2,12 +2,12 @@ import { ask, expect, noHorizontalOverflow, QUESTIONS, test } from "./fixtures";
 
 test("Kazakh letters render with the bundled fonts", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен сипаттаңыз");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен айтыңыз");
   await page.evaluate(() => document.fonts.ready);
   const ok = await page.evaluate(async () => {
     const letters = "ӘәҒғҚқҢңӨөҰұҮүҺһІі";
-    await Promise.all([document.fonts.load(`16px "Golos Text"`, letters), document.fonts.load(`18px "PT Serif"`, letters)]);
-    return document.fonts.check(`16px "Golos Text"`, letters) && document.fonts.check(`18px "PT Serif"`, letters);
+    await Promise.all([document.fonts.load(`16px "Golos Text"`, letters), document.fonts.load(`18px "Literata"`, letters)]);
+    return document.fonts.check(`16px "Golos Text"`, letters) && document.fonts.check(`18px "Literata"`, letters);
   });
   expect(ok).toBe(true);
   await noHorizontalOverflow(page);
@@ -101,7 +101,7 @@ test("oversized questions stay editable and count Unicode code points before sen
   const input = page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз");
   const long = "қ".repeat(1799) + "😀қ";
   await input.fill(long);
-  await page.getByRole("button", { name: "Жауап алу" }).click();
+  await expect(page.getByRole("button", { name: "Жауап алу" })).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("1801");
   await expect(input).toHaveValue(long);
 });
