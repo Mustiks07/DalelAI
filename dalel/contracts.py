@@ -65,6 +65,7 @@ class Claim:
     text: str
     status: ClaimStatus
     evidence: list[Evidence]
+    section: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
