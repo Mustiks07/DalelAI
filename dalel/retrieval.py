@@ -16,6 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .contracts import Article, ArticleSummary, Passage
+from .search_refinement import question_parts, refine
 from .search_storage import COLUMNS, VERSION, build_index, keys, unpack, words
 
 DOC_ID = re.compile(r"(?<![\w:])([A-Za-z][A-Za-z0-9_]*:\d+(?:[-.]\d+)*)(?![\w:])")
@@ -116,7 +117,7 @@ class LegalIndex:
             )
             article_rows = list(
                 self._db.execute(
-                    "SELECT num,doc_id,act_status,repealed_article,valid_from,valid_until FROM articles ORDER BY num"
+                    "SELECT num,doc_id,act_status,repealed_article,valid_from,valid_until,act_id FROM articles ORDER BY num"
                 )
             )
             if len(self._windows) != int(self.metadata["windows"]) or len(article_rows) != int(
@@ -124,6 +125,7 @@ class LegalIndex:
             ):
                 raise IndexError("Incomplete search index")
             self._active = {row[0]: row[2] == "in_force" and not row[3] for row in article_rows}
+            self._act_for_article = {row[0]: row[6] for row in article_rows}
             self._dates = {r[0]: (r[4], r[5]) for r in article_rows}
             self._id_to_num = {row[1]: row[0] for row in article_rows}
             self._first = {}
@@ -278,7 +280,15 @@ class LegalIndex:
             return []
         if mode == "B":
             return self._base(question, limit)
-        return self._improved(question, limit)
+        # Explicit source identifiers, historical dates and single questions keep
+        # their original deterministic or time-aware ranking.
+        if limit == 1 or DOC_ID.search(question) or HISTORIC.search(question):
+            return self._improved(question, limit)
+        parts = question_parts(question)
+        if not parts:
+            return self._improved(question, limit)
+        initial = self._improved(question, max(limit, 8))
+        return refine(self, parts, initial, limit)
 
     def _temporal(self, aid, question_date, historic):
         since, until = self._dates[aid]
