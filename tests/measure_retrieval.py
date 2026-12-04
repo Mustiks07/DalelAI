@@ -2,6 +2,7 @@
 
 python -m tests.measure_retrieval --index ... --questions ... (or run by file).
 """
+
 import argparse
 import json
 import statistics
@@ -44,21 +45,42 @@ def main():
             target = set(q["gold_articles"])
             found = target.intersection(ranked[:5])
             hits[q["id"]] = bool(found)
-            rr = next((1/rank for rank, doc in enumerate(ranked,1) if doc in target),0)
-            per[q["level"]].append((len(found)/len(target), rr, found==target))
+            rr = next((1 / rank for rank, doc in enumerate(ranked, 1) if doc in target), 0)
+            per[q["level"]].append((len(found) / len(target), rr, found == target))
         hit_by_mode[mode] = hits
-        metrics = {g:{"n":len(v), "recall5":round(statistics.mean(x[0] for x in v),4),
-                      "mrr10":round(statistics.mean(x[1] for x in v),4),
-                      "all_sources5":sum(x[2] for x in v)} for g,v in per.items()}
+        metrics = {
+            g: {
+                "n": len(v),
+                "recall5": round(statistics.mean(x[0] for x in v), 4),
+                "mrr10": round(statistics.mean(x[1] for x in v), 4),
+                "all_sources5": sum(x[2] for x in v),
+            }
+            for g, v in per.items()
+        }
         pairs = {}
         for group in ["all", "lat", "nokz", "typo"]:
-            noisy = [q["id"] for q in inputs if q.get("noise_type") and (group=="all" or q["noise_type"]==group)]
-            pairs[group] = [sum(hits[key] and hits[key.split("_")[0]] for key in noisy),len(noisy)]
-        ms = sorted(v*1000 for v in latency[mode])
-        print(mode,json.dumps({"levels":metrics, "any5":sum(hits.values()), "pairs":pairs,
-              "retrieval_ms_median":round(statistics.median(ms),1), "retrieval_ms_p95":round(ms[int(.95*(len(ms)-1))],1)},ensure_ascii=False))
-    print("gained", [key for key,hit in hit_by_mode["C"].items() if hit and not hit_by_mode["B"][key]])
-    print("lost", [key for key,hit in hit_by_mode["B"].items() if hit and not hit_by_mode["C"][key]])
+            noisy = [
+                q["id"]
+                for q in inputs
+                if q.get("noise_type") and (group == "all" or q["noise_type"] == group)
+            ]
+            pairs[group] = [sum(hits[key] and hits[key.split("_")[0]] for key in noisy), len(noisy)]
+        ms = sorted(v * 1000 for v in latency[mode])
+        print(
+            mode,
+            json.dumps(
+                {
+                    "levels": metrics,
+                    "any5": sum(hits.values()),
+                    "pairs": pairs,
+                    "retrieval_ms_median": round(statistics.median(ms), 1),
+                    "retrieval_ms_p95": round(ms[int(0.95 * (len(ms) - 1))], 1),
+                },
+                ensure_ascii=False,
+            ),
+        )
+    print("gained", [key for key, hit in hit_by_mode["C"].items() if hit and not hit_by_mode["B"][key]])
+    print("lost", [key for key, hit in hit_by_mode["B"].items() if hit and not hit_by_mode["C"][key]])
     if args.output:
         args.output.write_text(json.dumps(predictions, ensure_ascii=False), encoding="utf-8")
 

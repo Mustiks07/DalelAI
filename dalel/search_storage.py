@@ -1,20 +1,22 @@
 """Build the immutable source, catalog and window postings in one SQLite snapshot."""
+
 from __future__ import annotations
 
-from array import array
-from collections import Counter, defaultdict
-from dataclasses import fields
-from hashlib import sha256
-from pathlib import Path
-from tempfile import NamedTemporaryFile
 import json
 import re
 import sqlite3
 import sys
 import unicodedata
 import zlib
+from array import array
+from collections import Counter, defaultdict
+from dataclasses import fields
+from hashlib import sha256
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-from .contracts import Article, ArticleSummary, SNAPSHOT
+from .contracts import SNAPSHOT, Article, ArticleSummary
+from .prepare import FILES
 
 VERSION = "dalel-bm25-windows-v1"
 WINDOW, STRIDE = 100, 80
@@ -22,7 +24,50 @@ SUMMARY = tuple(field.name for field in fields(ArticleSummary))
 COLUMNS = ", ".join(SUMMARY)
 WORDS = re.compile(r"[^\W_]+(?:[\u0300-\u036f]+[^\W_]*)*")
 CYR = "абвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюяә"
-LAT = "a b v g ğ d e io j z i i k q l m n ñ o ö p r s t u ū ü f h h ts ch ş şş _ y ı _ e iu ia ä".split()
+LAT = [
+    "a",
+    "b",
+    "v",
+    "g",
+    "ğ",
+    "d",
+    "e",
+    "io",
+    "j",
+    "z",
+    "i",
+    "i",
+    "k",
+    "q",
+    "l",
+    "m",
+    "n",
+    "ñ",
+    "o",
+    "ö",
+    "p",
+    "r",
+    "s",
+    "t",
+    "u",
+    "ū",
+    "ü",
+    "f",
+    "h",
+    "h",
+    "ts",
+    "ch",
+    "ş",
+    "şş",
+    "_",
+    "y",
+    "ı",
+    "_",
+    "e",
+    "iu",
+    "ia",
+    "ä",
+]
 TRANSLATE = str.maketrans({k: v.replace("_", "") for k, v in zip(CYR, LAT, strict=True)})
 FOLD = str.maketrans("әғқңөұүһі", "агкноуухи")
 
@@ -93,18 +138,28 @@ def _write(db: sqlite3.Connection, corpus: Path) -> None:
                 continue
             row = json.loads(line)
             item = Article(**{f.name: row[f.name] for f in fields(Article)})
-            if not item.doc_id or not isinstance(item.text, str) or not isinstance(item.repealed_article, bool):
-                raise ValueError(f"Invalid article on input row {article_num+1}")
+            if (
+                not item.doc_id
+                or not isinstance(item.text, str)
+                or not isinstance(item.repealed_article, bool)
+            ):
+                raise ValueError(f"Invalid article on input row {article_num + 1}")
             article_num += 1
-            db.execute(f"INSERT INTO articles(num,{COLUMNS},text) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                       (article_num, *(getattr(item, name) for name in SUMMARY), item.text))
-            db.execute("INSERT INTO catalog(rowid,doc_id,act_title_ru,title,text) VALUES(?,?,?,?,?)",
-                       (article_num,item.doc_id,item.act_title_ru,item.title,item.text))
+            db.execute(
+                f"INSERT INTO articles(num,{COLUMNS},text) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (article_num, *(getattr(item, name) for name in SUMMARY), item.text),
+            )
+            db.execute(
+                "INSERT INTO catalog(rowid,doc_id,act_title_ru,title,text) VALUES(?,?,?,?,?)",
+                (article_num, item.doc_id, item.act_title_ru, item.title, item.text),
+            )
             title = words(item.title)
             for ordinal, (start, end, body) in enumerate(spans(item.text)):
                 raw = title + body
-                db.execute("INSERT INTO windows VALUES(?,?,?,?,?,?)",
-                           (window_id, article_num, ordinal, start, end, len(raw)))
+                db.execute(
+                    "INSERT INTO windows VALUES(?,?,?,?,?,?)",
+                    (window_id, article_num, ordinal, start, end, len(raw)),
+                )
                 for channel, index in postings.items():
                     for term, count in Counter(keys(raw, channel)).items():
                         index[term].extend((window_id, count))
@@ -112,15 +167,26 @@ def _write(db: sqlite3.Connection, corpus: Path) -> None:
     if article_num == 0:
         raise ValueError("Cannot index an empty corpus")
     for channel, index in postings.items():
-        db.executemany("INSERT INTO terms VALUES(?,?,?)",
-                       ((channel, term, pack(counts)) for term,counts in index.items()))
+        db.executemany(
+            "INSERT INTO terms VALUES(?,?,?)",
+            ((channel, term, pack(counts)) for term, counts in index.items()),
+        )
         index.clear()
     db.execute("INSERT INTO catalog(catalog) VALUES('optimize')")
-    db.executemany("INSERT INTO meta VALUES(?,?)", {
-        "version": VERSION, "corpus_sha256": digest.hexdigest(), "snapshot": SNAPSHOT,
-        "articles": str(article_num), "windows": str(window_id),
-        "window": str(WINDOW), "stride": str(STRIDE), "bm25_k1": "0.9", "bm25_b": "0.4",
-    }.items())
+    db.executemany(
+        "INSERT INTO meta VALUES(?,?)",
+        {
+            "version": VERSION,
+            "corpus_sha256": digest.hexdigest(),
+            "snapshot": SNAPSHOT if digest.hexdigest() == FILES[0][2] else "custom:" + digest.hexdigest(),
+            "articles": str(article_num),
+            "windows": str(window_id),
+            "window": str(WINDOW),
+            "stride": str(STRIDE),
+            "bm25_k1": "0.9",
+            "bm25_b": "0.4",
+        }.items(),
+    )
     db.commit()
     if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
         raise ValueError("Integrity check of the newly built index failed")
