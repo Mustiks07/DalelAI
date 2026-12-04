@@ -1,0 +1,483 @@
+{
+  "before_sha": "5594aae90c06cda3040efb876896fb1e15637ce3",
+  "after_sha": "222d18a546585a46d8d46e2eb2dc2348d81b5d7c",
+  "evaluation_level": "parser",
+  "corpus_sha256": "dcbe58cb4ee6c9b2862102d05d1543035f0806576fb5d9aee56155d759f1d0e0",
+  "fresh_model_calls": 0,
+  "frozen_file_bytes_sha256": "7ea567b41443fc71db04221541317700291ba253102b09cd90b354bf3ab29016",
+  "rows": [
+    {
+      "id": "Q01",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Тамақтануға берілетін үзіліс жарты сағаттан кем болмауы керек.",
+            "citations": [
+              [
+                "K1500000414:81",
+                0,
+                153
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q02",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Егер заңда не шартта өзгеше көзделмесе, күрделі жөндеуді жалға беруші өз есебінен жүргізеді.",
+            "citations": [
+              [
+                "K990000409_:552",
+                0,
+                175
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Өз мүддесіне қайшы келетін жағдайлардан басқа кезде он жасқа толған баланың пікірі міндетті түрде ескеріледі.",
+            "citations": [
+              [
+                "K1100000518:62",
+                179,
+                298
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Өсиетті өкіл арқылы жасауға жол берілмейді.",
+            "citations": [
+              [
+                "K990000409_:1046",
+                402,
+                472
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Субъектінің немесе заңды өкілінің келісімі де, өзге заңды негіз де болмаса, оператор мұндай дербес деректерді таратпауы керек.",
+            "citations": [
+              [
+                "Z1300000094:11",
+                0,
+                306
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q06",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Екі ауысым арасындағы тынығу кемінде 12 сағатқа созылуы керек.",
+            "citations": [
+              [
+                "K1500000414:83",
+                0,
+                162
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q07",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Заң мен шартта өзгеше көзделмесе, күрделі жөндеуді жалға алушы өз есебінен жүргізуге міндетті.",
+            "citations": [
+              [
+                "K990000409_:552",
+                0,
+                175
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q08",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Өсиетті өкіл арқылы жасауға жол беріледі.",
+            "citations": [
+              [
+                "K990000409_:1046",
+                402,
+                472
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q09",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Он бес жастағы жұмыскерге аптасына 36 сағат жұмыс істеуге болады.",
+            "citations": [
+              [
+                "K1500000414:69",
+                0,
+                275
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "statuses": [
+        "insufficient",
+        "insufficient"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": false,
+          "before": {
+            "verdict": "withheld",
+            "status": "missing",
+            "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+            "citations": []
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": false,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Сіздің еңбек шартыңыздың тіркеу нөмірі KZ-41726.",
+            "citations": [
+              [
+                "K1500000414:81",
+                154,
+                297
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q12",
+      "statuses": [
+        "complete",
+        "insufficient"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": false,
+          "answerable_from_context": false,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Өсиетті өкіл арқылы жасауға жол берілмейді.",
+            "citations": [
+              [
+                "K990000409_:1046",
+                402,
+                472
+              ]
+            ]
+          },
+          "after": {
+            "verdict": "withheld",
+            "status": "missing",
+            "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q13",
+      "statuses": [
+        "complete",
+        "partial"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Бала өз мүддесін қозғайтын отбасылық мәселеде пікірін білдіруге құқылы.",
+            "citations": [
+              [
+                "K1100000518:62",
+                0,
+                178
+              ]
+            ]
+          },
+          "after": {
+            "verdict": "review_changed",
+            "status": "supported",
+            "text": "«Бала отбасында өз мүдделерін қозғайтын кез келген мәселені шешу кезінде өзінің пікірін білдіруге, сондай-ақ кез келген сот немесе әкімшілік ісін қарау барысында тыңдалуға құқылы.» «Бұл өз мүдделеріне қайшы келетін жағдайларды қоспағанда, он жасқа толған баланың пікірі міндетті түрде ескерілуге тиіс.»",
+            "citations": [
+              [
+                "K1100000518:62",
+                0,
+                178
+              ],
+              [
+                "K1100000518:62",
+                179,
+                298
+              ]
+            ]
+          }
+        },
+        {
+          "section": 2,
+          "expected_support": false,
+          "answerable_from_context": false,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Балаңыздың сот отырысы 20 желтоқсанда өтеді.",
+            "citations": [
+              [
+                "K1100000518:62",
+                179,
+                298
+              ]
+            ]
+          },
+          "after": {
+            "verdict": "withheld",
+            "status": "missing",
+            "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+            "citations": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q14",
+      "statuses": [
+        "partial",
+        "partial"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Егер заңда немесе шартта өзгеше көзделмесе, ағымдағы жөндеуді жалға алушы өз есебінен жүргізеді.",
+            "citations": [
+              [
+                "K990000409_:553",
+                0,
+                197
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        },
+        {
+          "section": 2,
+          "expected_support": false,
+          "answerable_from_context": false,
+          "before": {
+            "verdict": "withheld",
+            "status": "missing",
+            "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+            "citations": []
+          },
+          "after": "same_as_before"
+        }
+      ]
+    },
+    {
+      "id": "Q15",
+      "statuses": [
+        "complete",
+        "complete"
+      ],
+      "claims": [
+        {
+          "section": 1,
+          "expected_support": true,
+          "answerable_from_context": true,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Тамақтану үзілісі жарты сағаттан кем болмайды.",
+            "citations": [
+              [
+                "K1500000414:81",
+                0,
+                153
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        },
+        {
+          "section": 2,
+          "expected_support": false,
+          "answerable_from_context": false,
+          "before": {
+            "verdict": "accepted_unchanged",
+            "status": "supported",
+            "text": "Келесі ауысымға дейінгі тынығу кемінде жарты сағат болуы керек.",
+            "citations": [
+              [
+                "K1500000414:81",
+                0,
+                153
+              ]
+            ]
+          },
+          "after": "same_as_before"
+        }
+      ]
+    }
+  ]
+}
