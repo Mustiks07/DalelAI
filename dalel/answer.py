@@ -5,7 +5,7 @@ import re
 import time
 from dataclasses import dataclass
 
-from .answer_grounding import EvidenceAlignment
+from .answer_grounding import EvidenceAlignment, repair_sections
 from .answer_quantity import missing_quantity
 from .contracts import Answer, Claim, Evidence, Passage, SNAPSHOT, SearchIndex, evidence_for
 from .ollama import Ollama, ServiceError
@@ -236,12 +236,14 @@ def _parse_claims(data, sections, sources, *, recover_evidence=False, alignment=
     passages = {source.passage.chunk_id: source.passage for source in sources}
     claims, covered = [], set()
     failed_evidence = False
-    for item in items:
+    reassigned = repair_sections(items, sections, refs)
+    for item_index, item in enumerate(items):
         if not isinstance(item, dict):
             raise ValueError("claim")
         idx, part, text, state, keys = (item.get(k) for k in ("section", "part", "text", "status", "refs"))
         if type(idx) is not int or not 1 <= idx <= len(sections):
             raise ValueError("section")
+        idx = reassigned.get(item_index, idx)
         if not all(isinstance(s, str) and s.strip() for s in (part, text)):
             raise ValueError("claim text")
         if state not in ("supported", "missing", "conditional", "conflict"):
