@@ -63,6 +63,9 @@
 .letter-work { max-width:950px; }
 .letter-draft,.letter-support,.letter-work { display:flex; flex-direction:column; gap:16px; min-width:0; }
 .letter-commands,.letter-commands>.cluster { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.letter-intent { display:grid; gap:10px; }
+.letter-intent-review { display:grid; gap:8px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--surface); font-size:14px; }
+.letter-intent-review p { margin:0; color:var(--ink-2); }
 .letter-work>.letter-commands { justify-content:flex-end; }
 .letter-desk { padding:clamp(16px,3vw,32px); border-radius:16px; background:var(--sunken,var(--surface-2)); }
 .letter-sheet { display:flex; flex-direction:column; gap:14px; max-width:620px; min-height:500px; margin:auto; padding:clamp(22px,4vw,46px); background:#fff; color:#202126; border-radius:4px; box-shadow:0 6px 22px #0002; font:400 15px/1.55 var(--font-law); }
@@ -134,7 +137,7 @@
 @media print {
   .secondary-page { padding:0; display:block; max-width:none; }
   .session-work:has(.letter-output) :is(.secondary-head,.session-index,.session-settings),
-  :is(.letter-work,.letter-draft) :is(.secondary-head,.letter-commands,.letter-desk,.letter-note,.sec-feedback,.letter-support>.card,.letter-output>h2) { display:none!important; }
+  :is(.letter-work,.letter-draft) :is(.secondary-head,.letter-commands,.letter-intent,.letter-desk,.letter-note,.sec-feedback,.letter-support>.card,.letter-output>h2) { display:none!important; }
   .session-split,.session-document,.letter-support,.letter-work,.letter-draft { display:block; }
   .letter-output .letter-paper { border:0; padding:0; margin:0; }
 }

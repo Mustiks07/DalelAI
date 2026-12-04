@@ -114,3 +114,55 @@ test("two private letter drafts follow their case across reload and are cleared 
   await expect(page.getByRole("heading", {name:"Сұрақтар (0)"})).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("dalel.session.v1"))).toBeNull();
 });
+
+test("holiday leave and payment requests are opt-in, editable and produce distinct Word files", async ({ page }, info) => {
+  await ask(page, QUESTIONS.holiday);
+  const report = page.getByRole("link", {name:/Анықтаманы қарау/}).filter({visible:true}).first();
+  await expect(report).toBeVisible();
+  const id = (await report.getAttribute("href"))!.match(/#\/case\/([^/]+)/)![1];
+  await page.goto("./#/session/" + id);
+  const choice = page.getByRole("group", {name:"Не сұраймын"});
+  const day = choice.getByRole("button", {name:"Демалыс күні"}), pay = choice.getByRole("button", {name:"Ақшалай төлем"});
+  const question = page.getByLabel("Негізгі сұрағым"), recipient = page.getByLabel("Кімге", {exact:true});
+  await expect(day).toHaveAttribute("aria-pressed","false");
+  await expect(pay).toHaveAttribute("aria-pressed","false");
+  await expect(question).toHaveValue("");
+  await recipient.fill("Кадр бөліміне");
+  const exportParagraphs = async (name: string) => {
+    const pending = page.waitForEvent("download");
+    await page.getByRole("button", {name:"Word файлын сақтау (.docx)"}).click();
+    const file = info.outputPath(name + ".docx");
+    await (await pending).saveAs(file);
+    const archive = await JSZip.loadAsync(await fs.readFile(file));
+    const xml = await archive.file("word/document.xml")!.async("string");
+    const paragraphs = await page.evaluate(content => {
+      const doc = new DOMParser().parseFromString(content, "application/xml");
+      return Array.from(doc.getElementsByTagNameNS("*","p"), p => p.textContent);
+    }, xml);
+    expect(paragraphs).toEqual(await page.getByRole("article",{name:"Хатты алдын ала қарау"}).locator("p").allTextContents());
+    return paragraphs;
+  };
+  await day.click();
+  const dayText = await question.inputValue();
+  expect(dayText).toContain("басқа демалыс күнін таңдағым келеді");
+  expect(await exportParagraphs("request-day")).toContain(dayText);
+  await question.fill("Менің өзім жазған өтінішім.");
+  await pay.click();
+  await expect(question).toHaveValue("Менің өзім жазған өтінішім.");
+  await page.getByRole("button",{name:"Өз мәтінімді қалдыру"}).click();
+  await expect(day).toHaveAttribute("aria-pressed","true");
+  await pay.click();
+  await page.getByRole("button",{name:"Ұсынылған мәтінді қолдану"}).click();
+  const payText = await question.inputValue();
+  expect(payText).toContain("ақшалай төлемді таңдағым келеді");
+  await page.reload();
+  await expect(pay).toHaveAttribute("aria-pressed","true");
+  await expect(question).toHaveValue(payText);
+  await expect(recipient).toHaveValue("Кадр бөліміне");
+  const paid = await exportParagraphs("request-pay");
+  expect(paid).toContain(payText);
+  expect(paid).not.toContain(dayText);
+  await day.click(); // an unedited suggested paragraph can be switched directly
+  await expect(question).toHaveValue(dayText);
+  await expect(page.getByRole("group",{name:"Мәтінді ауыстыру"})).toHaveCount(0);
+});

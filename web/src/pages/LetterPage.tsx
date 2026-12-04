@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Answer } from "../api/types";
 import { Icon } from "../components/Icon";
 import { downloadBlob, stamp } from "../lib/download";
-import { blankLetter, checkLetterSources, letterParagraphs, type LetterFields } from "../lib/residentLetter";
+import { blankLetter, checkLetterSources, hasHolidayChoice, holidayRequests, letterParagraphs, type HolidayChoice, type LetterFields } from "../lib/residentLetter";
 import { href, type Route } from "../lib/router";
 import { loadArticle } from "../state/articles";
 import { saveLetterDraft, session, useCase } from "../state/session";
@@ -33,6 +33,7 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [proposed, setProposed] = useState<HolidayChoice | null>(null);
   const question = useRef<HTMLTextAreaElement>(null);
   // Flush the store's pending write when a reload follows the last keystroke immediately.
   useEffect(() => {
@@ -46,7 +47,16 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
     return () => { alive = false; };
   }, [answer, attempt]);
 
-  const update = (field: keyof LetterFields, value: string) => {
+  const applyChoice = (choice: HolidayChoice) => {
+    saveLetterDraft(caseId, versionIndex, { ...fields, holidayChoice: choice, question: holidayRequests[choice].text }, [...selected]);
+    setProposed(null); setNotice(""); setError("");
+  };
+  const choose = (choice: HolidayChoice) => {
+    const ownsText = fields.holidayChoice && fields.question === holidayRequests[fields.holidayChoice]?.text;
+    if (fields.question.trim() && !ownsText) setProposed(choice);
+    else applyChoice(choice);
+  };
+  const update = (field: keyof Omit<LetterFields, "holidayChoice">, value: string) => {
     saveLetterDraft(caseId, versionIndex, {...fields, [field]: value}, [...selected]);
     setError(""); setNotice("");
   };
@@ -93,6 +103,19 @@ export function LetterEditor({caseId, versionIndex, answer, original, caseUrl, e
           <Icon name="download"/>{saving ? "Дайындалуда…" : "Word"}</button></div>
     </div>
     {error && <p role="alert" className="sec-feedback">{error}</p>}{notice && <p role="status" className="sec-feedback">{notice}</p>}
+    {checks && hasHolidayChoice(original, checks) && <section className="letter-intent" aria-label="Өтінішке арналған таңдау">
+      <div className="sec-tabs" role="group" aria-label="Не сұраймын">
+        {(Object.keys(holidayRequests) as HolidayChoice[]).map(choice =>
+          <button type="button" key={choice} aria-pressed={fields.holidayChoice === choice} onClick={() => choose(choice)}>
+            {holidayRequests[choice].label}</button>)}
+      </div>
+      {proposed && <div className="letter-intent-review" role="group" aria-label="Мәтінді ауыстыру">
+        <strong>Негізгі сұрағыңызды мына мәтінмен ауыстырайық па?</strong>
+        <p>{holidayRequests[proposed].text}</p>
+        <div className="cluster"><button type="button" className="btn" onClick={() => setProposed(null)}>Өз мәтінімді қалдыру</button>
+          <button type="button" className="btn btn-primary" onClick={() => applyChoice(proposed)}>Ұсынылған мәтінді қолдану</button></div>
+      </div>}
+    </section>}
     <div className="letter-desk">
       <section className="letter-sheet" aria-label="Хат мәтіні">
         <div className="letter-addresses">

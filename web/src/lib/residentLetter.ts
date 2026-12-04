@@ -2,7 +2,20 @@ import type { Answer, Article, Evidence } from "../api/types";
 import { quoteMatches } from "./evidenceAudit";
 import { actStatus, docIdOf } from "./labels";
 
+export const holidayRequests = {
+  dayOff: {
+    label: "Демалыс күні",
+    text: "Мереке немесе демалыс күніндегі жұмыс үшін басқа демалыс күнін таңдағым келеді. Өтінішті рәсімдеу және демалыс күнін келісу тәртібін жазбаша түсіндіріп беруіңізді сұраймын.",
+  },
+  pay: {
+    label: "Ақшалай төлем",
+    text: "Мереке немесе демалыс күніндегі жұмыс үшін ақшалай төлемді таңдағым келеді. Өтінішті рәсімдеу және төлемді есептеу тәртібін жазбаша түсіндіріп беруіңізді сұраймын.",
+  },
+} as const;
+export type HolidayChoice = keyof typeof holidayRequests;
+
 export interface LetterFields {
+  holidayChoice?: HolidayChoice;
   recipient: string;
   sender: string;
   circumstances: string;
@@ -23,7 +36,7 @@ export interface LetterSource {
 }
 
 type SourceCheck =
-  | { key: string; docId: string; source: LetterSource }
+  | { key: string; docId: string; source: LetterSource; active: boolean }
   | { key: string; docId: string; reason: string };
 
 export async function checkLetterSources(
@@ -48,7 +61,7 @@ export async function checkLetterSources(
         return { ...base, reason: "Дәйексөз баптың көрсетілген жеріндегі мәтінмен дәл сәйкес келмейді." };
       }
       const status = actStatus(article.act_status) + (article.repealed_article ? ", бап алып тасталған" : "");
-      return { ...base, source: {
+      return { ...base, active: article.act_status === "in_force" && !article.repealed_article, source: {
         id: article.doc_id,
         reference: [article.act_title_ru, article.title, article.doc_id, status].filter(Boolean).join(" · "),
         quote: e.quote,
@@ -57,6 +70,19 @@ export async function checkLetterSources(
       return { ...base, reason: "Баптың толық мәтінін ашып, дәйексөзді тексеру мүмкін болмады." };
     }
   }));
+}
+
+/** An elective request is meaningful only for a matching resident question and a verified, active provision. */
+export function hasHolidayChoice(original: string, checks: SourceCheck[]): boolean {
+  const relevantDay = /мереке|мейрам|демалыс\s+күн|праздни|выходн|отгул/iu.test(original);
+  const relevantWork = /жұмыс|істед|істеген|еңбек\s+ет|басқа\s+демалыс|отгул|работ/iu.test(original);
+  return relevantDay && relevantWork && checks.some(row => {
+    if (!("source" in row) || !row.active) return false;
+    const quote = row.source.quote;
+    return /(?:мереке|демалыс)\s+/iu.test(quote) && /жұмыс/iu.test(quote)
+      && /қалауы\s+бойынша|таңдауы\s+бойынша/iu.test(quote)
+      && /басқа\s+демалыс\s+күн/iu.test(quote) && /немесе/iu.test(quote) && /ақы\s+төле/iu.test(quote);
+  });
 }
 
 export interface LetterParagraph {
