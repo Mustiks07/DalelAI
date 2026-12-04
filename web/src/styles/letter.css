@@ -1,0 +1,20 @@
+.letter-page { max-width: var(--page-max); }
+.letter-back { display: inline-flex; align-items: center; gap: .4em; margin-bottom: var(--space-4); }
+.letter-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-5); margin-top: var(--space-5); }
+.letter-output, .letter-grid .field { min-width: 0; }
+.letter-output > h2 { margin: 0; }
+.letter-page .field > button, .letter-page .card > button { justify-self: start; align-self: flex-start; }
+.letter-citation { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr); gap: var(--space-2); align-items: start; cursor: pointer; }
+.letter-citation input { margin: .2rem 0 0; width: 1rem; height: 1rem; }
+.letter-citation strong { font-size: var(--step--1); overflow-wrap: anywhere; }
+.letter-citation .quote { display: block; margin: var(--space-1) 0 0; overflow-wrap: anywhere; }
+.letter-paper { border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); padding: clamp(1.1rem, 3vw, 2.5rem); min-height: 15rem; }
+.letter-paper p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.letter-paper .letter-title { font-size: var(--step-2); line-height: 1.3; font-weight: 700; }
+.letter-address { text-align: right; }
+.letter-paper .letter-heading { margin: 1.1rem 0 .3rem; font-weight: 650; }
+.letter-reference { color: var(--ink-2); font-size: var(--step--1); }
+.letter-paper .letter-quote { font-family: var(--font-law); padding-left: .8rem; border-left: 2px solid var(--line-strong); }
+@media (min-width: 58rem) {
+  .letter-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr); gap: var(--space-6); }
+}

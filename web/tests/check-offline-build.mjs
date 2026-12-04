@@ -7,6 +7,13 @@ import path from "node:path";
 
 const dist = path.resolve(process.argv[2] ?? "dist");
 const allowedInJs = [/^https:\/\/react\.dev\/errors\//, /^http:\/\/www\.w3\.org\//];
+// Only the lazy Word writer ships these inert OOXML namespace identifiers and
+// two upstream exception-help links. No document content leaves the browser.
+const wordNamespaces = ["http://schemas.openxmlformats.org/", "http://schemas.microsoft.com/office/", "http://purl.org/dc/"];
+const wordLibraryHelp = new Set([
+  "https://stuk.github.io/jszip/documentation/howto/read_zip.html",
+  "https://answers.microsoft.com/en-us/msoffice/forum/all/does-word-support-more-than-9-list-levels/d130fdcd-1781-446d-8c84-c6c79124e4d7",
+]);
 const problems = [];
 let files = 0;
 
@@ -26,6 +33,8 @@ function check(file) {
   const urls = text.match(/\b(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'`)<>]*/gi) ?? [];
   for (const url of urls) {
     if (ext === ".js" && allowedInJs.some((re) => re.test(url))) continue;
+    if (/^letterDocx-[\w-]+\.js$/.test(path.basename(file)) &&
+        (wordNamespaces.some((ns) => url.startsWith(ns)) || wordLibraryHelp.has(url))) continue;
     if (ext === ".svg" && /^http:\/\/www\.w3\.org\//.test(url)) continue;
     problems.push(`${path.relative(dist, file)}: ${url}`);
   }

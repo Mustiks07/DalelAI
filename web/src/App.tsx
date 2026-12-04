@@ -9,6 +9,7 @@ import { CasePage } from "./pages/CasePage";
 import { ReaderPage } from "./pages/ReaderPage";
 import { CatalogPage } from "./pages/CatalogPage";
 import { ComparePage } from "./pages/ComparePage";
+import { LetterPage } from "./pages/LetterPage";
 import { ReportPage } from "./pages/ReportPage";
 import { SessionPage } from "./pages/SessionPage";
 import { LabPage } from "./pages/LabPage";
@@ -35,6 +36,7 @@ function page(route: Route) {
       return <AskPage />;
     case "case":
       if (sub === "compare") return <ComparePage route={route} />;
+      if (sub === "letter") return <LetterPage route={route} />;
       if (sub === "report") return <ReportPage route={route} />;
       return <CasePage route={route} />;
     case "source":
@@ -60,6 +62,7 @@ function title(route: Route): string {
   };
   const head = route.path[0];
   const sub = route.path[2];
+  if (sub === "letter") return "Өтініш жобасы — Дәлел";
   const name = sub === "report" ? "Анықтама" : sub === "compare" ? "Нұсқаларды салыстыру" : head ? names[head] : "Сұрақ қою";
   return `${name ?? "Дәлел"} — Дәлел`;
 }

@@ -111,6 +111,7 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
                 <Icon name="print" />
                 Анықтаманы қарау
               </a>
+              <a className="btn" href={href(`/case/${c.id}/letter`, { v: current.index })}>Өтініш жобасын әзірлеу</a>
               {!c.imported && (
                 <button type="button" className="btn" onClick={focusRefine}>
                   Мән-жайды нақтылау
@@ -136,6 +137,9 @@ function CaseView({ c, route }: { c: CaseRecord; route: Route }) {
               <Icon name="print" />
               Анықтаманы қарау және басып шығару
             </a>
+            {current.answer.state === "done" && (
+              <a className="btn" href={href(`/case/${c.id}/letter`, { v: current.index })}>Өтініш жобасын әзірлеу</a>
+            )}
             {!c.imported && (
               <button type="button" className="btn" onClick={focusRefine}>
                 Мән-жайды нақтылау
