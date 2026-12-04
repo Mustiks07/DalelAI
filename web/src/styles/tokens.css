@@ -1,0 +1,176 @@
+/* Дәлел design tokens.
+   Hierarchy rule: sans-serif (Golos Text) is Дәлел's own explanation,
+   serif (PT Serif) is always the law's own words, monospace is an identifier. */
+
+:root {
+  --font-ui: "Golos Text", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-law: "PT Serif", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.3125rem;
+  --step-3: 1.625rem;
+  --step-4: 2rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 16px;
+
+  --page-max: 74rem;
+  --read-max: 46rem;
+
+  /* Light theme (default) */
+  --paper: #f6f4ee;
+  --surface: #ffffff;
+  --surface-2: #efece3;
+  --law-bg: #fffcf3;
+  --ink: #18202c;
+  --ink-2: #444e5e;
+  --ink-3: #5f6878;
+  --line: #dcd6c8;
+  --line-strong: #b3ab98;
+  --brand: #0b5563;
+  --brand-ink: #ffffff;
+  --brand-strong: #083f4a;
+  --brand-soft: #dff0f2;
+  --sky: #00a3bd;
+  --gold: #e3b02a;
+  --gold-strong: #9a6b00;
+  --mark-bg: #ffe27a;
+  --mark-ink: #1b1400;
+  --context-bg: #e3f1f3;
+  --focus: #b45309;
+  --shadow: 0 1px 2px rgb(24 32 44 / 6%), 0 4px 14px rgb(24 32 44 / 6%);
+
+  --supported-ink: #17603d;
+  --supported-bg: #e2f2e8;
+  --supported-line: #93c9a9;
+  --conditional-ink: #2b4797;
+  --conditional-bg: #e6ebfa;
+  --conditional-line: #a6b5e6;
+  --missing-ink: #844700;
+  --missing-bg: #fcefd6;
+  --missing-line: #e2b56b;
+  --conflict-ink: #962a4c;
+  --conflict-bg: #fae5ec;
+  --conflict-line: #e09ab1;
+  --unverified-ink: #4a5361;
+  --unverified-bg: #eaecef;
+  --unverified-line: #a9b0bb;
+  --error-ink: #8c1c1c;
+  --error-bg: #fce8e8;
+  --error-line: #d98a8a;
+  --neutral-ink: #444e5e;
+  --neutral-bg: #efece3;
+  --neutral-line: #c9c2b2;
+  --add-bg: #d7f0df;
+  --del-bg: #fbdcdc;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f141a;
+    --surface: #161d26;
+    --surface-2: #1d2631;
+    --law-bg: #1a1f27;
+    --ink: #e9ecf0;
+    --ink-2: #bcc4ce;
+    --ink-3: #9aa4b1;
+    --line: #2b3542;
+    --line-strong: #46525f;
+    --brand: #6cc9d7;
+    --brand-ink: #062a31;
+    --brand-strong: #9adbe5;
+    --brand-soft: #123842;
+    --gold: #e3b02a;
+    --gold-strong: #f0c955;
+    --mark-bg: #6b5512;
+    --mark-ink: #fff7da;
+    --context-bg: #163640;
+    --focus: #fbbf24;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%);
+    --supported-ink: #86d7a8;
+    --supported-bg: #12301f;
+    --supported-line: #2f6b49;
+    --conditional-ink: #b1c1f7;
+    --conditional-bg: #1a2548;
+    --conditional-line: #3c5196;
+    --missing-ink: #f3c779;
+    --missing-bg: #33260c;
+    --missing-line: #7a5718;
+    --conflict-ink: #f3a2bc;
+    --conflict-bg: #3a1626;
+    --conflict-line: #8a3456;
+    --unverified-ink: #bcc4ce;
+    --unverified-bg: #232b35;
+    --unverified-line: #4c5765;
+    --error-ink: #f6abab;
+    --error-bg: #3a1515;
+    --error-line: #8a3232;
+    --neutral-ink: #bcc4ce;
+    --neutral-bg: #1d2631;
+    --neutral-line: #46525f;
+    --add-bg: #17402a;
+    --del-bg: #4a1c1c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #0f141a;
+  --surface: #161d26;
+  --surface-2: #1d2631;
+  --law-bg: #1a1f27;
+  --ink: #e9ecf0;
+  --ink-2: #bcc4ce;
+  --ink-3: #9aa4b1;
+  --line: #2b3542;
+  --line-strong: #46525f;
+  --brand: #6cc9d7;
+  --brand-ink: #062a31;
+  --brand-strong: #9adbe5;
+  --brand-soft: #123842;
+  --gold: #e3b02a;
+  --gold-strong: #f0c955;
+  --mark-bg: #6b5512;
+  --mark-ink: #fff7da;
+  --context-bg: #163640;
+  --focus: #fbbf24;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%);
+  --supported-ink: #86d7a8;
+  --supported-bg: #12301f;
+  --supported-line: #2f6b49;
+  --conditional-ink: #b1c1f7;
+  --conditional-bg: #1a2548;
+  --conditional-line: #3c5196;
+  --missing-ink: #f3c779;
+  --missing-bg: #33260c;
+  --missing-line: #7a5718;
+  --conflict-ink: #f3a2bc;
+  --conflict-bg: #3a1626;
+  --conflict-line: #8a3456;
+  --unverified-ink: #bcc4ce;
+  --unverified-bg: #232b35;
+  --unverified-line: #4c5765;
+  --error-ink: #f6abab;
+  --error-bg: #3a1515;
+  --error-line: #8a3232;
+  --neutral-ink: #bcc4ce;
+  --neutral-bg: #1d2631;
+  --neutral-line: #46525f;
+  --add-bg: #17402a;
+  --del-bg: #4a1c1c;
+  color-scheme: dark;
+}
