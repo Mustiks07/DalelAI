@@ -32,6 +32,8 @@ interface EntryState {
   dalelIdx: number;
 }
 
+let lastIndex = 0;
+
 function entryIndex(): number {
   const state = window.history.state as Partial<EntryState> | null;
   return typeof state?.dalelIdx === "number" ? state.dalelIdx : 0;
@@ -50,6 +52,11 @@ function emit(): void {
 
 function subscribe(listener: () => void): () => void {
   const onChange = () => {
+    // A hash typed by hand or a link opened outside the router: give the entry a place.
+    if (typeof (window.history.state as Partial<EntryState> | null)?.dalelIdx !== "number") {
+      window.history.replaceState({ dalelIdx: lastIndex + 1 }, "");
+    }
+    lastIndex = entryIndex();
     current = parse(window.location.hash);
     listener();
   };

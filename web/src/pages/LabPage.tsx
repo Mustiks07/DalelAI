@@ -284,8 +284,23 @@ function TrialSection() {
       return next;
     });
 
-  const selectDoc = (doc: string) =>
-    setSelected(new Set(found.filter((p) => p.doc_id === doc && given.has(p.chunk_id)).map((p) => p.chunk_id)));
+  // Every context chunk of one cited article: "remove all support for this part".
+  const docChunks = (doc: string) => found.filter((p) => p.doc_id === doc && given.has(p.chunk_id)).map((p) => p.chunk_id);
+  const docSelected = (doc: string) => {
+    const ids = docChunks(doc);
+    return ids.length > 0 && ids.every((id) => selected.has(id));
+  };
+  const toggleDoc = (doc: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      const ids = docChunks(doc);
+      const all = ids.every((id) => next.has(id));
+      for (const id of ids) {
+        if (all) next.delete(id);
+        else next.add(id);
+      }
+      return next;
+    });
 
   return (
     <section aria-labelledby="lab-trial-h">
@@ -320,9 +335,9 @@ function TrialSection() {
               </p>
               {data.answer.citations.length > 0 && (
                 <div className="cluster small">
-                  <span className="muted">Жауапта қолданылған баптың үзінділерін белгілеу:</span>
+                  <span className="muted">Жауапта қолданылған баптың контекстегі барлық үзіндісін белгілеу:</span>
                   {data.answer.citations.map((doc) => (
-                    <button key={doc} type="button" className="btn btn-small" onClick={() => selectDoc(doc)}>
+                    <button key={doc} type="button" className="btn btn-small" aria-pressed={docSelected(doc)} onClick={() => toggleDoc(doc)}>
                       {doc}
                     </button>
                   ))}
