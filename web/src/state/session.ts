@@ -1,5 +1,6 @@
 import { api, toErrorInfo, type ApiErrorInfo } from "../api/client";
 import type { Answer, ArticleSummary, ClaimStatus, Passage } from "../api/types";
+import type { LetterFields } from "../lib/residentLetter";
 import { Store, useStore } from "./store";
 
 // Everything a resident types stays in this tab (sessionStorage) unless they
@@ -46,6 +47,8 @@ export interface CaseVersion {
 }
 
 export interface CaseRecord {
+  /** Private drafts stay with the case in this tab and are omitted from exported reports. */
+  letterDrafts?: Record<number, {fields: LetterFields; selected: string[]}>;
   id: string;
   createdAt: string;
   versions: CaseVersion[];
@@ -183,6 +186,12 @@ export function run(caseId: string, index: number, options: { answerOnly?: boole
 export function cancel(caseId: string, index: number): void {
   controllers.get(key(caseId, index))?.abort();
   controllers.delete(key(caseId, index));
+}
+
+export function saveLetterDraft(caseId: string, version: number, fields: LetterFields, selected: string[]): void {
+  session.set(s => ({cases: s.cases.map(c => c.id !== caseId ? c : {
+    ...c, letterDrafts: {...c.letterDrafts, [version]: {fields, selected}},
+  })}));
 }
 
 export function deleteCase(caseId: string): void {

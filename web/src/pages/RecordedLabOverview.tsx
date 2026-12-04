@@ -38,9 +38,13 @@ function RecordedPair({id}:{id:CaseId}) {
   if(error) return <div role="alert" className="sec-empty"><p>{error}</p><button className="btn" onClick={()=>setAttempt(n=>n+1)}>Қайта ашу</button></div>;
   if(!pair) return <p className="sec-empty" role="status">Екі жазба тексерілуде…</p>;
   const {full,reduced,removed}=pair;
+  const referenceDocs = new Set(series.checks[id].full.parts.map(part => part.ref_doc_id));
+  const relevant = full.found.filter(p => referenceDocs.has(p.doc_id) && (full.sent.some(s => s.chunk_id === p.chunk_id) || removed.has(p.chunk_id)));
+  const others = full.found.filter(p => !relevant.includes(p));
+  const chip = (p: Pair["full"]["found"][number]) => <a key={p.chunk_id} data-removed={removed.has(p.chunk_id)} title={removed.has(p.chunk_id) ? "Модельге берілмеді" : p.title}
+    href={sourceHref({docId:p.doc_id,start:p.start,end:p.end,from:"lab"})}>{removed.has(p.chunk_id) && "× "}{p.chunk_id}</a>;
   return <><p className="lab-question">{full.answer.question}</p><div className="lab-found"><div className="sec-row-head"><h3>Іздеу нәтижесі өзгермеді · {full.found.length} үзінді</h3><span>Табылғандар және алынған негіз</span></div>
-    <div className="lab-frags">{full.found.map(p=><a key={p.chunk_id} data-removed={removed.has(p.chunk_id)} title={removed.has(p.chunk_id) ? "Модельге берілмеді" : p.title}
-      href={sourceHref({docId:p.doc_id,start:p.start,end:p.end,from:"lab"})}>{removed.has(p.chunk_id) && "× "}{p.chunk_id}</a>)}</div></div>
+    <div className="lab-frags">{relevant.map(chip)}{others.length>0 && <details><summary>Қалған {others.length} үзінді</summary><div>{others.map(chip)}</div></details>}</div></div>
     <div className="lab-paired">{(["full","reduced"] as const).map(key=>{
       const run=key==="full"?full:reduced;
       return <article key={key}><div className="sec-row-head"><h3>{key==="full"?"Толық контекст":"Негіз алынғаннан кейін"}</h3>

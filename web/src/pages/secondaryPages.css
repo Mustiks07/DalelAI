@@ -58,7 +58,6 @@
 .session-item strong { font-size:14px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .session-item :is(small,span) { font-size:12px; color:var(--ink-3); overflow-wrap:anywhere; }
 .session-document { min-width:0; position:relative; }
-.session-tools { position:absolute; top:4px; left:155px; }
 .session-settings { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
 .session-settings>.card { margin:0!important; }
 .letter-work { max-width:950px; }
@@ -98,6 +97,8 @@
 .lab-frags,.lab-measure,.lab-details-link { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
 .lab-frags a { background:var(--accent-soft); color:var(--accent-text,var(--accent)); border-radius:8px; padding:4px 8px; font:500 12px/1.6 var(--font-id,var(--font-mono)); text-decoration:none; }
 .lab-frags a[data-removed=true] { color:var(--conflict,var(--conflict-ink)); background:var(--conflict-bg); text-decoration:line-through; }
+.lab-frags details>div { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.lab-frags summary { font-size:12px; color:var(--ink-2); background:var(--panel,var(--surface-2)); border-radius:8px; padding:3px 8px; cursor:pointer; }
 .lab-paired { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .lab-paired article { display:flex; flex-direction:column; gap:12px; }
 .lab-measure,.lab-review span,.lab-details-link { font-size:13px; color:var(--ink-3); }
@@ -128,12 +129,11 @@
   .lab-stats article p { font-size:12px; line-height:16px; }
   .lab-paired,.lab-resource-grid { grid-template-columns:minmax(0,1fr); }
   .lab-paired article,.lab-found { padding:14px; }
-  .session-tools { position:static; margin-bottom:6px; text-align:right; }
   .letter-commands>div { justify-content:flex-start; }
 }
 @media print {
   .secondary-page { padding:0; display:block; max-width:none; }
-  .session-work:has(.letter-output) :is(.secondary-head,.session-index,.session-tools,.session-settings),
+  .session-work:has(.letter-output) :is(.secondary-head,.session-index,.session-settings),
   :is(.letter-work,.letter-draft) :is(.secondary-head,.letter-commands,.letter-desk,.letter-note,.sec-feedback,.letter-support>.card,.letter-output>h2) { display:none!important; }
   .session-split,.session-document,.letter-support,.letter-work,.letter-draft { display:block; }
   .letter-output .letter-paper { border:0; padding:0; margin:0; }

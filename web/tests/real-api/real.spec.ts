@@ -87,7 +87,7 @@ test("catalog pages through real acts and opens a full article", async ({ page }
   await expect(list.locator(".result")).toHaveCount(20);
   await page.getByRole("button", { name: /Тағы 20 бап көрсету/ }).click();
   await expect(list.locator(".result")).toHaveCount(40);
-  const link = list.locator(".result-title a").first();
+  const link = list.getByRole("row").nth(1).getByRole("link");
   const title = (await link.innerText()).trim();
   await link.click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
@@ -97,6 +97,28 @@ test("catalog pages through real acts and opens a full article", async ({ page }
   await expect(list.locator(".result").first()).toBeVisible();
 });
 
+test("catalogue filters count the full matching corpus before pagination", async ({ page }) => {
+  const snapshots = await Promise.all(["all", "active", "repealed"].map(async status => {
+    const response = await page.request.get("api/v1/catalog", {params:{status, offset:0, limit:1}});
+    expect(response.ok()).toBeTruthy();
+    return response.json() as Promise<{total:number; acts:number}>;
+  }));
+  const [all,active,historical] = snapshots as [{total:number; acts:number},{total:number; acts:number},{total:number; acts:number}];
+  expect(all.total).toBe(active.total + historical.total);
+  expect(historical.total).toBeGreaterThan(40);
+  await page.goto("./#/catalog");
+  await page.getByRole("button", {name:"Күшін жойған немесе алынған"}).click();
+  await expect(page).toHaveURL(/status=repealed/);
+  const result=page.getByRole("region", {name:"Каталог нәтижелері"});
+  const count=result.getByRole("status");
+  await expect(count).toHaveText(new RegExp(String(historical.acts) + " акт"));
+  expect((await count.innerText()).replace(/[^0-9]/g,"")).toBe(String(historical.acts)+String(historical.total));
+  await expect(result.getByRole("row")).toHaveCount(21);
+  await page.getByRole("button", {name:/Тағы 20 бап көрсету/}).click();
+  await expect(result.getByRole("row")).toHaveCount(41);
+  await expect(result.locator("tbody .sec-pill:not(.muted-pill)")).toHaveCount(0);
+});
+
 test("text search over the real index highlights the exact passage in the unchanged article", async ({ page }) => {
   const r = await page.request.post("api/v1/search", { data: { question: HOLIDAY, mode: "C", limit: 20 } });
   expect(r.ok()).toBeTruthy();
@@ -104,10 +126,10 @@ test("text search over the real index highlights the exact passage in the unchan
   expect(items.length).toBeGreaterThan(0);
 
   await page.goto(`./#/catalog?tab=text&q=${encodeURIComponent(HOLIDAY)}`);
-  const results = page.getByRole("region", { name: "Іздеу нәтижелері" }).locator(".result");
+  const results = page.getByRole("region", { name: "Іздеу нәтижелері" }).getByRole("listitem");
   await expect(results.first()).toBeVisible();
   await expect(results).toHaveCount(items.length);
-  await results.first().locator(".result-title a").click();
+  await results.first().getByRole("link").click();
 
   const first = items[0]!;
   const full = await article(page, first.doc_id);

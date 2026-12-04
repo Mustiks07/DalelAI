@@ -77,3 +77,40 @@ test("mismatched original is visibly rejected and excluded from the downloadable
   await expect(page.getByRole("note")).toContainText("Үзінді хатқа қосылмайды");
   await expect(page.getByRole("checkbox")).toHaveCount(1);
 });
+
+test("two private letter drafts follow their case across reload and are cleared with it", async ({ page }, info) => {
+  async function savedCase(question: string) {
+    await ask(page, question);
+    const link = page.getByRole("link", { name: /Анықтаманы қарау/ }).filter({ visible: true }).first();
+    await expect(link).toBeVisible();
+    const target = await link.getAttribute("href");
+    return target!.match(/#\/case\/([^/]+)/)![1];
+  }
+  const first = await savedCase(QUESTIONS.holiday);
+  await page.goto("./#/session/" + first);
+  await page.getByLabel("Кімге", { exact: true }).fill("Құпия мекеме");
+  await page.getByRole("checkbox").first().check();
+  await page.reload();
+  await expect(page.getByLabel("Кімге", { exact: true })).toHaveValue("Құпия мекеме");
+  await expect(page.getByRole("checkbox").first()).toBeChecked();
+  const second = await savedCase(QUESTIONS.marriage);
+  await page.goto("./#/session/" + second);
+  await expect(page.getByLabel("Кімге", { exact: true })).toHaveValue("");
+  await page.getByLabel("Кімге", { exact: true }).fill("Екінші мекеме");
+  await page.goto("./#/session/" + first);
+  await expect(page.getByLabel("Кімге", { exact: true })).toHaveValue("Құпия мекеме");
+  await page.goto("./#/case/" + first + "/report");
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Файлға сақтау (JSON)" }).click();
+  const file = info.outputPath("private-draft-report.json");
+  await (await pending).saveAs(file);
+  expect(await fs.readFile(file, "utf8")).not.toContain("Құпия мекеме");
+  await page.goto("./#/session/" + first);
+  await page.getByRole("button", { name: "Өшіру", exact: true }).click();
+  await expect(page.getByLabel("Кімге", { exact: true })).toHaveValue("Екінші мекеме");
+  expect(await page.evaluate(() => sessionStorage.getItem("dalel.session.v1"))).not.toContain("Құпия мекеме");
+  await page.getByRole("button", { name: "Сессияны тазалау" }).click();
+  await page.getByRole("button", { name: "Иә, тазалау" }).click();
+  await expect(page.getByRole("heading", {name:"Сұрақтар (0)"})).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("dalel.session.v1"))).toBeNull();
+});
