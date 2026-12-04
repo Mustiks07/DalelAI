@@ -16,6 +16,7 @@ import { AuditPage } from "./pages/AuditPage";
 import { SessionPage } from "./pages/SessionPage";
 import { FourTrialsPage } from "./pages/FourTrialsPage";
 import { ModelComparisonPage } from "./pages/ModelComparisonPage";
+import { JuryRunPage } from "./pages/JuryRunPage";
 import { LabPage } from "./pages/LabPage";
 import { SearchPairsPage } from "./pages/SearchPairsPage";
 import { NotFound } from "./pages/NotFound";
@@ -31,7 +32,7 @@ const NAV = [
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
-  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs"].includes(sourceFrom(r) ?? "") },
+  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs", "jury"].includes(sourceFrom(r) ?? "") },
 ];
 
 function page(route: Route) {
@@ -53,6 +54,7 @@ function page(route: Route) {
     case "session":
       return <SessionPage />;
     case "lab":
+      if (route.path[1] === "jury") return <JuryRunPage />;
       if (route.path[1] === "four-trials") return <FourTrialsPage route={route} />;
       if (route.path[1] === "abc") return <ModelComparisonPage route={route} />;
       if (route.path[1] === "pairs") return <SearchPairsPage route={route} />;
@@ -63,6 +65,7 @@ function page(route: Route) {
 }
 
 function title(route: Route): string {
+  if (route.path[0] === "lab" && route.path[1] === "jury") return "Қазылардың бақылау хаттамасы — Дәлел";
   if (route.path[0] === "lab" && route.path[1] === "four-trials") return "Екі сұрақ, төрт сынақ — Дәлел";
   if (route.path[0] === "lab" && route.path[1] === "abc") return "Бір сұрақ, үш жауап — Дәлел";
   if (route.path[0] === "lab" && route.path[1] === "pairs") return "Іздеу тұрақтылығы — Дәлел";

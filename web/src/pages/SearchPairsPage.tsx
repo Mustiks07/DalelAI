@@ -1,20 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api/client";
+import { modes, readPairs, searchPair, type Dataset, type Hit, type Mode, type Noise, type Pair, type Variant } from "../lib/searchPairs";
 import { sourceHref } from "../components/Source";
 import { href, navigate, rememberInCurrentEntry, type Route } from "../lib/router";
 import { setLabQuestion } from "../state/lab";
 import "./searchPairs.css";
 
-type Mode = "B" | "C";
-type Noise = "lat" | "nokz" | "typo";
-type Hit = { doc_id: string; start: number; end: number };
-type Variant = { question: string } & Record<Mode, Hit[]>;
-type Pair = { id: string; noise: Noise; targets: string[]; clean: Variant; noisy: Variant };
-type Dataset = {
-  format: string; snapshot: string; gold_sha256: string; search_sha256: string;
-  titles: Record<string, string>; pairs: Pair[];
-};
-const modes = ["B", "C"] as const;
 const noiseNames: Record<Noise, string> = { lat: "Латынша жазу", nokz: "Қазақ әріптерін алмастыру", typo: "Теру қатесі" };
 const outcomes = { gained: "Тек C тапты", lost: "Тек B тапты", both: "Екеуі де тапты", neither: "Екеуінде де жұп толық емес" };
 type Outcome = keyof typeof outcomes;
@@ -63,22 +53,14 @@ function RepeatSearch({ pair }: { pair: Pair }) {
     abort.current = controller;
     setStatus("pending");
     setRows([]);
-    const next: Repeat[] = [];
     try {
-      for (const key of ["clean", "noisy"] as const) {
-        for (const mode of modes) {
-          const result = await api.search(pair[key].question, mode, 10, controller.signal);
-          const hits: Hit[] = [];
-          for (const item of result.items) {
-            if (!hits.some(hit => hit.doc_id === item.doc_id)) hits.push({doc_id: item.doc_id, start: item.start, end: item.end});
-            if (hits.length === 5) break;
-          }
-          const saved = pair[key][mode];
-          const same = hits.length === saved.length && hits.every((hit, i) => hit.doc_id === saved[i]?.doc_id
-            && hit.start === saved[i]?.start && hit.end === saved[i]?.end);
-          next.push({key, mode, hits, same});
-        }
-      }
+      const fresh = await searchPair(pair.clean.question, pair.noisy.question, controller.signal);
+      const next = fresh.map(({key, mode, hits}) => {
+        const saved = pair[key][mode];
+        const same = hits.length === saved.length && hits.every((hit, i) => hit.doc_id === saved[i]?.doc_id
+          && hit.start === saved[i]?.start && hit.end === saved[i]?.end);
+        return {key, mode, hits, same};
+      });
       if (!controller.signal.aborted) { setRows(next); setStatus("done"); }
     } catch {
       if (!controller.signal.aborted) setStatus("error");
@@ -140,11 +122,7 @@ export function SearchPairsPage({ route }: { route: Route }) {
   useEffect(() => {
     const controller = new AbortController();
     setFailed(false);
-    fetch("./examples/search-pairs.json", { signal: controller.signal })
-      .then(async response => {
-        if (!response.ok) throw new Error(String(response.status));
-        const json: Dataset = await response.json();
-        if (json.format !== "dalel-search-pairs/1" || !Array.isArray(json.pairs)) throw new Error("format");
+    readPairs(controller.signal).then(json => {
         if (!controller.signal.aborted) setData(json);
       }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
