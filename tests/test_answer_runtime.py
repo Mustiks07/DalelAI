@@ -55,6 +55,9 @@ class TestModel:
     def ready(self):
         return True
 
+    def weight_digest(self):
+        return "test-fixture-weights"
+
     def generate(self, messages, *, schema):
         self.calls.append((messages, schema))
         if self.custom:
@@ -139,6 +142,25 @@ class AnswerTests(unittest.TestCase):
         self.assertEqual(answer.llm_calls, 2)
         self.assertEqual(answer.citations, ["T:1"])
 
+    def test_retry_drops_only_the_still_unverified_conclusion(self):
+        self.model.custom = lambda *a: json.dumps({"claims": [
+            {"section": 1, "part": "Бірінші?", "text": "Бар.", "status": "supported", "refs": ["s1.2"]},
+            {"section": 2, "part": "Екінші?", "text": "Invented conclusion", "status": "supported", "refs": ["x.6"]},
+        ]})
+        answer = self.service.answer("Бірінші? Екінші?")
+        self.assertEqual((answer.status, answer.llm_calls, answer.citations), ("partial", 2, ["T:1"]))
+        self.assertNotIn("Invented", answer.answer)
+        self.assertEqual(answer.claims[1].evidence, [])
+
+    def test_conditional_and_conflict_require_sources(self):
+        for kind, refs in (("conditional", ["s1.2"]), ("conflict", ["s1.2", "s2.1"])):
+            self.model.custom = lambda *a: json.dumps({"claims": [
+                {"section": 1, "part": "Мәтін?", "text": "Шарттары әртүрлі.", "status": kind, "refs": refs}
+            ]})
+            answer = self.service.answer("Мәтін?")
+            self.assertEqual(answer.claims[0].status, kind)
+            self.assertEqual(len(answer.claims[0].evidence), len(refs))
+
     def test_missing_explicit_second_question_keeps_first(self):
         self.model.custom = lambda *a: json.dumps({"claims": [{"section": 1, "part": "Бірінші?",
             "text": "Иә.", "status": "supported", "refs": ["s1.2"]}]})
@@ -158,6 +180,26 @@ class AnswerTests(unittest.TestCase):
             self.assertEqual(out.read_text(), "previous")
             self.assertEqual(list(Path(tmp).glob("*.part")), [])
         self.assertEqual(len(self.model.calls), 1)
+
+    def test_resumed_batch_reuses_only_completed_rows_for_same_inputs(self):
+        rows = [("first", "Бірінші?"), ("second", "Екінші?")]
+        def transient(messages, schema):
+            if len(self.model.calls) == 2:
+                raise ServiceError("model_timeout", "Time", 504)
+            return json.dumps({"answer": "Бақылау.", "abstain": False})
+        self.model.custom = transient
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory) / "pred.jsonl"
+            with self.assertRaises(ServiceError):
+                run_batch(self.service, "A", rows, out, resume=True)
+            self.assertFalse(out.exists())
+            run_batch(self.service, "A", rows, out, resume=True)
+            self.assertEqual(len(self.model.calls), 3)
+            self.assertEqual([json.loads(s)["id"] for s in out.read_text(encoding="utf-8").splitlines()],
+                             ["first", "second"])
+            with self.assertRaises(ValueError):
+                run_batch(self.service, "A", rows[::-1], out, resume=True)
+            self.assertEqual(len(self.model.calls), 3)
 
     def test_catalog_access_and_model_health_independent(self):
         self.model.ready = lambda: False
@@ -279,6 +321,63 @@ class OllamaTransportTests(unittest.TestCase):
             finally:
                 server.shutdown()
                 thread.join()
+
+    def test_disconnecting_client_interrupts_inflight_inference(self):
+        entered, cancelled, release = threading.Event(), threading.Event(), threading.Event()
+
+        class WaitingHandler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                entered.set()
+                release.wait(5)
+            def log_message(self, *args):
+                pass
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), WaitingHandler) as server:
+            th = threading.Thread(target=server.serve_forever, daemon=True)
+            th.start()
+            errors = []
+            client = Ollama(url=f"http://127.0.0.1:{server.server_port}", timeout=5)
+            def generate():
+                with client.client_connection(cancelled.is_set):
+                    try:
+                        client._request("/api/chat", {"messages": []}, timeout=5)
+                    except ServiceError as exc:
+                        errors.append(exc.code)
+            request = threading.Thread(target=generate)
+            request.start()
+            try:
+                self.assertTrue(entered.wait(2))
+                cancelled.set()
+                request.join(2)
+                self.assertEqual(errors, ["client_disconnected"])
+            finally:
+                release.set()
+                server.shutdown()
+                th.join()
+                request.join(2)
+
+    def test_model_digest_and_local_size_are_verified(self):
+        client = Ollama(model="test")
+        digest, info = ["v1"], {"details": {"parameter_size": "4.2B"}}
+        client._expected_digest = None
+        client._request = lambda path, *a, **kw: ({"models": [{"name": "test", "digest": digest[0]}]}
+                                                  if path == "/api/tags" else info)
+        client._check_local_weights()
+        digest[0] = "v2"
+        with self.assertRaises(ServiceError) as changed:
+            client._check_local_weights()
+        self.assertEqual(changed.exception.code, "model_changed")
+        client._digest = None
+        info["remote_host"] = "cloud"
+        with self.assertRaises(ServiceError) as cloud:
+            client._check_local_weights()
+        self.assertEqual(cloud.exception.code, "cloud_model_denied")
+        del info["remote_host"]
+        info["details"]["parameter_size"] = "32B"
+        with self.assertRaises(ServiceError) as size:
+            client._check_local_weights()
+        self.assertEqual(size.exception.code, "model_size_unverified")
 
     def test_truncated_answer_detected(self):
         client = Ollama()

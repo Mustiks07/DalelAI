@@ -128,12 +128,13 @@ def pack_sources(index, found):
     return tuple(Source(p, tuple(units)) for (p, _), units in zip(candidates, chosen) if units)
 
 
-def _parse_claims(data, sections, sources):
+def _parse_claims(data, sections, sources, *, recover_evidence=False):
     items = data.get("claims")
     if not isinstance(items, list) or not 1 <= len(items) <= MODELS_PART_LIMIT:
         raise ValueError("claims")
     refs = {key: ev for source in sources for key, ev in source.units}
     claims, covered = [], set()
+    failed_evidence = False
     for item in items:
         if not isinstance(item, dict):
             raise ValueError("claim")
@@ -144,15 +145,25 @@ def _parse_claims(data, sections, sources):
             raise ValueError("claim text")
         if state not in ("supported", "missing", "conditional", "conflict"):
             raise ValueError("status")
-        if not isinstance(keys, list) or len(keys) > 8 or any(not isinstance(k, str) or k not in refs for k in keys):
-            raise ValueError("unknown evidence")
-        evidence = [refs[k] for k in dict.fromkeys(keys)]
-        if bool(evidence) != (state != "missing"):
-            raise ValueError("claim evidence")
-        if state == "conflict" and len(evidence) < 2:
-            raise ValueError("conflict requires multiple grounds")
+        try:
+            if not isinstance(keys, list) or len(keys) > 8 or any(not isinstance(k, str) or k not in refs for k in keys):
+                raise ValueError("unknown evidence")
+            evidence = [refs[k] for k in dict.fromkeys(keys)]
+            if bool(evidence) != (state != "missing"):
+                raise ValueError("claim evidence")
+            if state == "conflict" and len(evidence) < 2:
+                raise ValueError("conflict requires multiple grounds")
+        except ValueError:
+            if not recover_evidence:
+                raise
+            # Preserve other independently validated conclusions; suppress the
+            # unverified legal statement, including any invented amounts/dates.
+            failed_evidence = True
+            state, evidence, text = "missing", [], "Бұл бөлік бойынша модель келтірген негіз расталмады."
         claims.append(Claim(part.strip(), text.strip(), state, evidence))
         covered.add(idx)
+    if failed_evidence and not any(c.evidence for c in claims):
+        raise ValueError("no model evidence passed validation")
     for idx, part in enumerate(sections, 1):
         if idx not in covered:
             claims.append(Claim(part, MISSING, "missing", []))
@@ -214,7 +225,7 @@ class AnswerService:
                             claims = [Claim(question, body.strip(), "unverified", [])]
                             status = "unverified"
                         else:
-                            claims = _parse_claims(data, sections, sources)
+                            claims = _parse_claims(data, sections, sources, recover_evidence=bool(attempt))
                             states = {c.status for c in claims}
                             abstain = states == {"missing"}
                             status = "insufficient" if abstain else ("complete" if states == {"supported"} else "partial")
