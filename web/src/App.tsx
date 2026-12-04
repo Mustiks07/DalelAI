@@ -3,7 +3,7 @@ import { href, lastNavigation, navigate, useRoute, type Route } from "./lib/rout
 import { checkHealth, useHealth } from "./state/health";
 import { setTheme, useTheme, type ThemeChoice } from "./state/theme";
 import { shortSnapshot } from "./lib/labels";
-import { Logo } from "./components/Icon";
+import { Icon, Logo } from "./components/Icon";
 import { AskPage } from "./pages/AskPage";
 import { CasePage } from "./pages/CasePage";
 import { ReaderPage } from "./pages/ReaderPage";
@@ -18,6 +18,7 @@ import { ModelComparisonPage } from "./pages/ModelComparisonPage";
 import { LabPage } from "./pages/LabPage";
 import { SearchPairsPage } from "./pages/SearchPairsPage";
 import { NotFound } from "./pages/NotFound";
+import "./styles/workspace.css";
 
 // A source opened from an answer or the lab belongs to that section, not to the catalog.
 const sourceFrom = (r: Route) => (r.path[0] === "source" ? (r.params.get("from") ?? "catalog").split(".")[0] : null);
@@ -195,10 +196,10 @@ export function App() {
       }}>
         Негізгі мазмұнға өту
       </a>
-      <header className="site-header">
+      <header className={route.path.length === 0 ? "site-header workspace-rail" : "site-header"}>
         <div className="header-inner">
           <a className="brand" href={href("/")} aria-label="Дәлел — басты бет">
-            <Logo />
+            {route.path.length === 0 ? <span className="rail-mark"><img src="./dalel-mark.png" alt="" /></span> : <Logo />}
             <span>
               <span className="brand-name">Дәлел</span>
               <span className="brand-tag">Қазақстан заңдары бойынша дәйексөзі бар анықтама</span>
@@ -206,9 +207,10 @@ export function App() {
           </a>
           <nav className="main-nav" aria-label="Негізгі бөлімдер">
             <ul>
-              {NAV.map((n) => (
+              {NAV.map((n, index) => (
                 <li key={n.to}>
                   <a href={href(n.to)} aria-current={n.match(route) ? "page" : undefined}>
+                    {route.path.length === 0 && <Icon name={["chat", "layers", "time", "lab"][index]!} size={19}/>}
                     {n.label}
                   </a>
                 </li>

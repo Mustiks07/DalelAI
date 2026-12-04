@@ -2,6 +2,15 @@ import type { Tone } from "../lib/labels";
 
 // Inline icons: no icon font, no network, identical on every system.
 const PATHS: Record<string, string> = {
+  chat: "M3 3.5h14v10H8l-5 3v-13z",
+  layers: "M2 7l8-4 8 4-8 4-8-4zm1 4l7 3.5 7-3.5m-14 4l7 3 7-3",
+  time: "M10 2.5a7.5 7.5 0 100 15 7.5 7.5 0 000-15zM10 5v5l3 2",
+  lab: "M7 2.5h6m-5 0v5.8l-5 7.8q-.8 1.6 1.1 1.6h11.8q1.9 0 1.1-1.6l-5-7.8V2.5M6 12h8",
+  lock: "M4.5 8.5h11v9h-11zM7 8V6a3 3 0 016 0v2",
+  calendar: "M3 5h14v12H3zM3 8.5h14M6 3v4m8-4v4",
+  rings: "M7.2 5a5 5 0 100 10 5 5 0 000-10zm5.7 0a5 5 0 100 10 5 5 0 000-10z",
+  sun: "M10 5a5 5 0 100 10 5 5 0 000-10zM10 1v1m0 16v1M1 10h1m16 0h1M3.5 3.5l1 1m11 11l1 1m-13 0l1-1m11-11l1-1",
+  letters: "M2.5 16l4.7-12L12 16M4 12h6.5m3.5-2h4l-4.5 6H18",
   supported: "M4 10.5l4 4 8-9",
   conditional: "M10 3v14M10 10h6M10 10L5 15M10 10L5 5",
   missing: "M5 10h.01M10 10h.01M15 10h.01",
