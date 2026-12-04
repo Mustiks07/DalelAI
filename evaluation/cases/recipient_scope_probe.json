@@ -1,0 +1,65 @@
+{
+  "goal": "Evaluate a conservative recipient mismatch across a personal object and a quoted norm restricted to a dependent. Frozen before mechanism and external audit. Match the object, not a topic or an isolated mention of age.",
+  "cases": [
+    {
+      "id": "voucher-self",
+      "question": "Курсқа өзім жазыламын. Жолдамамды ала аламын ба?",
+      "quote": "Қамқоршы өтініш берген кезде оның қамқорлығындағы баланың жолдамасы рәсімделеді.",
+      "expect_flag": true
+    },
+    {
+      "id": "ticket-self",
+      "question": "Жаңа қызметке кірдім. Билетімді тегін ауыстыра аламын ба?",
+      "quote": "Демеуші шығынды өтеген кезде асырауындағы адамның билеті ақысыз ауыстырылады.",
+      "expect_flag": true
+    },
+    {
+      "id": "benefit-self",
+      "question": "Қаражатты өзім басқарамын. Жәрдемақымды қай шотқа аламын?",
+      "quote": "Кәмелетке толмаған шәкірттің жәрдемақысы оның заңды өкіліне аударылады.",
+      "expect_flag": true
+    },
+    {
+      "id": "named-class",
+      "question": "Мен қамқорлықтағы жасөспіріммін. Жолдамамды ала аламын ба?",
+      "quote": "Қамқоршы өтініш берген кезде оның қамқорлығындағы баланың жолдамасы рәсімделеді.",
+      "expect_flag": false
+    },
+    {
+      "id": "guardian-acting",
+      "question": "Қамқоршысымын. Баламның жолдамасын қалай рәсімдеймін?",
+      "quote": "Қамқоршы өтініш берген кезде оның қамқорлығындағы баланың жолдамасы рәсімделеді.",
+      "expect_flag": false
+    },
+    {
+      "id": "generic-citizen",
+      "question": "Жолдамамды ала аламын ба?",
+      "quote": "Азаматтың жолдамасы өтініш тіркелген соң рәсімделеді.",
+      "expect_flag": false
+    },
+    {
+      "id": "question-includes-beneficiary",
+      "question": "Жолдамамды өзгерткенде баламның билеті де өзгере ме?",
+      "quote": "Демеуші шығынды өтеген кезде асырауындағы баланың билеті ақысыз ауыстырылады.",
+      "expect_flag": false
+    },
+    {
+      "id": "separate-minor-protection",
+      "question": "Билетімді өзім ауыстыра аламын ба?",
+      "quote": "Жолаушының билеті тегін ауыстырылады. Кәмелетке толмаған оқушының өтініші бөлек қаралады.",
+      "expect_flag": false
+    },
+    {
+      "id": "self-declared-age",
+      "question": "Мен он алты жастамын. Жәрдемақымды қай шотқа аламын?",
+      "quote": "Кәмелетке толмаған шәкірттің жәрдемақысы оның заңды өкіліне аударылады.",
+      "expect_flag": false
+    },
+    {
+      "id": "self-declared-parent",
+      "question": "Мен ата-анамын. Жеке жәрдемақымды қай шотқа аламын?",
+      "quote": "Кәмелетке толмаған шәкірттің жәрдемақысы оның заңды өкіліне аударылады.",
+      "expect_flag": true
+    }
+  ]
+}
