@@ -6,6 +6,8 @@ steered by the FAKE_RUN environment variable (JSON):
   marker: path of that marker file
   exit_code: exit status to return after writing
   extra_field: add an unknown field to every row
+  malformed_ids / malformed_modes: write those ids with a wrong field type (citations as a string)
+  echo_question: repeat the question inside the answer text
 """
 
 import argparse
@@ -34,8 +36,11 @@ with open(args.out, "w", encoding="utf-8", newline="\n") as stream:
         if row["id"] in skip:
             continue
         sources = [] if args.mode == "A" else [f"X:{number + 1}#0", "Y:1#2"]
-        out = {"id": row["id"], "answer": f"{args.model} жауабы", "citations": [s.split("#")[0] for s in sources[:1]],
+        answer = f"{args.model} жауабы" + (f": {row['question']}" if behaviour.get("echo_question") else "")
+        out = {"id": row["id"], "answer": answer, "citations": [s.split("#")[0] for s in sources[:1]],
                "retrieved": sources, "abstain": False, "llm_calls": 1, "latency_s": 1.0 + number}
+        if row["id"] in behaviour.get("malformed_ids", []) and args.mode in behaviour.get("malformed_modes", "ABC"):
+            out["citations"] = ",".join(out["citations"])
         if behaviour.get("extra_field"):
             out["debug"] = True
         stream.write(json.dumps(out, ensure_ascii=False) + "\n")
