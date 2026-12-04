@@ -170,12 +170,12 @@ export function SearchPairsPage({ route }: { route: Route }) {
       {active ? <article className="card stack pair-detail">
         <label className="pair-select">{t("pairs.select", { n: filtered.length })}
           <select value={active.id} onChange={e => setSelected(e.target.value)}>
-            {filtered.map(p => <option key={p.id} value={p.id}>{p.id} · {p.clean.question}</option>)}
+            {filtered.map(p => <option key={p.id} value={p.id} lang="kk" translate="no">{p.id} · {p.clean.question}</option>)}
           </select>
         </label>
         <h2>{active.id} · {noiseName(active.noise)}</h2>
         <div className="pair-targets"><strong>{t("pairs.targets")}</strong>{active.targets.map(docId =>
-          <a key={docId} href={sourceHref({docId, from: "pairs." + active.id})} title={data.titles[docId]}>{docId}</a>)}</div>
+          <a key={docId} href={sourceHref({docId, from: "pairs." + active.id})} title={data.titles[docId]} translate="no">{docId}</a>)}</div>
         <div className="pair-columns" key={active.id}>
           <VariantResults pair={active} variant={active.clean} heading={t("pairs.cleanQuestion")} titles={data.titles} />
           <VariantResults pair={active} variant={active.noisy} heading={noiseName(active.noise)} titles={data.titles} />

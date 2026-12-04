@@ -755,7 +755,6 @@ export const ru: Record<Key, string> = {
   "abc.checking": "Проверяются записи эксперимента…",
   "abc.openFailed": "Не удалось открыть сохранённую серию.",
   "abc.compare": "Сравнение трёх режимов",
-  "abc.citationsCount": "ссылок на статьи: {n}",
   "abc.detailAria": "Данные записи {mode}",
   "abc.savedAnswer": "Сохранённый ответ режима {mode}",
   "abc.vsReference": "Сравнение с эталоном (эксперт, оригинал на казахском)",
@@ -807,7 +806,6 @@ export const ru: Record<Key, string> = {
   "jury.col.query": "Вопрос · режим",
   "jury.article": "ст. {n}",
   "jury.absent": "Нет",
-  "jury.hits": "статей: {n}",
   "jury.serverCorpus": "Версия корпуса, указанная сервером ·",
   "jury.corpusMismatch": "Версии текущего корпуса и сохранённой пары различаются.",
   "jury.bookingHeading": "Выдумывает ли система личный номер брони?",
@@ -889,5 +887,12 @@ export const ru: Record<Key, string> = {
   "pairs.download": "Скачать весь эксперимент (JSON)",
   // Client-side technical messages (code kept for protocols)
   "error.badJson": "Ответ сервера не в формате JSON",
+  // Counted nouns: Russian needs one/few/many, Kazakh nouns do not change after numerals
+  "count.articles.one": "{n} статья",
+  "count.articles.few": "{n} статьи",
+  "count.articles.many": "{n} статей",
+  "abc.citations.one": "ссылка на {n} статью",
+  "abc.citations.few": "ссылки на {n} статьи",
+  "abc.citations.many": "ссылки на {n} статей",
   // @@END
 };

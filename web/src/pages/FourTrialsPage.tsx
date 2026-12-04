@@ -3,6 +3,7 @@ import type { Evidence, Passage } from "../api/types";
 import { sourceHref } from "../components/Source";
 import { answerStatus, claimStatus, secondsPrecise } from "../lib/labels";
 import { t, tKnown, useLang } from "../i18n";
+import { tx } from "../i18n/tx";
 import { href, navigate, type Route } from "../lib/router";
 import { createCase } from "../state/session";
 import marriageBefore from "../../../docs/evaluation/observations/two-source-c319f03/extra-m2/full.json?url";
@@ -123,7 +124,7 @@ function TrialPair({ series, id }: { series: Series; id: CaseId }) {
     <h2 id="four-question">{t(`four.case.${id}`)}</h2>
     <p className="series-question" lang="kk" translate="no">{full.answer.question}</p>
     <div className="four-check"><strong>{t("four.searchUnchanged", { kept: full.found.length, n: full.found.length })}</strong>
-      <p>{t("four.removedBefore", { ids: Array.from(state.removed).join(", "), n: reduced.sent.length })}</p>
+      <p>{tx("four.removedBefore", { ids: <code>{Array.from(state.removed).join(", ")}</code>, n: reduced.sent.length })}</p>
     </div>
     <details className="four-subsection">
       <summary>{t("four.topFive")}</summary>

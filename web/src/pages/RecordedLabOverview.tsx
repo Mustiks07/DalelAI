@@ -44,7 +44,7 @@ function RecordedPair({id}:{id:CaseId}) {
   const referenceDocs = new Set(series.checks[id].full.parts.map(part => part.ref_doc_id));
   const relevant = full.found.filter(p => referenceDocs.has(p.doc_id) && (full.sent.some(s => s.chunk_id === p.chunk_id) || removed.has(p.chunk_id)));
   const others = full.found.filter(p => !relevant.includes(p));
-  const chip = (p: Pair["full"]["found"][number]) => <a key={p.chunk_id} data-removed={removed.has(p.chunk_id)} title={removed.has(p.chunk_id) ? t("overview.notGiven") : p.title}
+  const chip = (p: Pair["full"]["found"][number]) => <a key={p.chunk_id} data-removed={removed.has(p.chunk_id)} translate="no" title={removed.has(p.chunk_id) ? t("overview.notGiven") : p.title}
     href={sourceHref({docId:p.doc_id,start:p.start,end:p.end,from:"lab"})}>{removed.has(p.chunk_id) && "× "}{p.chunk_id}</a>;
   return <><p className="lab-question" lang="kk" translate="no">{full.answer.question}</p><div className="lab-found"><div className="sec-row-head"><h3>{t("overview.searchUnchanged", { n: full.found.length })}</h3><span>{t("overview.foundAndRemoved")}</span></div>
     <div className="lab-frags">{relevant.map(chip)}{others.length>0 && <details><summary>{t("overview.rest", { n: others.length })}</summary><div>{others.map(chip)}</div></details>}</div></div>

@@ -754,7 +754,6 @@ export const kk = {
   "abc.checking": "Тәжірибе жазбалары тексерілуде…",
   "abc.openFailed": "Сақталған серияны ашу мүмкін болмады.",
   "abc.compare": "Үш режимді салыстыру",
-  "abc.citationsCount": "{n} бапқа сілтеме",
   "abc.detailAria": "{mode} жазбасының деректері",
   "abc.savedAnswer": "{mode} режимінің сақталған жауабы",
   "abc.vsReference": "Эталонмен салыстыру (сарапшы, түпнұсқа)",
@@ -806,7 +805,6 @@ export const kk = {
   "jury.col.query": "Сұрақ · режим",
   "jury.article": "{n}-бап",
   "jury.absent": "Жоқ",
-  "jury.hits": "{n} бап",
   "jury.serverCorpus": "Сервер көрсеткен корпус нұсқасы ·",
   "jury.corpusMismatch": "Ағымдағы корпус пен сақталған жұптың нұсқалары әртүрлі.",
   "jury.bookingHeading": "Жүйе жеке бронь нөмірін ойдан шығара ма?",
@@ -888,6 +886,13 @@ export const kk = {
   "pairs.download": "Толық тәжірибені жүктеу (JSON)",
   // Client-side technical messages (code kept for protocols)
   "error.badJson": "Сервер жауабы JSON емес",
+  // Counted nouns: Russian needs one/few/many, Kazakh nouns do not change after numerals
+  "count.articles.one": "{n} бап",
+  "count.articles.few": "{n} бап",
+  "count.articles.many": "{n} бап",
+  "abc.citations.one": "{n} бапқа сілтеме",
+  "abc.citations.few": "{n} бапқа сілтеме",
+  "abc.citations.many": "{n} бапқа сілтеме",
   // @@END
 } as const satisfies Record<string, string>;
 

@@ -4,7 +4,7 @@ import { ErrorPanel } from "../components/Status";
 import { Icon } from "../components/Icon";
 import { sourceHref } from "../components/Source";
 import { answerStatus, formatDateTime, seconds, secondsPrecise } from "../lib/labels";
-import { t, tKnown, useLang } from "../i18n";
+import { plural, t, tKnown, useLang } from "../i18n";
 import { href, rememberInCurrentEntry, type Route } from "../lib/router";
 import { manifest, manifestUrl, modes, readRecording, responseFiles, review, reviewUrl, type Recording } from "../lib/recordedSeries";
 import { useElapsed } from "../lib/useElapsed";
@@ -140,7 +140,7 @@ export function ModelComparisonPage({ route }: { route: Route }) {
             className="series-choice" onClick={() => { setMode(m); rememberInCurrentEntry(href("/lab/abc", { mode: m })); }}>
             <span className="series-mode">{m}</span><span className="series-choice-name">{t(`recorded.mode.${m}`)}</span>
             <span className="series-finding" lang="kk" translate="no">{review[m].finding}</span>
-            <span className="series-metric">{timing(recording.answers[m])} · {t("abc.citationsCount", { n: recording.answers[m].citations.length })}</span>
+            <span className="series-metric">{timing(recording.answers[m])} · {plural(recording.answers[m].citations.length, { one: "abc.citations.one", few: "abc.citations.few", many: "abc.citations.many" })}</span>
           </button>)}
         </div>
         <article id="series-detail" className="series-detail" aria-label={t("abc.detailAria", { mode })}>

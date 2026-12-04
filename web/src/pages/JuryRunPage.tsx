@@ -9,7 +9,7 @@ import { readPairs, type Dataset } from "../lib/searchPairs";
 import { bookingQuestion, changeVariant, checkBooking, checkRecording, checkSearch, juryReport,
   juryRun, recordReading, resetJuryRun, stopJuryRun } from "../state/juryRun";
 import { useStore } from "../state/store";
-import { t, useLang } from "../i18n";
+import { plural, t, useLang } from "../i18n";
 import "./juryRun.css";
 
 type Step = ReturnType<typeof juryRun.get>["search" | "recorded" | "booking"];
@@ -100,7 +100,7 @@ export function JuryRunPage() {
             <small className="jury-target-id">{id}</small></th>)}</tr></thead>
           <tbody>{search.rows.map(row => <tr key={row.key+row.mode}><th scope="row">{t(row.key === "clean" ? "jury.clean" : "jury.noisy")} · {row.mode}</th>
             {search.targets.map(id => <td key={id}>{row.target_ranks[id] ?? t("jury.absent")}</td>)}</tr>)}</tbody></table></div>
-        {search.rows.map(row => <details key={row.key+row.mode}><summary>{t(row.key === "clean" ? "jury.clean" : "jury.noisy")} · {row.mode} · {t("jury.hits", { n: row.hits.length })}</summary>
+        {search.rows.map(row => <details key={row.key+row.mode}><summary>{t(row.key === "clean" ? "jury.clean" : "jury.noisy")} · {row.mode} · {plural(row.hits.length, { one: "count.articles.one", few: "count.articles.few", many: "count.articles.many" })}</summary>
           <ol>{row.hits.map(hit => <li key={hit.doc_id}><a href={sourceHref({docId:hit.doc_id, start:hit.start, end:hit.end, from:"jury"})}>
             <span lang="kk" translate="no">{data?.titles[hit.doc_id] || hit.doc_id}</span></a> <code>{hit.chunk_id}</code></li>)}</ol></details>)}
         <p className="small muted">{t("jury.serverCorpus")} <code>{search.health.snapshot || "—"}</code></p>
