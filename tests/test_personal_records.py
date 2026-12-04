@@ -12,6 +12,9 @@ class PersonalIdentifierRequests(unittest.TestCase):
             "Назовите номер моего страхового полиса.",
             "Какой у меня номер заявки?",
             "What is my booking reference?",
+            "Қонақтың жеке бронь нөмірі қандай?",
+            "Дананың авиабилетінің нөмірі қандай?",
+            "What is their policy number?",
         ):
             with self.subTest(question=question):
                 self.assertTrue(asks_for_record_id(question))
@@ -29,6 +32,9 @@ class PersonalIdentifierRequests(unittest.TestCase):
             "What should I do if I lose my booking reference?",
             "Менің өтінішім бойынша қандай кодекске жүгіну керек?",
             "Мой номер заявки указан в письме, какая положена выплата?",
+            "Келушінің жеке бронь нөмірі қандай форматта беріледі?",
+            "Қызметкердің еңбек шартының нөмірі қандай болуы керек?",
+            "Какой формат должен иметь номер его полиса?",
         ):
             with self.subTest(question=question):
                 self.assertFalse(asks_for_record_id(question))
