@@ -1,0 +1,30 @@
+import { test, expect } from "@playwright/test";
+
+test("the two published series return from exact evidence to the same marriage question", async ({page}, info) => {
+  const posts: string[] = [];
+  page.on("request", req => { if (req.method() === "POST") posts.push(req.url()); });
+  await page.goto("./#/lab/four-trials?case=marriage");
+  const latest=page.getByRole("link",{name:"Түзетуден кейін",exact:true});
+  await expect(latest).toHaveAttribute("aria-current","page");
+  const full=page.getByRole("article",{name:"Толық контекст"});
+  const latestFile=await full.getByRole("link",{name:"full.json"}).getAttribute("href");
+  const recorded=await (await page.request.get(latestFile!)).json();
+  const venue=recorded.answer.claims[0].evidence.find((e: {start:number;end:number}) => e.start===164 && e.end===645);
+  expect(venue.doc_id).toBe("K1100000518:13");
+  await full.locator('a[href*="s=164&e=645"]').first().click();
+  await expect(page.locator("mark.hl").first()).toBeVisible();
+  expect(await page.locator("mark.hl").evaluateAll(marks => marks.map(el=>el.textContent).join(""))).toBe(venue.quote);
+  await page.getByRole("button",{name:"Төрт сынаққа оралу"}).click();
+  await expect(latest).toHaveAttribute("aria-current","page");
+  await expect(page.getByRole("heading",{name:"Некені тіркеу",exact:true})).toBeVisible();
+  await page.getByRole("region",{name:"Төрт жазбаны бағалау"}).screenshot({path:info.outputPath("after-series.png")});
+  await page.getByRole("link",{name:"Түзетуге дейін",exact:true}).click();
+  const before=page.getByRole("article",{name:"Қысқартылған контекст"});
+  await expect(before.getByText("complete",{exact:true})).toBeVisible();
+  await before.locator(".four-quote a").first().click();
+  await expect(page.locator("mark.hl").first()).toBeVisible();
+  await page.getByRole("button",{name:"Төрт сынаққа оралу"}).click();
+  await expect(before.getByText("complete",{exact:true})).toBeVisible();
+  await expect(page.getByRole("link",{name:"Түзетуге дейін",exact:true})).toHaveAttribute("aria-current","page");
+  expect(posts).toEqual([]);
+});

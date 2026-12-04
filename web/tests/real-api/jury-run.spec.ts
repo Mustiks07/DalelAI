@@ -83,8 +83,17 @@ test("jury protocol reads the archive, searches the real index and records the o
     expect(booking.result.expected_fields_match).toBe(actual.status === "insufficient" && actual.abstain &&
       actual.citations.length === 0 && booking.result.quote_count === 0);
     await expect(book).toContainText(actual.answer);
-    if (booking.result.trial.generation?.digest?.startsWith("test-double-"))
+    if (booking.result.trial.generation?.digest?.startsWith("test-double-")) {
+      // This fixture deliberately cites the first eligible unrelated passage. The product must
+      // still withhold a private identifier for the named third-person guest in the screen's question.
+      expect(actual.status).toBe("insufficient");
+      expect(actual.abstain).toBe(true);
+      expect(actual.citations).toEqual([]);
+      expect(booking.result.quote_count).toBe(0);
+      expect(actual.llm_calls).toBe(1);
+      expect(booking.result.expected_fields_match).toBe(true);
       await expect(book).toContainText("сынақ имитаторы");
+    }
     expect(report.booking.reviewer_reading?.verdict).toBe("unclear");
   } else {
     expect(booking.result.outcome).toBe("unavailable");

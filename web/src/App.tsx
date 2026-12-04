@@ -32,7 +32,7 @@ const NAV = [
   },
   { to: "/catalog", label: "Каталог", match: (r: Route) => r.path[0] === "catalog" || ["catalog", "search", "comparison"].includes(sourceFrom(r) ?? "") },
   { to: "/session", label: "Сессия", match: (r: Route) => r.path[0] === "session" },
-  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs", "jury"].includes(sourceFrom(r) ?? "") },
+  { to: "/lab", label: "Зертхана", match: (r: Route) => r.path[0] === "lab" || ["lab", "pairs", "jury", "four"].includes(sourceFrom(r) ?? "") },
 ];
 
 function page(route: Route) {

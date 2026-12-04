@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { expect, noHorizontalOverflow, test } from "./fixtures";
 
 test("four recorded trials expose the retained search, exact citations and manual review", async ({ page }) => {
@@ -7,6 +8,7 @@ test("four recorded trials expose the retained search, exact citations and manua
   await page.goto("./#/lab");
   await page.getByRole("link",{name:"Екі сұрақ, төрт сынақ",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Екі сұрақ, төрт сынақ"})).toBeVisible();
+  await page.getByRole("link", {name:"Түзетуге дейін", exact:true}).click();
   const stats = page.getByRole("region",{name:"Төрт жазбаны бағалау"});
   for (const val of ["4/4","3/4","1/2"]) await expect(stats.getByText(val,{exact:true})).toBeVisible();
   for (const [id,name,removed,status] of [
@@ -30,10 +32,11 @@ test("four recorded trials expose the retained search, exact citations and manua
     for (const mode of ["full","reduced"] as const) {
       const panel=mode==="full"?full:reduced;
       const [download]=await Promise.all([page.waitForEvent("download"),panel.getByRole("link",{name:mode+".json"}).click()]);
-      expect(download.suggestedFilename()).toBe(id+"-"+mode+".json");
+      expect(download.suggestedFilename()).toBe("5c91326-"+id+"-"+mode+".json");
       const bytes: Buffer[]=[];
       for await (const chunk of (await download.createReadStream())!) bytes.push(Buffer.from(chunk));
       const raw=Buffer.concat(bytes);
+      expect(raw.equals(await readFile("../docs/evaluation/observations/two-source-5c91326/"+id+"/"+mode+".json"))).toBe(true);
       const response=await page.request.get((await page.getByRole("link",{name:"Деректерді тексеру (JSON)"}).getAttribute("href"))!);
       const verify=await response.json();
       expect(createHash("sha256").update(raw).digest("hex")).toBe(verify[id][mode].sha256);
@@ -53,4 +56,66 @@ test("four recorded trials expose the retained search, exact citations and manua
     }
   }
   expect(generation).toEqual([]);
+});
+
+test("an altered archive file cannot be presented as the recorded series", async ({page}) => {
+  await page.goto("./#/lab/four-trials?series=before&case=holiday");
+  const panel = page.getByRole("article", {name: "Толық контекст"});
+  const source = (await panel.getByRole("link", {name: "full.json"}).getAttribute("href"))!;
+  const absolute = new URL(source, page.url()).href;
+  await page.route(absolute, async route => {
+    const response = await route.fetch();
+    const bytes = await response.body();
+    await route.fulfill({response, body: Buffer.concat([bytes,Buffer.from(" ")])});
+  });
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("SHA-256");
+  await expect(page.getByRole("article", {name:"Толық контекст"})).toHaveCount(0);
+  await page.unroute(absolute);
+  await page.getByRole("button", {name: "Қайта ашу"}).click();
+  await expect(panel).toBeVisible();
+});
+
+test("the latest four original HTTP responses open by default and retain their series on navigation", async ({page}) => {
+  const publications: string[] = [];
+  page.on("request", req => { if (req.method() === "POST") publications.push(req.url()); });
+  await page.goto("./#/lab/four-trials");
+  await expect(page.getByRole("link", {name: "Түзетуден кейін", exact:true})).toHaveAttribute("aria-current", "page");
+  const scores = page.getByRole("region", {name:"Төрт жазбаны бағалау"});
+  await expect(scores.locator("strong")).toHaveText(["4/4","4/4","2/2"]);
+  const series = "../docs/evaluation/observations/two-source-222d18a/";
+  const verified = JSON.parse(await readFile(series+"verification.json","utf8"));
+  for (const [key, title] of [["holiday","Мереке күнгі жұмыс"], ["marriage","Некені тіркеу"]] as const) {
+    await page.getByRole("link", {name: title, exact: true}).click();
+    await expect(page).toHaveURL(new RegExp("series=after.*case="+key));
+    await expect(page.getByText("Іздеу нәтижесі өзгермеді · 10/10 үзінді")).toBeVisible();
+    for (const [kind, label] of [["full","Толық контекст"], ["reduced","Қысқартылған контекст"]] as const) {
+      const panel = page.getByRole("article", {name: label});
+      const link = panel.getByRole("link", {name:kind+".json"});
+      const bytes = await (await page.request.get((await link.getAttribute("href"))!)).body();
+      expect(bytes.equals(await readFile(series+key+"/"+kind+".json"))).toBe(true);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(verified[key][kind].sha256);
+      await expect(link).toHaveAttribute("download", "222d18a-"+key+"-"+kind+".json");
+      await expect(panel).toContainText(verified[key][kind].status);
+    }
+    const reverse=page.getByText("Бірінші бөліктің негізін алып тастаған қосымша сынақ · 0/2");
+    await reverse.click();
+    const opposite=page.getByRole("link",{name:"Таңдалған сұрақтың кері сынағы (JSON)"});
+    const oppositeBytes=await (await page.request.get((await opposite.getAttribute("href"))!)).body();
+    expect(oppositeBytes.equals(await readFile(series+key+"/reverse.json"))).toBe(true);
+    await reverse.click();
+    await noHorizontalOverflow(page);
+  }
+  const before=page.getByRole("link",{name:"Түзетуге дейін",exact:true});
+  await before.click();
+  await expect(before).toHaveAttribute("aria-current","page");
+  await expect(page.getByText(/қосымша сынақ · 0\/2/)).toHaveCount(0);
+  await expect(page.getByRole("heading",{name:"Некені тіркеу",exact:true})).toBeVisible();
+  await expect(page.locator(".four-review").last()).toContainText("қате");
+  await page.getByRole("link",{name:"Түзетуден кейін",exact:true}).click();
+  await expect(page).toHaveURL(/series=after.*case=marriage/);
+  const review=await page.getByRole("link",{name:"Толық сараптау есебі (Markdown, RU)"}).getAttribute("href");
+  expect((await (await page.request.get(review!)).body()).equals(
+    await readFile("../docs/evaluation/observations/CLAIM_SCOPE_REVIEW.md"))).toBe(true);
+  expect(publications).toEqual([]);
 });
