@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import replace
 
-from .answer_grounding import facets
+from .answer_grounding import CONDITION, facets
 from .contracts import Claim
 from .search_refinement import _stem
 from .search_storage import words
@@ -32,7 +32,35 @@ def concepts(text):
     return {_key(t) for t in words(text) if len(t) >= 3 and not t.isdigit()} - _FUNCTION
 
 
-def _exception_neighbor(evidence, sources):
+_CONDITIONAL_END = re.compile(r"^.{2,400}\b\w+(?:маса|месе|баса|бесе|паса|песе|са|се),\s*", re.I)
+_DATIVE = re.compile(r"^([а-яәіңғүұқөһ]{3,})(?:ға|ге|қа|ке)$", re.I)
+_FINITE = re.compile(r"(?:ады|еді|йды|йді|лады|леді|ған|ген|ды|ді|ты|ті)$", re.I)
+
+
+def _exchanged_roles(statement, excerpt):
+    """Recognize an explicit two-way nominative/dative swap with the same final verb.
+
+    Keep plural clauses, changed predicates, passive rephrasings and unnamed actors intact.
+    """
+    def roles(text):
+        clean = re.sub(r"^\s*\d+[.)]\s*", "", text.strip(" «»\t\r\n")).rstrip(".!?")
+        if re.search(r"[,;:.!?]", clean):
+            return None
+        tokens = words(clean)
+        if len(tokens) < 4 or not _FINITE.search(tokens[-1]):
+            return None
+        recipients = {m[1] for t in tokens[:-1] if (m := _DATIVE.fullmatch(t))}
+        return tokens[-1], set(tokens[:-1]), recipients
+
+    left, right = roles(statement), roles(excerpt)
+    if not left or not right or left[0] != right[0]:
+        return False
+    # Both noun forms must be explicitly observed: an unmarked actor in one sentence is precisely
+    # the marked recipient in the other, and vice versa. Word order and common nouns alone are insufficient.
+    return bool((left[2] - right[2]) & right[1]) and bool((right[2] - left[2]) & left[1])
+
+
+def _exception_neighbor(evidence, sources, subject):
     for source in sources:
         if source.passage.chunk_id != evidence.chunk_id:
             continue
@@ -42,7 +70,8 @@ def _exception_neighbor(evidence, sources):
             # A new numbered paragraph or a different topic is not an exception to the cited rule.
             if re.match(r"^\s*\d+[.)]", following.quote) or not _CAVEAT.search(following.quote):
                 continue
-            if len(concepts(unit.quote) & concepts(following.quote)) >= 2:
+            shared = concepts(unit.quote) & concepts(following.quote)
+            if len(shared) >= 2 and shared & subject:
                 return following
     return None
 
@@ -53,30 +82,39 @@ def constrain_scope(claims, sections, sources, missing):
     distinct = [s - set().union(*(o for j, o in enumerate(subjects) if i != j)) for i, s in enumerate(subjects)]
     kept, rejected = [], {}
     for claim in claims:
-        if claim.status not in {"supported", "conditional"} or len(claim.evidence) != 1:
+        if claim.status not in {"supported", "conditional"} or not claim.evidence:
             kept.append(claim)
             continue
         pos = claim.section - 1
         unit = claim.evidence[0]
-        assertion, basis, label = concepts(claim.text), concepts(unit.quote), concepts(claim.part)
+        assertion, label = concepts(claim.text), concepts(claim.part)
+        consequence = concepts(_CONDITIONAL_END.sub("", CONDITION.sub("", claim.text)))
+        basis = set().union(*(concepts(e.quote) for e in claim.evidence))
         named_goal = distinct[pos] & label
         # Evidence must establish a stated object/action imported from a different question block.
         foreign = next((j for j, goal in enumerate(distinct)
-                        if j != pos and len(assertion & goal) >= 2 and not basis & goal), None)
+                        if j != pos and len(consequence & goal) >= 2 and not basis & goal), None)
         if foreign is not None:
             rejected.setdefault(foreign, sections[foreign])
             continue
         # For a topic explicitly named in both the question and the model's own short heading,
         # a paragraph lacking every distinctive concept cannot substantiate a new legal finding.
-        repeated_other_proposition = (not assertion & named_goal and len(assertion & basis) >= 5
-                                      and not _OPEN_SLOT.search(sections[pos]))
-        if len(named_goal) >= 2 and not basis & named_goal and (
+        open_slot = bool(_OPEN_SLOT.search(sections[pos]))
+        quoted_answer_to_slot = open_slot and len(assertion & basis) >= 2
+        combined_heading = len(facets(sections[pos])) > 1 and label == subjects[pos]
+        repeated_other_proposition = not assertion & named_goal and len(assertion & basis) >= 5 and not open_slot
+        if not (quoted_answer_to_slot or combined_heading) and len(named_goal) >= 2 and not basis & named_goal and (
                 len(assertion & named_goal) >= 2 or repeated_other_proposition):
             rejected.setdefault(pos, claim.part)
             continue
-        extra = _exception_neighbor(unit, sources)
-        if extra and not _CAVEAT.search(claim.text):
-            claim = replace(claim, text="«" + unit.quote + "» «" + extra.quote + "»", evidence=[unit, extra])
+        if claim.status == "supported" and len(claim.evidence) == 1 and _exchanged_roles(claim.text, unit.quote):
+            claim = replace(claim, text="«" + unit.quote + "»")
+        # A conditional claim may encode historical applicability or an unresolved resident fact.
+        # With multiple bases, extractive replacement could also erase another independent rule.
+        if claim.status == "supported" and len(claim.evidence) == 1 and not _CAVEAT.search(claim.text):
+            extra = _exception_neighbor(unit, sources, subjects[pos])
+            if extra:
+                claim = replace(claim, text="«" + unit.quote + "» «" + extra.quote + "»", evidence=[unit, extra])
         kept.append(claim)
     for pos, original in enumerate(sections):
         survivors = [c for c in kept if c.section == pos + 1]
