@@ -40,12 +40,16 @@ def _same_object(owned, cited):
 def dependent_holder(own, excerpt):
     if not own or not _LIMITED.search(excerpt.casefold()):
         return False
-    for sentence in re.split(r"[.!?;,\n]", excerpt.casefold()):
-        ts = words(sentence)
-        for i in range(1, len(ts) - 1):
-            if not _GENITIVE.fullmatch(ts[i]) or not _LIMITED.search(" ".join(ts[max(0, i-4):i])):
+    scoped = False
+    for clause in re.split(r"[.!?;,\n]", excerpt.casefold()):
+        tokens = words(clause)
+        for i, holder in enumerate(tokens[:-1]):
+            if not _GENITIVE.fullmatch(holder):
                 continue
-            form = _THIRD.fullmatch(ts[i+1])
-            if form and any(_same_object(item, form[1]) for item in own):
-                return True
-    return False
+            form = _THIRD.fullmatch(tokens[i + 1])
+            if not form or not any(_same_object(item, form[1]) for item in own):
+                continue
+            if not _LIMITED.search(" ".join(tokens[max(0, i - 4):i])):
+                return False
+            scoped = True
+    return scoped
