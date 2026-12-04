@@ -4,8 +4,15 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 import os
+import signal
+import sqlite3
+import subprocess
 import sys
 import uuid
+
+from dalel import windows
+from dalel.ollama import DEFAULT_MODEL, local_url
+from dalel.retrieval import IndexError as SearchIndexError
 
 from . import batch, report
 from .common import atomic_write_json, sha256_file
@@ -107,3 +114,31 @@ def evaluate(plan, root, data, model, url):
     if not all(v["ok"] for v in summary["validation"].values()):
         raise ValueError(f"Evaluation validation failed. See {out / 'report/report.json'}")
     print(f"Table: {out / 'report/report.md'}\nMachine-readable results: {out / 'report/report.json'}", flush=True)
+
+
+def main(argv=None):
+    parser = windows.arguments(__doc__, ("evaluate",))
+    parser.add_argument("--gold", type=Path)
+    args = parser.parse_args(argv)
+    if args.questions is not None:
+        parser.error("Evaluate uses the pinned reference set. For a diagnostic reference set use -Gold.")
+    if hasattr(signal, "SIGBREAK"):
+        signal.signal(signal.SIGBREAK, signal.default_int_handler)
+    data = args.data.resolve()
+    try:
+        url = local_url(args.ollama_url)
+        with evaluation_run(args, windows.ROOT, data) as plan:
+            windows.check_offline_data(data)
+            with windows.verified_runtime(args, data, windows.ROOT / "web/dist", url):
+                evaluate(plan, windows.ROOT, data, DEFAULT_MODEL, url)
+        return 0
+    except KeyboardInterrupt:
+        print("Evaluation interrupted. Use the continuation command above.", flush=True)
+        return 130
+    except (OSError, ValueError, RuntimeError, sqlite3.Error, SearchIndexError, subprocess.SubprocessError) as exc:
+        print(f"DalelAI: {exc}", file=sys.stderr, flush=True)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

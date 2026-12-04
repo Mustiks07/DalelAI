@@ -27,7 +27,8 @@ Push-Location -LiteralPath $PSScriptRoot
 try {
     & $runner.Source @pythonArgs -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'
     if ($LASTEXITCODE -ne 0) { throw 'Python 3.11 or newer is required.' }
-    $options = @('-X', 'utf8', '-m', 'dalel.windows', $Action.ToLowerInvariant(), '--device', $Device, '--port', $Port,
+    $entry = if ($Action -eq 'Evaluate') { 'evaluation.windows_evaluate' } else { 'dalel.windows' }
+    $options = @('-X', 'utf8', '-m', $entry, $Action.ToLowerInvariant(), '--device', $Device, '--port', $Port,
         '--data', $DataDir, '--ollama-url', $OllamaUrl, '--mode', $Mode)
     if ($ModelStore) { $options += @('--model-store', $ModelStore) }
     if ($Questions) { $options += @('--questions', $Questions) }
