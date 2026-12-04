@@ -72,6 +72,47 @@ def question_parts(question: str) -> list[str]:
     return []
 
 
+# Residents can express personal presence through a person, a movement verb and an obligation.
+# Keep all three signals together; ordinary travel, electronic submission and deadlines stay untouched.
+_PERSON = re.compile(r"^(?:өзім|өзің|өзі|екеу|екіміз|өздер|бәріміз)")
+_MOVEMENT = re.compile(r"^(?:кел(?:у|ем|се|ген)|бар(?:у|ам|са|ған)|қатыс(?:у|ам|са|қан))")
+_DUTY = re.compile(r"^(?:керек|қажет|міндетті|талап)")
+_ATTENDING = re.compile(r"тікелей\s+қатыс|міндетті\s+түрде\s+қатыс|жеке\s+(?:өз[іи]\w*\s+)?қатыс|"
+                       r"қатысу\w*\s+міндетті|жеке\s+өз[іи]\w*\s+кел", re.I)
+_ATTENDANCE_QUERY = "тікелей қатысуымен жеке өзі қатысуы міндетті"
+
+
+def attendance_topic(part: str) -> list[str]:
+    tokens = words(part)
+    if not all(any(pattern.match(t) for t in tokens) for pattern in (_PERSON, _MOVEMENT, _DUTY)):
+        return []
+    return [t for t in tokens if _form(t) not in _STOP and not any(p.match(t) for p in (_PERSON, _MOVEMENT, _DUTY))
+            and t not in {"бірге", "түрде"} and len(t) > 2]
+
+
+def _attendance_candidate(index, topic):
+    target = {_stem(t)[:4] for t in topic}
+    ranked = index._window_search(" ".join([*topic, _ATTENDANCE_QUERY]), "fold", 140)
+    best_score = 0
+    best = None
+    for rank, (aid, window, _) in enumerate(ranked, 1):
+        if not index._active[aid]:
+            continue
+        p = index._passage(aid, window, 0)
+        title = {_source_stem(w)[:4] for w in words(p.title)}
+        for sentence in re.split(r"(?<=[.!?;])\s+", p.text):
+            if not _ATTENDING.search(sentence):
+                continue
+            phrase = {_source_stem(w)[:4] for w in words(sentence)}
+            common = target & phrase
+            if not common or (len(common) == 1 and not common & title):
+                continue
+            score = (len(common) + 0.4 * len(common & title)) / len(target) + 0.15 / (1 + rank / 8)
+            if score > best_score:
+                best_score, best = score, p
+    return best
+
+
 @dataclass(frozen=True, slots=True)
 class _Candidate:
     passage: Passage
@@ -154,15 +195,20 @@ def _facet_winner(part: str, candidates: list[_Candidate]) -> Passage | None:
 
 
 def refine(index: LegalIndex, parts: list[str], initial: list[Passage], limit: int) -> list[Passage]:
-    if len(parts) < 2 or not initial:
+    if not parts or not initial:
         return initial[:limit]
     if limit == 1:
         return [replace(initial[0], score=1.0)]
     proposals = []
     for part in parts:
-        candidate = _facet_winner(part, _candidate_pool(index, part, initial))
+        topic = attendance_topic(part)
+        candidate = _attendance_candidate(index, topic) if topic else None
+        if candidate is None and len(parts) > 1:
+            candidate = _facet_winner(part, _candidate_pool(index, part, initial))
         if candidate is not None:
             proposals.append(candidate)
+    if len(parts) == 1 and (not proposals or proposals[0].chunk_id == initial[0].chunk_id):
+        return initial[:limit]
     ordered = {}
     for p in [initial[0], *proposals, *initial[1:]]:
         ordered.setdefault(p.doc_id, p)
