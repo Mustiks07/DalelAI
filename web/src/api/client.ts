@@ -124,6 +124,40 @@ const post = (body: unknown, signal?: AbortSignal): RequestInit => ({
   signal,
 });
 
+// Shared contract with the server branch: POST /resident/answers {question, mode: "C"}
+// returns the usual Answer. For an unambiguous request about a personal record the server
+// answers at once (abstain, empty sources, llm_calls 0); other questions go through the
+// same service.answer as /answers. A server built before the route answers
+// 404 route_not_found without doing anything: only then is the question sent to /answers.
+// A timeout, a model error or any other failure is shown as is and never re-sent.
+export const RESIDENT_ANSWER_PATH = "/resident/answers";
+let residentRoute: "unknown" | "present" | "absent" = "unknown";
+
+/** What this page has learned about the resident route; `reset` is for tests. */
+export function residentRouteState(reset = false): typeof residentRoute {
+  if (reset) residentRoute = "unknown";
+  return residentRoute;
+}
+
+export function isMissingRoute(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 404 && error.code === "route_not_found";
+}
+
+async function residentAnswer(question: string, signal?: AbortSignal): Promise<Answer> {
+  const body = { question, mode: "C" as const };
+  if (residentRoute !== "absent") {
+    try {
+      const answer = await request<Answer>(RESIDENT_ANSWER_PATH, post(body, signal));
+      residentRoute = "present";
+      return answer;
+    } catch (error) {
+      if (!isMissingRoute(error)) throw error;
+      residentRoute = "absent";
+    }
+  }
+  return request<Answer>("/answers", post(body, signal));
+}
+
 export const api = {
   health: (signal?: AbortSignal) => request<Health>("/health", { signal }),
   voiceStatus: (signal?: AbortSignal) => request<{
@@ -152,6 +186,9 @@ export const api = {
 
   answer: (question: string, mode: Mode, signal?: AbortSignal) =>
     request<Answer>("/answers", post({ question, mode }, signal)),
+
+  /** The resident screen only. Lab, trials and experiments keep `answer` and its route. */
+  residentAnswer: (question: string, signal?: AbortSignal) => residentAnswer(question, signal),
 
   trial: (question: string, signal?: AbortSignal) =>
     request<TrialResult>("/trials", post({ question }, signal)),
