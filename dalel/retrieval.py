@@ -16,7 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from .contracts import Article, ArticleSummary, Passage
-from .search_refinement import question_parts, refine
+from .search_refinement import attendance_topic, question_parts, refine
 from .search_storage import COLUMNS, VERSION, build_index, keys, unpack, words
 
 DOC_ID = re.compile(r"(?<![\w:])([A-Za-z][A-Za-z0-9_]*:\d+(?:[-.]\d+)*)(?![\w:])")
@@ -280,13 +280,14 @@ class LegalIndex:
             return []
         if mode == "B":
             return self._base(question, limit)
-        # Explicit source identifiers, historical dates and single questions keep
-        # their original deterministic or time-aware ranking.
+        # Exact source IDs and dated questions keep the deterministic or time-aware path.
         if DOC_ID.search(question) or HISTORIC.search(question):
             return self._improved(question, limit)
         parts = question_parts(question)
         if not parts:
-            return self._improved(question, limit)
+            if not attendance_topic(question):
+                return self._improved(question, limit)
+            parts = [question]
         initial = self._improved(question, max(limit, 8))
         return refine(self, parts, initial, limit)
 
