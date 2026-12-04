@@ -109,6 +109,55 @@ class GroundingTests(unittest.TestCase):
             self.assertIn("мөлшер", result.text)
             self.assertNotIn("Құрылыс", result.text)
 
+    def test_exact_default_rule_retains_its_exception_in_two_languages(self):
+        examples = [
+            ("Көлік кепілдігі қалай расталады?", "Сатушы кепілдік талонын береді.",
+             "Егер шартта өзгеше көзделмесе, сатушы кепілдік талонын береді."),
+            ("Кім өтінішті қарайды?", "Өтінішті аудандық хатшы қарайды.",
+             "Өтінішті аудандық хатшы қарайды, заңда басқаша белгіленбесе."),
+            ("Кому переводят выплату?", "Выплату всегда переводят заявителю.",
+             "Выплату переводят заявителю, если иное не предусмотрено договором."),
+        ]
+        for q, plain, rule in examples:
+            with self.subTest(q=q):
+                ground = source("X", rule)
+                out = _parse_claims({"claims": [response(1, plain, ["X"])]}, [q], [ground])[0]
+                self.assertEqual(out.text, "«" + rule + "»")
+                self.assertEqual(out.evidence, [ground.units[0][1]])
+
+    def test_restoring_one_exception_preserves_the_other_sentence_and_all_original_evidence(self):
+        first = source("X", "Заңда өзгеше көзделмесе, өтінішті аудандық хатшы қарайды.")
+        second = source("Y", "Шағым аймақтық комиссияға беріледі.")
+        answer = "Өтінішті аудандық хатшы қарайды. Шағым аймақтық комиссияға беріледі."
+        out = _parse_claims({"claims": [response(1, answer, ["X", "Y"])]}, ["Кім қарайды?"], [first, second])[0]
+        self.assertEqual(out.text, "«" + first.units[0][1].quote + "» Шағым аймақтық комиссияға беріледі.")
+        self.assertEqual(out.evidence, [first.units[0][1], second.units[0][1]])
+
+    def test_existing_qualifier_unrelated_sentence_non_exception_and_conflict_are_preserved(self):
+        quoted = source("X", "Егер шартта өзгеше көзделмесе, сатушы кепілдік талонын береді.")
+        ordinary = source("Y", "Сатушы кепілдік талонын береді, егер тауар тіркелген болса.")
+        qualified = "Сатушы кепілдік талонын береді, бірақ шартта өзге тәртіп болуы мүмкін."
+        cases = [
+            (quoted, qualified, ["X"], "supported"),
+            (quoted, "Сатушы кепілдік туралы шағымды бөлімге береді.", ["X"], "supported"),
+            (quoted, "Сатушы кепілдік талонын өзгертеді.", ["X"], "supported"),
+            (ordinary, "Сатушы кепілдік талонын береді.", ["Y"], "supported"),
+            (quoted, "Сатушы кепілдік талонын береді.", ["X", "Y"], "conflict"),
+        ]
+        for norm, model_text, refs, state in cases:
+            with self.subTest(model_text=model_text, state=state):
+                out = _parse_claims({"claims": [response(1, model_text, refs, state)]}, ["Ережені түсіндіріңіз."],
+                                    [quoted, ordinary])[0]
+                self.assertEqual(out.text, model_text)
+                self.assertEqual(out.status, state)
+
+    def test_factual_absence_of_an_alternative_is_not_a_conditional_rule(self):
+        ground = source("X", "Шартта өзге тәртіп көзделмеген, өтінішті аудандық хатшы қарайды.")
+        plain = "Өтінішті аудандық хатшы қарайды."
+        row = response(1, plain, ["X"])
+        out = _parse_claims({"claims": [row]}, ["Өтінішті кім қарайды?"], [ground])[0]
+        self.assertEqual(out.text, plain)
+
     def test_ranking_never_reintroduces_an_excluded_source(self):
         kept = source("P", "Ауызша өтініш журналға жазылады.")
         hidden = source("X", "Электрондық өтінішті жіберу мекенжайы азаматқа хабарланады.")
