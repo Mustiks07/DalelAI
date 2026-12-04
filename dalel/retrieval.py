@@ -3,18 +3,19 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from contextlib import closing
-from dataclasses import asdict
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 import argparse
 import bisect
+import zlib
 import math
 import re
 import sqlite3
 import threading
 
 from .contracts import Article, ArticleSummary, Passage
-from .search_storage import COLUMNS, VERSION, build_index, keys, spans, unpack, words
+from .search_storage import COLUMNS, VERSION, build_index, keys, unpack, words
 
 DOC_ID = re.compile(r"(?<![\w:])([A-Za-z][A-Za-z0-9_]*:\d+(?:[-.]\d+)*)(?![\w:])")
 REFERENCE = re.compile(r"(?:осы\s+(?:кодекстің|заңның)|настоящего\s+(?:кодекса|закона))\s+(\d+(?:-\d+)?)[- ](?:ба[бп]|стать)", re.I)
@@ -33,7 +34,11 @@ def _latin(text: str) -> bool:
 
 def _parts(question: str) -> list[str]:
     parts = [p.strip() for p in re.split(r"[?!.;]+\s+|[?!.;]+$", question) if len(words(p)) >= 2]
-    return parts[:5] if len(parts) >= 2 else []
+    if len(parts) < 2:
+        parts = re.split(r"\s+(?:ал|және|сондай-ақ|жане|jäne|al)\s+", question, flags=re.I, maxsplit=2)
+        if len(parts) < 2 or min(len(words(p)) for p in parts) < 4:
+            return []
+    return parts[:5]
 
 
 def _fts(tokens: list[str], *, all_terms: bool = False) -> str:
@@ -62,10 +67,11 @@ class LegalIndex:
             if self._db.execute("PRAGMA quick_check(1)").fetchone()[0] != "ok":
                 raise IndexError("Search index failed SQLite integrity check")
             self._windows = list(self._db.execute("SELECT article_num,ordinal,start,end,length FROM windows ORDER BY num"))
-            article_rows = list(self._db.execute("SELECT num,doc_id,act_status,repealed_article FROM articles ORDER BY num"))
+            article_rows = list(self._db.execute("SELECT num,doc_id,act_status,repealed_article,valid_from,valid_until FROM articles ORDER BY num"))
             if len(self._windows) != int(self.metadata["windows"]) or len(article_rows) != int(self.metadata["articles"]):
                 raise IndexError("Incomplete search index")
             self._active = {row[0]: row[2] == "in_force" and not row[3] for row in article_rows}
+            self._dates = {r[0]: (r[4], r[5]) for r in article_rows}
             self._id_to_num = {row[1]: row[0] for row in article_rows}
             self._first = {}
             for n, row in enumerate(self._windows):
@@ -126,7 +132,7 @@ class LegalIndex:
             return ()
         try:
             return unpack(rows[0][0])
-        except (ValueError, Exception) as e:
+        except (ValueError, zlib.error) as e:
             raise IndexError(f"Corrupted posting list in {channel}") from e
 
     def _window_search(self, query: str, channel: str, limit=100):
@@ -199,18 +205,89 @@ class LegalIndex:
             return self._base(question,limit)
         return self._improved(question,limit)
 
+    def _temporal(self, aid, question_date, historic):
+        since, until = self._dates[aid]
+        if question_date:
+            if (since and question_date < since) or (until and question_date >= until):
+                return 0.55
+            if since and (until or self._active[aid]):
+                return 1.18
+        if historic:
+            return 1.0
+        return 1.12 if self._active[aid] else 0.80
+
     def _improved(self, question, limit):
         channel = "latin" if _latin(question) else "native"
-        ranked = self._window_search(question,channel,max(100,limit))
-        scores = {aid:score for aid,_,score in ranked}
-        windows = {aid:wid for aid,wid,_ in ranked}
-        for key in DOC_ID.findall(question):
+        limit_candidates = max(100, limit)
+        historic = bool(HISTORIC.search(question))
+        dates = re.findall(r"\b\d{4}-\d{2}-\d{2}\b", question)
+        question_date = None
+        if len(dates) == 1:
+            try:
+                question_date = date.fromisoformat(dates[0]).isoformat()
+            except ValueError:
+                pass
+
+        combined = defaultdict(float)
+        windows, strongest = {}, {}
+
+        def fuse(ranked, weight):
+            if not ranked:
+                return
+            best_score = ranked[0][2]
+            for rank, (aid,wid,score) in enumerate(ranked,1):
+                # Score magnitude and position both help when lists have different lengths or scripts.
+                rel = weight * (score/best_score) * (10 / (9+rank))
+                combined[aid] += rel
+                if rel > strongest.get(aid,0):
+                    strongest[aid], windows[aid] = rel, wid
+
+        main = self._window_search(question,channel,limit_candidates)
+        fuse(main,1.0)
+        if channel == "native":
+            # Short, diacritic-folded stems recover common keyboard and inflection variants.
+            fuse(self._window_search(question,"fold",limit_candidates), 0.55 if not re.search("[әғқңөұүһі]",question,re.I) else 0.25)
+        parts = _parts(question)
+        for part in parts:
+            tokens = [token for token in words(part) if token not in STOP]
+            if not tokens:
+                continue
+            content = " ".join(tokens)
+            lang = "latin" if _latin(part) else "native"
+            fuse(self._window_search(content,lang,45), 0.82)
+            if lang == "native":
+                fuse(self._window_search(content,"fold",30), 0.30)
+
+        for aid in combined:
+            combined[aid] *= self._temporal(aid,question_date,historic)
+        if parts:
+            # A statute can send the reader to another article of the same act.
+            # Use only explicit self-references from retrieved text, then open the target's own span.
+            parent_order = sorted(combined,key=lambda a:(-combined[a],a))[:5]
+            links = {}
+            for aid in parent_order:
+                parent = self._passage(aid,windows[aid],combined[aid])
+                act = parent.doc_id.partition(":")[0]
+                for number in dict.fromkeys(REFERENCE.findall(parent.text)):
+                    target = self._id_to_num.get(f"{act}:{number}")
+                    if target is None or target == aid or target not in self._first:
+                        continue
+                    weight = 0.42 * combined[aid] * self._temporal(target,question_date,historic)
+                    links[target] = max(links.get(target,0),weight)
+            for aid,weight in links.items():
+                combined[aid] += weight
+                if aid not in windows:
+                    windows[aid] = self._best_window(aid,question)
+
+        explicit = list(dict.fromkeys(DOC_ID.findall(question)))
+        priority = max(combined.values(),default=0.0)+len(explicit)+1
+        for rank, key in enumerate(explicit):
             aid = self._id_to_num.get(key)
             if aid in self._first:
                 windows[aid] = self._best_window(aid,question)
-                scores[aid] = max(scores.values(),default=0.0) + 100.0
-        order = sorted(scores,key=lambda aid:(-scores[aid],aid))[:limit]
-        return [self._passage(aid,windows[aid],scores[aid]) for aid in order]
+                combined[aid] = priority-rank
+        order = sorted(combined,key=lambda aid:(-combined[aid],aid))[:limit]
+        return [self._passage(aid,windows[aid],combined[aid]) for aid in order]
 
 
 def main():
