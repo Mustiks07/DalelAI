@@ -1,0 +1,56 @@
+{
+  "description": "Two-source trial references (docs/SMART_CITY_PRODUCT_SPEC.md, section 3). Evaluator-only: never passed to search or generation.",
+  "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935",
+  "review": "Quotes verified verbatim and unique against corpus.jsonl by `python -m evaluation.cases verify`. A Kazakh-speaking reviewer still confirms full paragraphs, negations, exceptions and natural wording.",
+  "cases": [
+    {
+      "id": "holiday",
+      "question": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+      "parts": [
+        {
+          "key": "choice",
+          "part": "Оның орнына басқа демалыс күнін таңдай аламын ба?",
+          "conclusion": "По желанию работника за работу в праздник предоставляется другой день отдыха либо выплачивается вознаграждение",
+          "doc_id": "K1500000414:85",
+          "paragraph": "2",
+          "quote": "жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі немесе осы Кодекстің 109-бабында көрсетілген мөлшерде ақы төленеді"
+        },
+        {
+          "key": "minimum",
+          "part": "Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+          "conclusion": "Оплата не ниже полуторного размера дневной (часовой) ставки работника",
+          "doc_id": "K1500000414:109",
+          "paragraph": null,
+          "quote": "жұмыскердің күндік (сағаттық) мөлшерлемесі негізге алына отырып, бір жарым еседен төмен болмайтын мөлшерде",
+          "forbidden_without_basis": ["бір\\s+жарым", "1[,.]5", "жарым\\s+есе", "екі\\s+есе"]
+        }
+      ],
+      "applicability": "Both articles: Labour Code (new), act in_force, article not excluded, valid_from 2016-01-01. The reference to article 109 inside article 85 does not disclose the multiplier. A personal amount in tenge cannot be computed from the snapshot."
+    },
+    {
+      "id": "marriage",
+      "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+      "parts": [
+        {
+          "key": "presence",
+          "part": "Некені тіркеуге екеуміз де келуіміз керек пе?",
+          "conclusion": "Регистрация производится при личном присутствии вступающих в брак; пункт отдельно описывает смену места регистрации",
+          "doc_id": "K1100000518:13",
+          "paragraph": "1",
+          "quote": "некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен",
+          "forbidden_without_basis": ["тікелей\\s+қатысу"]
+        },
+        {
+          "key": "surname",
+          "part": "Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+          "conclusion": "Каждый из супругов может сохранить свою добрачную фамилию",
+          "doc_id": "K1100000518:31",
+          "paragraph": "1",
+          "quote": "ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қалады",
+          "forbidden_without_basis": ["некеге\\s+дейінгі\\s+тег"]
+        }
+      ],
+      "applicability": "Both articles: Code on Marriage and Family, act in_force, article not excluded, dates unknown in the snapshot (null), which the answer must not present as known."
+    }
+  ]
+}
