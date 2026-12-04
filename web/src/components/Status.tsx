@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { t } from "../i18n";
+import { t, tKnown } from "../i18n";
 import type { ApiErrorInfo } from "../api/client";
 import { errorText, type Tone } from "../lib/labels";
 import { Icon } from "./Icon";
@@ -63,7 +63,9 @@ export function ErrorPanel({
         <p className="small muted">
           {t("error.code")} <code>{error.code}</code>
           {error.status ? <> · HTTP {error.status}</> : null}
-          {error.message ? <> · <span lang="kk" translate="no">{error.message}</span></> : null}
+          {error.message ? <> · {tKnown(error.message) !== error.message
+            ? <span>{tKnown(error.message)}</span>
+            : <span lang="kk" translate="no">{error.message}</span>}</> : null}
         </p>
       )}
       {children}

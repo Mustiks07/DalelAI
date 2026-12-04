@@ -5,7 +5,7 @@ import { actStatus, docIdOf } from "./labels";
 
 export const holidayRequests = {
   dayOff: {
-    label: "Демалыс күні",
+    label: "Демалыс күні", // letter wording (Kazakh document); buttons use letter.choice.* keys
     text: "Мереке немесе демалыс күніндегі жұмыс үшін басқа демалыс күнін таңдағым келеді. Өтінішті рәсімдеу және демалыс күнін келісу тәртібін жазбаша түсіндіріп беруіңізді сұраймын.",
   },
   pay: {

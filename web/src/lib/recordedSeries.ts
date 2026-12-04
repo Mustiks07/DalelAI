@@ -4,12 +4,14 @@ import manifestUrl from "../../../docs/evaluation/observations/d057-abc-01/manif
 import aUrl from "../../../docs/evaluation/observations/d057-abc-01/A.json?url";
 import bUrl from "../../../docs/evaluation/observations/d057-abc-01/B.json?url";
 import cUrl from "../../../docs/evaluation/observations/d057-abc-01/C.json?url";
+import { keyedError } from "../i18n";
 import reviewUrl from "../../../docs/runtime.md?url";
 
 export { manifest, manifestUrl, reviewUrl };
 export const modes = ["A", "B", "C"] as const;
 export const responseFiles: Record<Mode, string> = { A: aUrl, B: bUrl, C: cUrl };
 
+/** Expert findings recorded by the team (Kazakh data). Mode names for display: recorded.mode.* keys. */
 export const review = {
   A: {
     name: "Іздеусіз",
@@ -35,20 +37,20 @@ export interface Recording {
 
 export async function readOriginal(mode: Mode, signal: AbortSignal): Promise<Answer> {
   const response = await fetch(responseFiles[mode], { signal });
-  if (!response.ok) throw new Error(mode + ".json ашылмады.");
+  if (!response.ok) throw keyedError("recorded.error.mode.notOpened", { mode });
   const bytes = await response.arrayBuffer();
   const expected = manifest.results[mode];
-  if (bytes.byteLength !== expected.bytes) throw new Error(mode + ".json көлемі хаттамаға сәйкес емес.");
+  if (bytes.byteLength !== expected.bytes) throw keyedError("recorded.error.mode.size", { mode });
   if (globalThis.crypto?.subtle) {
     const digest = await crypto.subtle.digest("SHA-256", bytes);
     const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-    if (hex !== expected.sha256) throw new Error(mode + ".json SHA-256 хеші хаттамаға сәйкес емес.");
+    if (hex !== expected.sha256) throw keyedError("recorded.error.mode.sha", { mode });
   }
   const answer: Answer = JSON.parse(new TextDecoder().decode(bytes));
   if (answer.mode !== mode || answer.question !== manifest.question || answer.snapshot !== manifest.partner_snapshot ||
       answer.status !== expected.status || answer.latency_s !== expected.latency_s || answer.llm_calls !== expected.llm_calls ||
       JSON.stringify(answer.citations) !== JSON.stringify(expected.citations)) {
-    throw new Error(mode + ".json жазбасының деректері хаттамаға сәйкес емес.");
+    throw keyedError("recorded.error.mode.data", { mode });
   }
   return answer;
 }

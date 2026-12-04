@@ -86,3 +86,19 @@ export function formatNumber(value: number, options?: Intl.NumberFormatOptions, 
 export function dictionary(lang: Lang): Readonly<Record<Key, string>> {
   return dictionaries[lang];
 }
+
+/** Library code throws keys (or key|json-vars) so the message is translated where it is shown. */
+export function keyedError(key: Key, vars?: Vars): Error {
+  return new Error(vars ? `${key}|${JSON.stringify(vars)}` : key);
+}
+
+/** Translate a message that may be a dictionary key (see keyedError); other text is shown as is. */
+export function tKnown(message: string, lang: Lang = language.get()): string {
+  const [key, json] = message.split("|", 2) as [string, string | undefined];
+  if (!(key in kk)) return message;
+  try {
+    return t(key as Key, json ? (JSON.parse(json) as Vars) : undefined, lang);
+  } catch {
+    return t(key as Key, undefined, lang);
+  }
+}

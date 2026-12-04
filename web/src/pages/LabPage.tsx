@@ -1,4 +1,5 @@
 import { useId, useMemo, useState } from "react";
+import { t, type Key } from "../i18n";
 import type { Passage, SentSource, TrialResult } from "../api/types";
 import {
   ablate,
@@ -45,7 +46,8 @@ export function LabPage() {
       s.trial.ablations.some((a) => a.state === "pending"),
   );
   const ran = useLab((s) => s.ranQuestion !== "" || s.trial.state !== "idle");
-  const [error, setError] = useState<string | null>(null);
+  // Kept as a reason and translated when shown, so a language switch re-labels it.
+  const [error, setError] = useState<"empty" | "tooLong" | null>(null);
   const [sampleState, setSampleState] = useState<"idle" | "pending" | "error">("idle");
   async function openRecordedCase() {
     setSampleState("pending");
@@ -62,11 +64,11 @@ export function LabPage() {
   const guard = (fn: (q: string) => void) => () => {
     const q = question.trim();
     if (!q) {
-      setError("Алдымен сұрақ мәтінін енгізіңіз.");
+      setError("empty");
       return;
     }
     const tooLong = questionLengthError(q);
-    if (tooLong) { setError(tooLong); return; }
+    if (tooLong) { setError("tooLong"); return; }
     setError(null);
     fn(q);
   };
@@ -92,23 +94,23 @@ export function LabPage() {
   return (
     <div className="secondary-page laboratory-work">
       <RecordedLabOverview/>
-      <section className="lab-resources" aria-label="Зертханадағы басқа сынақтар">
-        <h2>Басқа сынақтар мен материалдар</h2>
+      <section className="lab-resources" aria-label={t("lab.resources")}>
+        <h2>{t("lab.resourcesHeading")}</h2>
         <div className="lab-resource-grid">
-          <a href="#/lab/jury">Қазылардың бақылау хаттамасы <span>↗</span></a>
-          <a href="#/lab/abc">Бір сұрақ, үш жауап · A/B/C тәжірибесін ашу <span>↗</span></a>
-          <a href="#/lab/pairs">Іздеу тұрақтылығы · сұрақтар жұбын салыстыру <span>↗</span></a>
-          <a href="./examples/holiday-trial-v2.html" target="_blank" rel="noopener noreferrer">Сақталған сынақ хаттамасын ашу <span>↗</span></a>
-          <button type="button" disabled={sampleState==="pending"} onClick={()=>void openRecordedCase()}>Сақталған жауапты іс ретінде ашу <span>→</span></button>
+          <a href="#/lab/jury">{t("lab.link.jury")} <span>↗</span></a>
+          <a href="#/lab/abc">{t("lab.link.abc")} <span>↗</span></a>
+          <a href="#/lab/pairs">{t("lab.link.pairs")} <span>↗</span></a>
+          <a href="./examples/holiday-trial-v2.html" target="_blank" rel="noopener noreferrer">{t("lab.link.savedProtocol")} <span>↗</span></a>
+          <button type="button" disabled={sampleState==="pending"} onClick={()=>void openRecordedCase()}>{t("lab.link.openRecorded")} <span>→</span></button>
         </div>
-        {sampleState==="error" && <p role="alert">Сақталған мысал ашылмады. Қайта көріңіз.</p>}
-        <details className="small"><summary>Алдыңғы сынақ</summary>
-          <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">Демалыс күніне қате бап көрсетілген алғашқы хаттама</a></p></details>
+        {sampleState==="error" && <p role="alert">{t("lab.sampleFailed")}</p>}
+        <details className="small"><summary>{t("lab.previousTrial")}</summary>
+          <p><a href="./examples/holiday-trial.html" target="_blank" rel="noopener noreferrer">{t("lab.previousTrialLink")}</a></p></details>
       </section>
       <section className="card stack" aria-labelledby={`${id}-q-h`}>
-        <h2 id={`${id}-q-h`}>Жергілікті модельмен жаңа сынақ</h2>
+        <h2 id={`${id}-q-h`}>{t("lab.newTrial")}</h2>
         <div className="field">
-          <label htmlFor={`${id}-q`}>Сұрақ мәтіні (кез келген)</label>
+          <label htmlFor={`${id}-q`}>{t("lab.questionLabel")}</label>
           <textarea
             id={`${id}-q`}
             className="textarea"
@@ -119,44 +121,44 @@ export function LabPage() {
           />
           {error && (
             <span role="alert" style={{ color: "var(--error-ink)", fontWeight: 600 }}>
-              {error}
+              {error === "empty" ? t("lab.enterQuestion") : questionLengthError(question.trim())}
             </span>
           )}
         </div>
         <div className="cluster small">
-          <span className="muted">Мысал:</span>
-          {EXAMPLES.slice(0, 3).map((ex) => (
+          <span className="muted">{t("lab.example")}</span>
+          {EXAMPLES.slice(0, 3).map((ex, i) => (
             <button key={ex.topic} type="button" className="btn btn-small btn-ghost" onClick={() => setLabQuestion(ex.text)}>
-              {ex.topic}
+              {t(`lab.example.${i}` as Key)}
             </button>
           ))}
         </div>
         <div className="cluster">
           <button type="button" className="btn" onClick={guard((q) => void compareSearch(q))} disabled={anyPending}>
             <Icon name="search" />
-            Іздеуді салыстыру (B/C)
+            {t("lab.compareSearch")}
           </button>
           <button type="button" className="btn" onClick={guard((q) => void compareAnswers(q))} disabled={anyPending}>
-            Жауаптарды салыстыру (B/C)
+            {t("lab.compareAnswers")}
           </button>
           <button type="button" className="btn btn-primary" onClick={guard((q) => void startTrial(q))} disabled={anyPending}>
-            C сынағын бастау
+            {t("lab.startTrial")}
           </button>
           {anyPending && (
             <button type="button" className="btn btn-danger" onClick={cancelLab}>
               <Icon name="stop" />
-              Тоқтату
+              {t("case.stop")}
             </button>
           )}
           {ran && (
             <button type="button" className="btn btn-ghost" onClick={downloadReport}>
               <Icon name="download" />
-              Есепті жүктеу (JSON)
+              {t("lab.downloadReport")}
             </button>
           )}
         </div>
         <p className="small muted" style={{ margin: 0 }}>
-          Іздеу модельсіз жұмыс істейді. Жауаптар бір жергілікті модельде кезекпен (алдымен B, сосын C) есептеледі.
+          {t("lab.note")}
         </p>
       </section>
 
@@ -192,14 +194,14 @@ function SearchCompare() {
   return (
     <section aria-labelledby="lab-search-h">
       <div className="section-head">
-        <h2 id="lab-search-h">Іздеу нәтижесі: B мен C</h2>
+        <h2 id="lab-search-h">{t("lab.searchHeading")}</h2>
         {s.B.state === "done" && s.C.state === "done" && (
           <span className="small">
-            Үздік 5-тегі ортақ баптар: {shared} · тек C-да: {[...tC].filter((d) => !tB.has(d)).length}
+            {t("lab.shared", { shared, onlyC: [...tC].filter((d) => !tB.has(d)).length })}
           </span>
         )}
       </div>
-      <p className="small muted">Сұрақ: «{q}»</p>
+      <p className="small muted">{t("lab.questionEcho")} <span translate="no">«{q}»</span></p>
       <div className="two-col">
         <SearchColumn mode="B" slot={s.B} other={rankC} />
         <SearchColumn mode="C" slot={s.C} other={rankB} />
@@ -211,20 +213,20 @@ function SearchCompare() {
 function SearchColumn({ mode, slot, other }: { mode: "B" | "C"; slot: LabSearch; other: Map<string, number> }) {
   return (
     <div className="card stack">
-      <h3 style={{ margin: 0 }}>{mode === "B" ? "B · кәдімгі іздеу" : "C · жақсартылған іздеу"}</h3>
-      {slot.state === "pending" && <Pending startedAt={slot.startedAt} label="Іздеу" />}
+      <h3 style={{ margin: 0 }}>{mode === "B" ? t("lab.searchB") : t("lab.searchC")}</h3>
+      {slot.state === "pending" && <Pending startedAt={slot.startedAt} label={t("lab.searching")} />}
       {slot.state === "error" && slot.error && <ErrorPanel error={slot.error} />}
-      {slot.state === "done" && slot.items.length === 0 && <p>Бос нәтиже: бірде-бір үзінді табылмады.</p>}
+      {slot.state === "done" && slot.items.length === 0 && <p>{t("lab.emptySearch")}</p>}
       {slot.state === "done" && slot.items.length > 0 && (
         <div className="table-wrap">
           <table>
-            <caption className="visually-hidden">{mode} режимінің нәтижесі</caption>
+            <caption className="visually-hidden">{t("lab.modeResult", { mode })}</caption>
             <thead>
               <tr>
                 <th scope="col">#</th>
-                <th scope="col">Үзінді</th>
-                <th scope="col">{mode === "B" ? "C-да" : "B-да"}</th>
-                <th scope="col">Балл</th>
+                <th scope="col">{t("lab.col.passage")}</th>
+                <th scope="col">{t("lab.col.inOther", { mode: mode === "B" ? "C" : "B" })}</th>
+                <th scope="col">{t("lab.col.score")}</th>
               </tr>
             </thead>
             <tbody>
@@ -234,18 +236,18 @@ function SearchColumn({ mode, slot, other }: { mode: "B" | "C"; slot: LabSearch;
                   <tr key={p.chunk_id}>
                     <td>{i + 1}</td>
                     <td>
-                      <a href={sourceHref({ docId: p.doc_id, start: p.start, end: p.end, from: "lab" })}>{p.title || p.doc_id}</a>
+                      <a href={sourceHref({ docId: p.doc_id, start: p.start, end: p.end, from: "lab" })} lang="kk" translate="no">{p.title || p.doc_id}</a>
                       <br />
                       <code>{p.chunk_id}</code>
                     </td>
                     <td>
                       {r === undefined ? (
-                        <span className="muted">жоқ</span>
+                        <span className="muted">{t("summary.none")}</span>
                       ) : r === i + 1 ? (
-                        "сол орын"
+                        t("lab.samePlace")
                       ) : (
                         <span>
-                          {r}-орын {mode === "C" ? (r > i + 1 ? `↑${r - i - 1}` : `↓${i + 1 - r}`) : ""}
+                          {t("lab.place", { n: r })} {mode === "C" ? (r > i + 1 ? `↑${r - i - 1}` : `↓${i + 1 - r}`) : ""}
                         </span>
                       )}
                     </td>
@@ -257,7 +259,7 @@ function SearchColumn({ mode, slot, other }: { mode: "B" | "C"; slot: LabSearch;
           </table>
         </div>
       )}
-      {slot.finishedAt && slot.startedAt && <p className="small muted" style={{ margin: 0 }}>Уақыт: {seconds(slot.finishedAt - slot.startedAt)}</p>}
+      {slot.finishedAt && slot.startedAt && <p className="small muted" style={{ margin: 0 }}>{t("lab.time", { time: seconds(slot.finishedAt - slot.startedAt) })}</p>}
     </div>
   );
 }
@@ -268,8 +270,8 @@ function AnswerCompare() {
   return (
     <section aria-labelledby="lab-ans-h">
       <div className="section-head">
-        <h2 id="lab-ans-h">Жауаптар: B мен C</h2>
-        <span className="small muted">Бір модель, бір промпт; тек іздеу стратегиясы өзгереді.</span>
+        <h2 id="lab-ans-h">{t("lab.answersHeading")}</h2>
+        <span className="small muted">{t("lab.answersNote")}</span>
       </div>
       <div className="two-col">
         <AnswerColumn mode="B" slot={a.B} />
@@ -282,9 +284,9 @@ function AnswerCompare() {
 function AnswerColumn({ mode, slot }: { mode: "B" | "C"; slot: LabAnswer }) {
   return (
     <div className="card stack">
-      <h3 style={{ margin: 0 }}>{mode} режимі</h3>
-      {slot.state === "idle" && <p className="muted">B аяқталғанша күтуде.</p>}
-      {slot.state === "pending" && <Pending startedAt={slot.startedAt} label="Жауап есептелуде" />}
+      <h3 style={{ margin: 0 }}>{t("lab.mode", { mode })}</h3>
+      {slot.state === "idle" && <p className="muted">{t("lab.waitingB")}</p>}
+      {slot.state === "pending" && <Pending startedAt={slot.startedAt} label={t("lab.computing")} />}
       {slot.state === "error" && slot.error && <ErrorPanel error={slot.error} />}
       {slot.state === "done" && slot.data && <AnswerSummary answer={slot.data} from="lab" />}
     </div>
@@ -294,16 +296,16 @@ function AnswerColumn({ mode, slot }: { mode: "B" | "C"; slot: LabAnswer }) {
 // ---------------------------------------------------------------------------
 
 function TrialSection() {
-  const t = useLab((x) => x.trial);
+  const trial = useLab((x) => x.trial);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const data = t.data;
+  const data = trial.data;
   const found = data?.found ?? [];
   const given = useMemo(() => new Set(data?.answer.retrieved ?? []), [data]);
   const cited = useMemo(() => new Set(data?.answer.claims.flatMap((c) => c.evidence.map((e) => e.chunk_id)) ?? []), [data]);
   const sentByChunk = useMemo(() => new Map(data?.sent?.map((s) => [s.chunk_id, s])), [data]);
-  const anyPending = t.ablations.some((a) => a.state === "pending");
+  const anyPending = trial.ablations.some((a) => a.state === "pending");
 
-  if (t.state === "idle") return null;
+  if (trial.state === "idle") return null;
 
   const toggle = (chunk: string) =>
     setSelected((prev) => {
@@ -334,38 +336,36 @@ function TrialSection() {
   return (
     <section aria-labelledby="lab-trial-h">
       <div className="section-head">
-        <h2 id="lab-trial-h">C сынағы: негізді алып тастау</h2>
+        <h2 id="lab-trial-h">{t("lab.trialHeading")}</h2>
         {data && (
           <span className="small">
-            Сынақ <code>{data.trial_id}</code> · {formatDateTime(t.startedAt)} · <Badge tone="neutral">Жаңа есептеу</Badge>
+            {t("lab.trialLine")} <code>{data.trial_id}</code> · {formatDateTime(trial.startedAt)} · <Badge tone="neutral">{t("lab.fresh")}</Badge>
           </span>
         )}
       </div>
-      {t.state === "pending" && (
+      {trial.state === "pending" && (
         <div className="card">
-          <Pending startedAt={t.startedAt} label="C режимінде толық сынақ (іздеу және жауап)" />
+          <Pending startedAt={trial.startedAt} label={t("lab.fullTrial")} />
         </div>
       )}
-      {t.state === "error" && t.error && (
+      {trial.state === "error" && trial.error && (
         <ErrorPanel
-          error={t.error}
-          onRetry={() => t.question && void startTrial(t.question)}
-          retryLabel={t.error.kind === "expired" ? "Жаңа сынақ бастау" : "Сынақты қайталау"}
+          error={trial.error}
+          onRetry={() => trial.question && void startTrial(trial.question)}
+          retryLabel={trial.error.kind === "expired" ? t("lab.newTrialButton") : t("lab.retryTrial")}
         />
       )}
       {data && (
         <div className="stack">
           <div className="two-col">
             <div className="card stack">
-              <h3 style={{ margin: 0 }}>Табылғандар (бекітілген, {found.length})</h3>
+              <h3 style={{ margin: 0 }}>{t("lab.foundFixed", { n: found.length })}</h3>
               <p className="small muted" style={{ margin: 0 }}>
-                Модельге берілген үзінділердің ішінен алып тастайтындарын белгілеңіз. Бастапқы табылғандар тізімі өзгермейді;
-                генератор белгіленген үзінділерді алмайды. Модельге берілмеген үзінділерді алып тастау жауапқа әсер етпейді,
-                сондықтан оларды белгілеу мүмкін емес.
+                {t("lab.selectHint")}
               </p>
               {data.answer.citations.length > 0 && (
                 <div className="cluster small">
-                  <span className="muted">Жауапта қолданылған баптың контекстегі барлық үзіндісін белгілеу:</span>
+                  <span className="muted">{t("lab.selectArticle")}</span>
                   {data.answer.citations.map((doc) => (
                     <button key={doc} type="button" className="btn btn-small" aria-pressed={docSelected(doc)} onClick={() => toggleDoc(doc)}>
                       {doc}
@@ -374,7 +374,7 @@ function TrialSection() {
                 </div>
               )}
               <fieldset>
-                <legend className="visually-hidden">Алып тасталатын үзінділер</legend>
+                <legend className="visually-hidden">{t("lab.excludedLegend")}</legend>
                 <ol className="plain-list stack">
                   {found.map((p, i) => (
                     <li key={p.chunk_id} className="result" style={{ padding: "var(--space-2) var(--space-3)" }}>
@@ -386,34 +386,34 @@ function TrialSection() {
                           onChange={() => toggle(p.chunk_id)}
                         />
                         <span>
-                          <strong>
-                            {i + 1}. {p.title || p.doc_id}
+                          <strong translate="no">
+                            {i + 1}. <span lang="kk">{p.title || p.doc_id}</span>
                           </strong>
                           <br />
                           <code>{p.chunk_id}</code>{" "}
                           {given.has(p.chunk_id) ? (
-                            <span className="tag">Модельге берілді</span>
+                            <span className="tag">{t("source.givenToModel")}</span>
                           ) : (
-                            <span className="tag tag-muted">Модельге берілмеді</span>
+                            <span className="tag tag-muted">{t("lab.notGiven")}</span>
                           )}{" "}
-                          {cited.has(p.chunk_id) && <span className="tag">Жауапта қолданылды</span>}
+                          {cited.has(p.chunk_id) && <span className="tag">{t("source.usedInAnswer")}</span>}
                         </span>
                       </label>
                       <div className="cluster small" style={{ marginTop: 4 }}>
                         <SourceTags meta={p} showDates={false} />
-                        <a href={sourceHref({ docId: p.doc_id, start: p.start, end: p.end, from: "lab" })}>Бапта ашу</a>
+                        <a href={sourceHref({ docId: p.doc_id, start: p.start, end: p.end, from: "lab" })}>{t("lab.openInArticle")}</a>
                       </div>
                       <details className="small">
-                        <summary>Үзінді мәтіні</summary>
-                        <p className="result-excerpt" style={{ WebkitLineClamp: "unset", display: "block" }} lang="kk">
+                        <summary>{t("lab.passageText")}</summary>
+                        <p className="result-excerpt" style={{ WebkitLineClamp: "unset", display: "block" }} lang="kk" translate="no">
                           {p.text}
                         </p>
                       </details>
                       {sentByChunk.has(p.chunk_id) && <details className="small">
-                        <summary>Модельге нақты берілген жолдар</summary>
+                        <summary>{t("lab.sentLines")}</summary>
                         <ul className="plain-list">{sentByChunk.get(p.chunk_id)!.units.map((e) => (
                           <li key={e.start}>
-                            <blockquote>{e.quote}</blockquote>
+                            <blockquote lang="kk" translate="no">{e.quote}</blockquote>
                             <a href={sourceHref({ docId: e.doc_id, start: e.start, end: e.end, from: "lab" })}>
                               {e.doc_id} · {e.start}–{e.end}
                             </a>
@@ -431,25 +431,25 @@ function TrialSection() {
                   disabled={selected.size === 0 || anyPending}
                   onClick={() => void ablate([...selected])}
                 >
-                  Белгіленгендерсіз қайта жауап алу ({selected.size})
+                  {t("lab.reanswer", { n: selected.size })}
                 </button>
                 {selected.size > 0 && (
                   <button type="button" className="btn btn-ghost" onClick={() => setSelected(new Set())}>
-                    Белгіні алу
+                    {t("lab.clearMarks")}
                   </button>
                 )}
               </div>
             </div>
             <div className="card stack">
-              <h3 style={{ margin: 0 }}>Бастапқы жауап (толық контекст)</h3>
+              <h3 style={{ margin: 0 }}>{t("lab.originalAnswer")}</h3>
               <EvidenceImpact original={data.answer} excluded={selected} onSelect={setSelected} />
               <AnswerSummary answer={data.answer} from="lab" />
               {data.sent && <SentContext sent={data.sent} />}
             </div>
           </div>
 
-          {t.ablations.map((a) => (
-            <AblationResult key={a.id} ablation={a} original={data} onRestart={() => t.question && void startTrial(t.question)} />
+          {trial.ablations.map((a) => (
+            <AblationResult key={a.id} ablation={a} original={data} onRestart={() => trial.question && void startTrial(trial.question)} />
           ))}
         </div>
       )}
@@ -461,55 +461,53 @@ function AblationResult({ ablation, original, onRestart }: { ablation: Ablation;
   const excluded = new Set(ablation.exclude);
   const d = ablation.data;
   if (d && (d.trial_id !== original.trial_id || d.answer.question !== original.answer.question || d.answer.snapshot !== original.answer.snapshot)) {
-    return <p role="alert">Жауаптар әртүрлі сынаққа тиесілі. <button className="btn" onClick={onRestart}>Жаңа сынақ бастау</button></p>;
+    return <p role="alert">{t("lab.differentTrial")} <button className="btn" onClick={onRestart}>{t("lab.newTrialButton")}</button></p>;
   }
   const checks = d ? trialIntegrity(original, d, excluded) : undefined;
 
   return (
-    <article className="card stack" aria-label={`Алып тастау: ${ablation.exclude.join(", ")}`}>
+    <article className="card stack" aria-label={t("lab.ablationAria", { ids: ablation.exclude.join(", ") })}>
       <div className="claim-head">
-        <h3 style={{ margin: 0 }}>Алынғаннан кейінгі жауап</h3>
+        <h3 style={{ margin: 0 }}>{t("lab.afterRemoval")}</h3>
         <span className="small muted">{formatDateTime(ablation.startedAt)}</span>
       </div>
       <p className="small" style={{ margin: 0 }}>
-        Алып тасталды: {ablation.exclude.map((x) => <code key={x}>{x} </code>)}
+        {t("lab.removed")} {ablation.exclude.map((x) => <code key={x}>{x} </code>)}
       </p>
-      {ablation.state === "pending" && <Pending startedAt={ablation.startedAt} label="Қысқартылған контекстпен жауап" />}
+      {ablation.state === "pending" && <Pending startedAt={ablation.startedAt} label={t("lab.reducedAnswer")} />}
       {ablation.state === "error" && ablation.error && (
         <ErrorPanel
           error={ablation.error}
           onRetry={ablation.error.kind === "expired" ? onRestart : () => void ablate(ablation.exclude)}
-          retryLabel={ablation.error.kind === "expired" ? "Жаңа сынақ бастау" : "Қайталау"}
+          retryLabel={ablation.error.kind === "expired" ? t("lab.newTrialButton") : t("error.retry")}
         />
       )}
       {d && checks && (
         <>
-          <ul className="plain-list small stack" aria-label="Тексерістер">
+          <ul className="plain-list small stack" aria-label={t("lab.checks")}>
             <li>
-              <Badge tone={checks.sameSearch ? "supported" : "conflict"}>{checks.sameSearch ? "Иә" : "Жоқ"}</Badge> Бастапқы табылғандар тізімі
-              өзгермеген
+              <Badge tone={checks.sameSearch ? "supported" : "conflict"}>{checks.sameSearch ? t("lab.yes") : t("lab.no")}</Badge> {t("lab.check.sameSearch")}
             </li>
             <li>
-              <Badge tone={checks.leaked.length === 0 ? "supported" : "conflict"}>{checks.leaked.length === 0 ? "Иә" : "Жоқ"}</Badge> Алынған
-              үзінділер генераторға берілмеді{checks.leaked.length ? `: ${checks.leaked.join(", ")}` : ""}
+              <Badge tone={checks.leaked.length === 0 ? "supported" : "conflict"}>{checks.leaked.length === 0 ? t("lab.yes") : t("lab.no")}</Badge> {t("lab.check.notLeaked")}{checks.leaked.length ? `: ${checks.leaked.join(", ")}` : ""}
             </li>
             <li>
-              <Badge tone={checks.citedExcluded.length === 0 ? "supported" : "conflict"}>{checks.citedExcluded.length === 0 ? "Иә" : "Жоқ"}</Badge>{" "}
-              Жаңа жауап алынған үзінділерге сілтеме жасамайды
+              <Badge tone={checks.citedExcluded.length === 0 ? "supported" : "conflict"}>{checks.citedExcluded.length === 0 ? t("lab.yes") : t("lab.no")}</Badge>{" "}
+              {t("lab.check.notCited")}
             </li>
           </ul>
           <EvidenceImpact original={original.answer} excluded={excluded} revised={d.answer} />
           <div><button type="button" className="btn" onClick={() =>
             downloadTextFile(`dalel-trial-${stamp()}.html`, trialReport(original, d, ablation.exclude), "text/html")}>
-            <Icon name="download" /> Сынақ хаттамасын сақтау (HTML)
+            <Icon name="download" /> {t("lab.saveProtocol")}
           </button></div>
           <div className="two-col">
             <div className="panel stack">
-              <p className="eyebrow">Бастапқы</p>
+              <p className="eyebrow">{t("lab.before")}</p>
               <AnswerSummary answer={original.answer} from="lab" highlight={excluded} />
             </div>
             <div className="panel stack">
-              <p className="eyebrow">Алынғаннан кейін</p>
+              <p className="eyebrow">{t("lab.after")}</p>
               <AnswerSummary answer={d.answer} from="lab" />
               {d.sent && <SentContext sent={d.sent} />}
             </div>
@@ -526,10 +524,10 @@ function SentContext({ sent }: { sent: SentSource[] }) {
   return (
     <details className="small sent-context">
       <summary>
-        Модельге берілген нақты мәтін: {sent.length} үзінді, {units} бірлік
+        {t("lab.sentSummary", { n: sent.length, units })}
       </summary>
       {sent.length === 0 ? (
-        <p className="muted">Модельге ешбір үзінді берілмеді.</p>
+        <p className="muted">{t("lab.nothingSent")}</p>
       ) : (
         <ol className="plain-list stack">
           {sent.map((s) => (
@@ -537,13 +535,13 @@ function SentContext({ sent }: { sent: SentSource[] }) {
               <p style={{ margin: 0 }}>
                 <code>{s.chunk_id}</code>{" "}
                 <span className={`tag${s.citable ? "" : " tag-muted"}`}>
-                  {s.citable ? "Сілтеме жасауға болады" : "Тек мәнмәтін ретінде"}
+                  {s.citable ? t("lab.citable") : t("lab.contextOnly")}
                 </span>
               </p>
               <ul className="plain-list stack" style={{ gap: "var(--space-1)" }}>
                 {s.units.map((u) => (
                   <li key={`${u.start}-${u.end}`}>
-                    <q className="law-quote" lang="kk">
+                    <q className="law-quote" lang="kk" translate="no">
                       {u.quote}
                     </q>{" "}
                     <a href={sourceHref({ docId: u.doc_id, start: u.start, end: u.end, from: "lab" })}>

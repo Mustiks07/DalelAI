@@ -52,7 +52,7 @@ export function toErrorInfo(error: unknown): ApiErrorInfo {
   if (error instanceof DOMException && error.name === "AbortError") {
     return { kind: "aborted", code: "aborted", message: "", status: 0 };
   }
-  return { kind: "server", code: "client_error", message: String(error), status: 0 };
+  return { kind: "server", code: "client_error", message: error instanceof Error ? error.message : String(error), status: 0 };
 }
 
 export function classify(status: number, code: string): ErrorKind {
@@ -114,7 +114,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     return (await response.json()) as T;
   } catch {
-    throw new ApiError("server", "bad_json", "Сервер жауабы JSON емес", response.status);
+    throw new ApiError("server", "bad_json", "error.badJson", response.status); // dictionary key, shown via tKnown
   }
 }
 

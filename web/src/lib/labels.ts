@@ -1,6 +1,6 @@
 import type { ApiErrorInfo } from "../api/client";
 import type { AnswerStatus, ClaimStatus } from "../api/types";
-import { language, t, type Key, type Lang } from "../i18n";
+import { language, t, type Key, type Lang, formatNumber } from "../i18n";
 
 // Wording for every state the API can return, in the interface language (Kazakh by default).
 // Statuses are always written in words; colour and icon only repeat what the words say.
@@ -72,6 +72,11 @@ export function formatDateTime(iso: string | number | undefined): string {
 export function seconds(ms: number, lang: Lang = language.get()): string {
   const s = ms / 1000;
   return t("common.seconds", { n: s < 10 ? s.toFixed(1).replace(".", ",") : String(Math.round(s)) }, lang);
+}
+
+/** Recorded latencies keep their protocol precision (default 3 decimals), in the reader's number format. */
+export function secondsPrecise(value: number, digits = 3, lang: Lang = language.get()): string {
+  return t("common.seconds", { n: formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits }, lang) }, lang);
 }
 
 export function shortSnapshot(snapshot: string | undefined, lang: Lang = language.get()): string {
