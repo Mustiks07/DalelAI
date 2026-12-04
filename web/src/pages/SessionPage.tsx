@@ -5,6 +5,8 @@ import { answerStatus, formatDateTime, versionLabel } from "../lib/labels";
 import { href, navigate } from "../lib/router";
 import { Dialog } from "../components/Dialog";
 import { Banner } from "../components/Status";
+import { LetterEditor } from "./LetterPage";
+import "./secondaryPages.css";
 
 export function SessionPage() {
   const id = useId();
@@ -12,6 +14,9 @@ export function SessionPage() {
   const labUsed = useLab((s) => s.ranQuestion !== "" || s.trial.state !== "idle");
   const [confirm, setConfirm] = useState(false);
   const [message, setMessage] = useState<{ tone: "supported" | "error"; text: string } | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const current = cases.find(item => item.id === selectedId) ?? cases[0];
+  const version = current?.versions.at(-1);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const onFile = async (file: File | undefined) => {
@@ -33,16 +38,9 @@ export function SessionPage() {
   };
 
   return (
-    <div className="page page-narrow">
-      <p className="eyebrow">Жеке деректер</p>
-      <h1 tabIndex={-1} data-page-heading>
-        Осы сессия
-      </h1>
-      <p className="lead">
-        Сұрақтарыңыз бен жауаптар тек осы браузер қойындысында сақталады. Қойындыны жапқанда немесе сессияны тазалағанда
-        олар өшеді.
-      </p>
-
+    <div className="secondary-page session-work">
+      <header className="secondary-head"><h1 tabIndex={-1} data-page-heading>Сессия</h1>
+        <p>Сақталған анықтамалар мен өтініш жобалары. Барлығы осы браузер қойындысында сақталады.</p></header>
       {message && (
         <div style={{ marginBottom: "var(--space-4)" }}>
           <Banner tone={message.tone} title={message.tone === "error" ? "Файл ашылмады" : "Дайын"} role="alert">
@@ -51,38 +49,25 @@ export function SessionPage() {
         </div>
       )}
 
-      <section className="card stack" aria-labelledby={`${id}-list`}>
-        <h2 id={`${id}-list`}>Сұрақтар ({cases.length})</h2>
-        {cases.length === 0 ? (
-          <p className="muted">Бұл сессияда әлі сұрақ жоқ.</p>
-        ) : (
-          <ul className="plain-list stack">
-            {cases.map((c) => {
-              const last = c.versions[c.versions.length - 1]!;
-              const data = last.answer.data;
-              return (
-                <li key={c.id} className="result">
-                  <p className="result-title">
-                    <a href={href(`/case/${c.id}`)}>
-                      {c.versions[0]!.question.slice(0, 140)}
-                      {c.versions[0]!.question.length > 140 ? "…" : ""}
-                    </a>
-                  </p>
-                  <p className="small muted" style={{ margin: "0 0 var(--space-2)" }}>
-                    {formatDateTime(c.createdAt)} · нұсқа: {c.versions.length} · соңғысы: {versionLabel(last.index, last.basedOn)}
-                    {data ? ` · ${answerStatus(data.status).label}` : last.answer.state === "pending" ? " · дайындалуда" : ""}
-                    {c.imported ? ` · файлдан: ${c.imported.fileName}` : ""}
-                  </p>
-                  <button type="button" className="btn btn-small btn-danger" onClick={() => deleteCase(c.id)}>
-                    Өшіру
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+      <div className="session-split"><section className="session-index" aria-labelledby={`${id}-list`}>
+        <h2 id={`${id}-list`} className={cases.length ? "visually-hidden" : "sec-subhead"}>Сұрақтар ({cases.length})</h2>
+        {cases.length === 0 ? <div className="sec-empty"><p>Бұл сессияда әлі сұрақ жоқ.</p><a className="btn" href={href("/")}>Сұрақ қою</a></div> :
+          <ul>{cases.map(c=>{
+            const last=c.versions.at(-1)!;
+            return <li key={c.id}><button type="button" className="session-item" aria-pressed={current?.id===c.id} onClick={()=>setSelectedId(c.id)}>
+              <strong>{c.versions[0]!.question}</strong><small>{formatDateTime(c.createdAt)}</small>
+              <span>{last.answer.data ? answerStatus(last.answer.data.status).label : last.answer.state==="pending" ? "Дайындалуда" : "Сақталған сұрақ"} · {versionLabel(last.index,last.basedOn)}</span>
+              {c.imported && <span>{c.imported.fileName}</span>}
+            </button></li>;
+          })}</ul>}
       </section>
-
+      {current && version && <section className="session-document" aria-label="Таңдалған анықтама">
+        <div className="session-tools"><button type="button" className="btn btn-small btn-danger" onClick={()=>deleteCase(current.id)}>Өшіру</button></div>
+        {version.answer.state==="done" && version.answer.data ?
+          <LetterEditor embedded key={current.id+"."+version.index} answer={version.answer.data} original={version.question} caseUrl={href(`/case/${current.id}`,{v:version.index})}/> :
+          <div className="sec-empty"><p>Өтініш әзірлеу үшін дайын жауап қажет.</p><a className="btn" href={href(`/case/${current.id}`)}>Анықтаманы ашу</a></div>}
+      </section>}</div>
+      <div className="session-settings">
       <section className="card stack" style={{ marginTop: "var(--space-5)" }} aria-labelledby={`${id}-open`}>
         <h2 id={`${id}-open`}>Сақталған анықтаманы ашу</h2>
         <p className="small">
@@ -126,6 +111,7 @@ export function SessionPage() {
         </div>
       </section>
 
+      </div>
       <Dialog open={confirm} onClose={() => setConfirm(false)} labelledBy={`${id}-confirm`}>
         <h2 id={`${id}-confirm`}>Сессия тазалансын ба?</h2>
         <p>

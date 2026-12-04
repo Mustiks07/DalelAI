@@ -286,13 +286,16 @@ const server = http.createServer(async (req, res) => {
       const offset = Math.max(0, Number(url.searchParams.get("offset") ?? 0));
       const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit") ?? 20)));
       const words = q.split(/\s+/).filter(Boolean);
+      const status = url.searchParams.get("status");
       const all = [...articles.values()].filter((a) => {
+        if (status === "active" && (a.act_status !== "in_force" || a.repealed_article)) return false;
+        if (status === "repealed" && a.act_status !== "repealed" && !a.repealed_article) return false;
         const hay = `${a.title} ${a.act_title_ru} ${a.doc_id} ${a.article}`.toLowerCase();
         return words.every((w) => hay.includes(w));
       });
       const items = all.slice(offset, offset + limit).map(({ text, ...summary }) => summary);
       await sleep(scenario.searchDelayMs);
-      return send(res, 200, { items, offset, limit });
+      return send(res, 200, { items, offset, limit, ...(status ? {total: all.length, acts: new Set(all.map(a => a.act_id)).size} : {}) });
     }
     if (req.method === "GET" && route.startsWith("/articles/")) {
       if (route.endsWith("/references")) {

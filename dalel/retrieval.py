@@ -164,29 +164,43 @@ class LegalIndex:
         rows = self._query(f"SELECT {COLUMNS},text FROM articles WHERE doc_id=?", (doc_id,))
         return Article(**_summary(rows[0])) if rows else None
 
-    def catalog(self, query: str = "", *, offset: int = 0, limit: int = 20) -> list[ArticleSummary]:
-        if offset < 0 or limit < 0:
-            raise ValueError("Catalog offset and limit must be nonnegative")
+    def _catalog_filter(self, query, status):
+        conditions, params = [], []
+        if status == "active":
+            conditions.append("act_status='in_force' AND repealed_article=0")
+        elif status == "repealed":
+            conditions.append("(act_status='repealed' OR repealed_article=1)")
+        elif status != "all":
+            raise ValueError("Unknown catalogue status")
         raw = query.strip()
         if raw in self._id_to_num:
-            rows = self._query(
-                f"SELECT {COLUMNS} FROM articles WHERE doc_id=? LIMIT ? OFFSET ?", (raw, limit, offset)
-            )
+            conditions.append("doc_id=?")
+            params.append(raw)
         elif raw:
             expr = _fts(words(raw), all_terms=True)
             if not expr:
-                return []
-            rows = self._query(
-                f"""SELECT {COLUMNS} FROM articles WHERE num IN (
-                SELECT rowid FROM catalog WHERE catalog MATCH ?)
-                ORDER BY act_id, num LIMIT ? OFFSET ?""",
-                (expr, limit, offset),
-            )
-        else:
-            rows = self._query(
-                f"SELECT {COLUMNS} FROM articles ORDER BY act_id,num LIMIT ? OFFSET ?", (limit, offset)
-            )
+                conditions.append("0")
+            else:
+                conditions.append("num IN (SELECT rowid FROM catalog WHERE catalog MATCH ?)")
+                params.append(expr)
+        return (" WHERE " + " AND ".join(conditions) if conditions else ""), params
+
+    def _catalog_rows(self, where, params, offset, limit):
+        if offset < 0 or limit < 0:
+            raise ValueError("Catalog offset and limit must be nonnegative")
+        rows = self._query(f"SELECT {COLUMNS} FROM articles{where} ORDER BY act_id,num LIMIT ? OFFSET ?",
+                           (*params, limit, offset))
         return [ArticleSummary(**_summary(row)) for row in rows]
+
+    def catalog(self, query: str = "", *, offset: int = 0, limit: int = 20) -> list[ArticleSummary]:
+        where, params = self._catalog_filter(query, "all")
+        return self._catalog_rows(where, params, offset, limit)
+
+    def catalog_page(self, query: str, *, status: str, offset: int, limit: int):
+        where, params = self._catalog_filter(query, status)
+        rows = self._catalog_rows(where, params, offset, limit)
+        total, acts = self._query(f"SELECT count(*),count(DISTINCT act_id) FROM articles{where}", params)[0]
+        return rows, total, acts
 
     def _read_postings(self, channel, term):
         rows = self._query("SELECT payload FROM terms WHERE channel=? AND term=?", (channel, term))

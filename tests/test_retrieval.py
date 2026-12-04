@@ -74,6 +74,20 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(self.index.catalog("###"), [])
         self.assertEqual(self.index.catalog(offset=100), [])
 
+    def test_catalog_filters_count_all_rows_before_paging(self):
+        for query in ("", "жәрдемақы", "A000:4", "###"):
+            complete = self.index.catalog(query, limit=100)
+            for status in ("all", "active", "repealed"):
+                expected = [a for a in complete if status == "all"
+                            or status == "active" and a.act_status == "in_force" and not a.repealed_article
+                            or status == "repealed" and (a.act_status == "repealed" or a.repealed_article)]
+                for offset in (0, 1, 100):
+                    rows, total, acts = self.index.catalog_page(query, status=status, offset=offset, limit=1)
+                    self.assertEqual(rows, expected[offset:offset+1])
+                    self.assertEqual((total, acts), (len(expected), len({a.act_id for a in expected})))
+        with self.assertRaises(ValueError):
+            self.index.catalog_page("", status="unknown", offset=0, limit=1)
+
     def test_modes_ranges_and_repeated_text(self):
         for mode in ("B", "C"):
             result = self.index.search("ауылшаруашылық өндіріс", mode=mode)

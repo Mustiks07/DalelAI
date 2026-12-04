@@ -115,6 +115,12 @@ class WebApp:
                 q = qs.get("q", [""])[0]
                 if len(q) > 1800:
                     raise invalid()
+                if "status" in qs:
+                    status = qs["status"][0]
+                    if status not in {"all", "active", "repealed"}:
+                        raise invalid()
+                    rows, total, acts = service.require_index().catalog_page(q, status=status, offset=offset, limit=limit)
+                    return {"items": [asdict(r) for r in rows], "offset": offset, "limit": limit, "total": total, "acts": acts}
                 rows = service.require_index().catalog(q, offset=offset, limit=limit)
                 return {"items": [asdict(r) for r in rows], "offset": offset, "limit": limit}
             if path.startswith("/articles/"):
