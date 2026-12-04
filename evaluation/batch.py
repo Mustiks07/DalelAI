@@ -57,6 +57,7 @@ def build_config(args: argparse.Namespace, mode: str) -> dict:
         "mode": mode,
         "product_sha": git["sha"],
         "product_dirty_diff": git["diff_sha256"],
+        **({"package_manifest_sha256": git["manifest_sha256"]} if "manifest_sha256" in git else {}),
         "model": args.model,
         "model_digest": ollama.get("digest"),
         "index_sha256": digest_or_none(args.index),
@@ -84,6 +85,10 @@ def run_mode(args: argparse.Namespace, run_dir: Path, mode: str, manifest: dict)
     final = mode_dir / "predictions.jsonl"
     expected = [str(row["id"]) for row in load_jsonl(args.questions)]
     config = build_config(args, mode)
+    shared = {k: v for k, v in config.items() if k != "mode"}
+    if "shared_config" in manifest and shared != manifest["shared_config"]:
+        changed = sorted(k for k in set(shared) | set(manifest["shared_config"]) if shared.get(k) != manifest["shared_config"].get(k))
+        raise ConfigMismatch(f"Run configuration changed ({', '.join(changed)}); start a new run, not a resume")
     config_fp = fingerprint(config)
     entry = manifest["modes"].get(mode)
     if entry and entry["fingerprint"] != config_fp:
@@ -165,7 +170,7 @@ def run_mode(args: argparse.Namespace, run_dir: Path, mode: str, manifest: dict)
     return entry
 
 
-def run(args: argparse.Namespace) -> tuple[Path, dict]:
+def run(args: argparse.Namespace, *, new_run_dir: Path | None = None) -> tuple[Path, dict]:
     if args.resume:
         run_dir = Path(args.resume)
         manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -177,11 +182,15 @@ def run(args: argparse.Namespace) -> tuple[Path, dict]:
             raise ValueError("questions file is not id+question only: " + "; ".join(problems[:5]))
         first = build_config(args, "A")
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        run_dir = Path(args.out_root) / f"{stamp}-{fingerprint({**first, 'mode': None})[:12]}"
-        run_dir.mkdir(parents=True, exist_ok=False)
+        run_dir = new_run_dir or Path(args.out_root) / f"{stamp}-{fingerprint({**first, 'mode': None})[:12]}"
+        if new_run_dir is None:
+            run_dir.mkdir(parents=True, exist_ok=False)
+        elif (run_dir / "manifest.json").exists() or any(run_dir.glob("mode-*")):
+            raise ValueError(f"Existing results in {run_dir}; use resume or choose a new directory")
         manifest = {
             "kind": "generation-batch",
             "created": now(),
+            "shared_config": {k: v for k, v in first.items() if k != "mode"},
             "arguments": {"product_root": str(args.product_root), "questions": str(args.questions),
                           "index": str(args.index) if args.index else None,
                           "corpus": str(args.corpus) if args.corpus else None,

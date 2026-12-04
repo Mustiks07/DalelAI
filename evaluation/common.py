@@ -6,13 +6,14 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.request
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
 # Environment variables that describe a run. Secrets never appear here.
@@ -128,8 +129,49 @@ def git(root: Path, *args: str) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def bundle_state(root: Path) -> dict:
+    version, manifest = root / "VERSION.txt", root / "SHA256SUMS.txt"
+    if not version.is_file() or not manifest.is_file():
+        raise ValueError("Incomplete Windows release: VERSION.txt and SHA256SUMS.txt are both required")
+    expected = {}
+    for line in manifest.read_text(encoding="utf-8-sig").splitlines():
+        match = re.fullmatch(r"([a-f0-9]{64})  (.+)", line)
+        if not match:
+            raise ValueError("Invalid SHA256SUMS.txt entry")
+        checksum, name = match.groups()
+        path = PurePosixPath(name)
+        if path.is_absolute() or ".." in path.parts or path.as_posix() != name or ":" in name or "\\" in name or name in expected:
+            raise ValueError(f"Invalid release manifest path: {name}")
+        expected[name] = checksum
+    if expected.get("VERSION.txt") != sha256_file(version):
+        raise ValueError("VERSION.txt does not match the Windows release manifest")
+    commits = re.findall(r"^git ([a-f0-9]{40}|[a-f0-9]{64})$", version.read_text(encoding="utf-8-sig"), re.M)
+    if len(commits) != 1 or "run.py" not in expected:
+        raise ValueError("Missing release commit or run.py checksum")
+    sources = {name for name in expected if name.endswith(".py")}
+    # Also detect added modules that can shadow imports. Generated results are outside product code.
+    for here, dirs, files in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in {".git", ".local", ".venv", "__pycache__", "node_modules", "runs"}]
+        sources.update((Path(here) / name).relative_to(root).as_posix() for name in files if name.endswith(".py"))
+    changes = {}
+    for name in sorted(sources):
+        local = root / name
+        actual = sha256_file(local) if local.is_file() else None
+        if actual != expected.get(name):
+            changes[name] = actual
+    return {"sha": commits[0], "branch": None, "source": "windows-bundle",
+            "manifest_sha256": sha256_file(manifest), "dirty": bool(changes), "dirty_files": list(changes),
+            "diff_sha256": fingerprint(changes) if changes else None}
+
+
 def git_state(root: Path) -> dict:
     """Commit, dirtiness and a digest of uncommitted changes of a checkout."""
+    root = root.resolve()
+    if (root / "VERSION.txt").exists() or (root / "SHA256SUMS.txt").exists():
+        return bundle_state(root)
+    # A caller may unpack or copy a product into someone else's Git checkout.
+    if not (root / ".git").exists():
+        return {"sha": None, "branch": None, "dirty": False, "dirty_files": [], "diff_sha256": None}
     sha = git(root, "rev-parse", "HEAD")
     status = git(root, "status", "--porcelain", "--untracked-files=normal")
     diff = git(root, "diff", "HEAD") if status else ""
