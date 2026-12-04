@@ -6,6 +6,7 @@ from dataclasses import replace
 
 from .answer_grounding import CONDITION, facets
 from .contracts import Claim
+from .recipient_scope import MISSING_RECIPIENT, dependent_holder, personal_objects
 from .search_refinement import _stem
 from .search_storage import words
 
@@ -80,13 +81,23 @@ def constrain_scope(claims, sections, sources, missing):
     """A model's question label is not proof. Never consult candidates omitted from the prompt."""
     subjects = [concepts(s) for s in sections]
     distinct = [s - set().union(*(o for j, o in enumerate(subjects) if i != j)) for i, s in enumerate(subjects)]
-    kept, rejected = [], {}
+    question = " ".join(sections)
+    owners = [personal_objects(s, question) for s in sections]
+    kept, rejected, recipient_gaps = [], {}, set()
     for claim in claims:
         if claim.status not in {"supported", "conditional"} or not claim.evidence:
             kept.append(claim)
             continue
         pos = claim.section - 1
         unit = claim.evidence[0]
+        if claim.status == "supported":
+            affected = [i for i, owner in enumerate(owners) if owner and (i == pos or dependent_holder(owner, claim.text))
+                        and all(dependent_holder(owner, e.quote) for e in claim.evidence)]
+            if len(affected) == 1:
+                target = affected[0]
+                rejected.setdefault(target, sections[target])
+                recipient_gaps.add(target)
+                continue
         assertion, label = concepts(claim.text), concepts(claim.part)
         consequence = concepts(_CONDITIONAL_END.sub("", CONDITION.sub("", claim.text)))
         basis = set().union(*(concepts(e.quote) for e in claim.evidence))
@@ -121,5 +132,6 @@ def constrain_scope(claims, sections, sources, missing):
         name = rejected.get(pos, original)
         if not survivors or (pos in rejected and len(facets(original)) > 1
                              and all(c.part != name for c in survivors)):
-            kept.append(Claim(name, missing, "missing", [], section=pos + 1))
+            reason = MISSING_RECIPIENT if pos in recipient_gaps else missing
+            kept.append(Claim(name, reason, "missing", [], section=pos + 1))
     return kept
