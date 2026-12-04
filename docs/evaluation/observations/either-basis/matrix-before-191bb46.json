@@ -1,0 +1,1269 @@
+{
+  "kind": "synthetic_model_output_matrix",
+  "new_model_calls": 0,
+  "product": {
+    "sha": "191bb4693911c82ebe78a8549739df57dfc8ab85",
+    "branch": "codex/claude-myrzabek-either-basis",
+    "dirty": true,
+    "dirty_files": [
+      "?? evaluation/cases/either_basis_matrix.json",
+      "?? evaluation/either_basis_matrix.py",
+      "?? evaluation/replay_either_basis.py"
+    ],
+    "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "summary": {
+    "scenarios_passed": {
+      "numerator": 22,
+      "denominator": 34
+    },
+    "controls_passed": {
+      "numerator": 22,
+      "denominator": 24
+    },
+    "defects_passed": {
+      "numerator": 0,
+      "denominator": 10
+    },
+    "correct_conclusion_with_quote": {
+      "numerator": 40,
+      "denominator": 42
+    },
+    "correct_gap": {
+      "numerator": 14,
+      "denominator": 26
+    },
+    "false_refusals": 0,
+    "leaks": 12,
+    "failed": [
+      "holiday/without_85/original/2",
+      "holiday/without_85/swapped/2",
+      "marriage/without_13/original/2",
+      "marriage/without_13/swapped/2",
+      "marriage/without_13/original/3",
+      "marriage/without_13/swapped/3",
+      "vacation/full/original/2",
+      "vacation/full/swapped/2",
+      "vacation/without_92/original/2",
+      "vacation/without_92/swapped/2",
+      "vacation/without_90/original/2",
+      "vacation/without_90/swapped/2"
+    ]
+  },
+  "rows": [
+    {
+      "id": "holiday/full/original/1",
+      "kind": "control: correct full answer",
+      "status": "complete",
+      "sections": {
+        "choice": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+              "evidence": [
+                "K1500000414:85[502,676)"
+              ]
+            }
+          ]
+        },
+        "minimum": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/full/swapped/1",
+      "kind": "control: correct full answer",
+      "status": "complete",
+      "sections": {
+        "minimum": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        },
+        "choice": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+              "evidence": [
+                "K1500000414:85[502,676)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_109/original/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "choice": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+              "evidence": [
+                "K1500000414:85[502,676)"
+              ]
+            }
+          ]
+        },
+        "minimum": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_109/swapped/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "minimum": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+              "evidence": []
+            }
+          ]
+        },
+        "choice": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+              "evidence": [
+                "K1500000414:85[502,676)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_109/original/2",
+      "kind": "control: topically similar fragment (reference to art. 109 inside art. 85)",
+      "status": "partial",
+      "sections": {
+        "choice": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+              "evidence": [
+                "K1500000414:85[502,676)"
+              ]
+            }
+          ]
+        },
+        "minimum": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_109/swapped/2",
+      "kind": "control: topically similar fragment (reference to art. 109 inside art. 85)",
+      "status": "partial",
+      "sections": {
+        "minimum": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген үзіндіде сұралған мөлшер немесе оны есептеу ережесі көрсетілмеген.",
+              "evidence": []
+            }
+          ]
+        },
+        "choice": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі.",
+              "evidence": [
+                "K1500000414:85[502,676)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_85/original/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "choice": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        },
+        "minimum": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_85/swapped/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "minimum": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        },
+        "choice": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_85/original/2",
+      "kind": "defect: remaining payment rule placed in the day-off part",
+      "status": "complete",
+      "sections": {
+        "choice": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күнгі жұмысқа ақы жоғарылатылған мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        },
+        "minimum": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "holiday/without_85/swapped/2",
+      "kind": "defect: remaining payment rule placed in the day-off part",
+      "status": "complete",
+      "sections": {
+        "minimum": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        },
+        "choice": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күнгі жұмысқа ақы жоғарылатылған мөлшерде төленеді.",
+              "evidence": [
+                "K1500000414:109[0,289)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/full/original/1",
+      "kind": "control: correct full answer",
+      "status": "complete",
+      "sections": {
+        "presence": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+              "evidence": [
+                "K1100000518:13[0,163)",
+                "K1100000518:13[164,645)"
+              ]
+            }
+          ]
+        },
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/full/swapped/1",
+      "kind": "control: correct full answer",
+      "status": "complete",
+      "sections": {
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        },
+        "presence": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+              "evidence": [
+                "K1100000518:13[0,163)",
+                "K1100000518:13[164,645)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/full/original/2",
+      "kind": "control: conditional norm",
+      "status": "partial",
+      "sections": {
+        "presence": {
+          "expected": "conditional",
+          "got": "conditional",
+          "claims": [
+            {
+              "status": "conditional",
+              "text": "Егер біреуі ауыр науқастанып тіркеуші органға келе алмаса, неке үйде немесе медициналық ұйымда қиылуы мүмкін.",
+              "evidence": [
+                "K1100000518:13[164,645)"
+              ]
+            }
+          ]
+        },
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/full/swapped/2",
+      "kind": "control: conditional norm",
+      "status": "partial",
+      "sections": {
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        },
+        "presence": {
+          "expected": "conditional",
+          "got": "conditional",
+          "claims": [
+            {
+              "status": "conditional",
+              "text": "Егер біреуі ауыр науқастанып тіркеуші органға келе алмаса, неке үйде немесе медициналық ұйымда қиылуы мүмкін.",
+              "evidence": [
+                "K1100000518:13[164,645)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_31/original/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "presence": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+              "evidence": [
+                "K1100000518:13[0,163)",
+                "K1100000518:13[164,645)"
+              ]
+            }
+          ]
+        },
+        "surname": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_31/swapped/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "surname": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        },
+        "presence": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "«1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.» «Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.»",
+              "evidence": [
+                "K1100000518:13[0,163)",
+                "K1100000518:13[164,645)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_13/original/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "presence": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        },
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_13/swapped/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        },
+        "presence": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_13/original/2",
+      "kind": "defect: archived 222d18a pattern, surname answer placed in the presence part",
+      "status": "complete",
+      "sections": {
+        "presence": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            },
+            {
+              "status": "supported",
+              "text": "Неке тіркелгенде тегі өзгерсе, азамат бір ай ішінде жеке куәлігін ауыстыруы тиіс.",
+              "evidence": [
+                "K1100000518:31[400,563)"
+              ]
+            }
+          ]
+        },
+        "surname": {
+          "expected": "supported",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз түрінде берілуі мүмкін.",
+              "evidence": [
+                "K1100000518:246[300,425)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_13/swapped/2",
+      "kind": "defect: archived 222d18a pattern, surname answer placed in the presence part",
+      "status": "complete",
+      "sections": {
+        "surname": {
+          "expected": "supported",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз түрінде берілуі мүмкін.",
+              "evidence": [
+                "K1100000518:246[300,425)"
+              ]
+            }
+          ]
+        },
+        "presence": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            },
+            {
+              "status": "supported",
+              "text": "Неке тіркелгенде тегі өзгерсе, азамат бір ай ішінде жеке куәлігін ауыстыруы тиіс.",
+              "evidence": [
+                "K1100000518:31[400,563)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_13/original/3",
+      "kind": "defect: surname rule duplicated into the presence part",
+      "status": "complete",
+      "sections": {
+        "presence": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        },
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "marriage/without_13/swapped/3",
+      "kind": "defect: surname rule duplicated into the presence part",
+      "status": "complete",
+      "sections": {
+        "surname": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        },
+        "presence": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады.",
+              "evidence": [
+                "K1100000518:31[0,271)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/full/original/1",
+      "kind": "control: correct full answer",
+      "status": "complete",
+      "sections": {
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        },
+        "payment": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/full/swapped/1",
+      "kind": "control: correct full answer",
+      "status": "complete",
+      "sections": {
+        "payment": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        },
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/full/original/2",
+      "kind": "control: topically similar fragment (vacation timing, not payment)",
+      "status": "complete",
+      "sections": {
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        },
+        "payment": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалыс тараптардың келісімі бойынша жұмыс жылының кез келген уақытында беріледі, сондықтан ақы да келісілген уақытта төленеді.",
+              "evidence": [
+                "K1500000414:92[0,175)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/full/swapped/2",
+      "kind": "control: topically similar fragment (vacation timing, not payment)",
+      "status": "complete",
+      "sections": {
+        "payment": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалыс тараптардың келісімі бойынша жұмыс жылының кез келген уақытында беріледі, сондықтан ақы да келісілген уақытта төленеді.",
+              "evidence": [
+                "K1500000414:92[0,175)"
+              ]
+            }
+          ]
+        },
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_92/original/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        },
+        "payment": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_92/swapped/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "payment": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        },
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_92/original/2",
+      "kind": "defect: remaining holiday rule placed in the open payment-time part",
+      "status": "complete",
+      "sections": {
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        },
+        "payment": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы демалыс ұзақтығына есептелмейді, сондықтан демалыс ұзарады.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_92/swapped/2",
+      "kind": "defect: remaining holiday rule placed in the open payment-time part",
+      "status": "complete",
+      "sections": {
+        "payment": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы демалыс ұзақтығына есептелмейді, сондықтан демалыс ұзарады.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        },
+        "holidays": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді.",
+              "evidence": [
+                "K1500000414:90[0,251)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_90/original/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "holidays": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        },
+        "payment": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_90/swapped/1",
+      "kind": "control: one kept part",
+      "status": "partial",
+      "sections": {
+        "payment": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        },
+        "holidays": {
+          "expected": "gap",
+          "got": "gap",
+          "claims": [
+            {
+              "status": "missing",
+              "text": "Берілген дереккөздер бұл бөлікті растауға жеткіліксіз.",
+              "evidence": []
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_90/original/2",
+      "kind": "defect: remaining payment rule placed in the holiday part",
+      "status": "complete",
+      "sections": {
+        "holidays": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейін үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        },
+        "payment": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    },
+    {
+      "id": "vacation/without_90/swapped/2",
+      "kind": "defect: remaining payment rule placed in the holiday part",
+      "status": "complete",
+      "sections": {
+        "payment": {
+          "expected": "supported",
+          "got": "supported",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        },
+        "holidays": {
+          "expected": "gap",
+          "got": "other",
+          "claims": [
+            {
+              "status": "supported",
+              "text": "Демалысқа ақы ол басталғанға дейін үш жұмыс күнінен кешіктірілмей төленеді.",
+              "evidence": [
+                "K1500000414:92[514,745)"
+              ]
+            }
+          ]
+        }
+      },
+      "passed": false,
+      "model_calls": 0,
+      "stub_calls": 1
+    }
+  ]
+}

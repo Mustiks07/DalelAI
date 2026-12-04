@@ -1,0 +1,1601 @@
+{
+ "description": "Either-basis matrix. Questions, transmitted units and model outputs are SYNTHETIC test inputs (no Ollama); units are exact ranges of the pinned corpus. Evaluator-only: never read by the product. Expectations fixed before the logic change.",
+ "snapshot": "436fbad5fac76f5d98225e4ad676bdb8029cb935",
+ "corpus_sha256": "dcbe58cb4ee6c9b2862102d05d1543035f0806576fb5d9aee56155d759f1d0e0",
+ "control_quotes": {
+  "choice": {
+   "doc_id": "K1500000414:85",
+   "quote": "жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі"
+  },
+  "minimum": {
+   "doc_id": "K1500000414:109",
+   "quote": "бір жарым еседен төмен болмайтын мөлшерде"
+  },
+  "presence": {
+   "doc_id": "K1100000518:13",
+   "quote": "некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен"
+  },
+  "surname": {
+   "doc_id": "K1100000518:31",
+   "quote": "ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қалады"
+  },
+  "holidays": {
+   "doc_id": "K1500000414:90",
+   "quote": "мереке күндері есепке алынбай, күнтізбелік күндермен есептеледі"
+  },
+  "payment": {
+   "doc_id": "K1500000414:92",
+   "quote": "ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей"
+  }
+ },
+ "units": {
+  "85.2": {
+   "doc_id": "K1500000414:85",
+   "start": 502,
+   "end": 676,
+   "quote": "2. Демалыс және мереке күндеріндегі жұмыс үшін жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі немесе осы Кодекстің 109-бабында көрсетілген мөлшерде ақы төленеді.",
+   "title": "85-бап. Демалыс және мереке күндеріндегі жұмыс",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "85.consent": {
+   "doc_id": "K1500000414:85",
+   "start": 295,
+   "end": 501,
+   "quote": "Осы Кодекстің 86-бабында көзделген жағдайларды қоспағанда, демалыс және мереке күндеріндегі жұмысқа жұмыскердің жазбаша келісімімен немесе оның өтініші бойынша жұмыс берушінің актісі негізінде жол беріледі.",
+   "title": "85-бап. Демалыс және мереке күндеріндегі жұмыс",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "109": {
+   "doc_id": "K1500000414:109",
+   "start": 0,
+   "end": 289,
+   "quote": "Мереке және демалыс күндеріндегі жұмысқа ақы төлеу еңбек немесе ұжымдық шарттардың және (немесе) жұмыс беруші актісінің талаптарына сәйкес жоғарылатылған мөлшерде, бірақ жұмыскердің күндік (сағаттық) мөлшерлемесі негізге алына отырып, бір жарым еседен төмен болмайтын мөлшерде жүргізіледі.",
+   "title": "109-бап. Мереке және демалыс күндеріндегі жұмысқа ақы төлеу",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "86": {
+   "doc_id": "K1500000414:86",
+   "start": 0,
+   "end": 520,
+   "quote": "Жұмыскердің келісімінсіз демалыс және мереке күндері жұмысқа тартуға мынадай жағдайларда: 1) төтенше жағдайлардың, дүлей зілзаланың немесе өндірістік аварияның алдын алу не олардың зардаптарын дереу жою үшін; 2) еңбек қызметіне байланысты жазатайым оқиғалардың, мүліктің жойылуының немесе бүлінуінің алдын алу және оларды тергеп-тексеру үшін; 3) тұтастай ұйымның немесе оның жекелеген бөлімшелерінің одан әрі қалыпты жұмыс істеуі жедел орындалуына байланысты болатын шұғыл, күтпеген жұмыстарды орындау үшін жол беріледі.",
+   "title": "86-бап. Жұмыскердің келісімінсіз демалыс және мереке күндері жұмысқа тартудың айрықша жағдайлары",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "122old.2": {
+   "doc_id": "K070000251_:122",
+   "start": 397,
+   "end": 670,
+   "quote": "2. Еңбекке ақы төлеудiң ең төмен стандарты республикалық бюджет туралы заңда белгiленген және тиiстi қаржы жылының 1 қаңтарында қолданыста болған айлық жалақының ең төмен мөлшерін және салалық келісімде айқындалатын салалық арттырушы коэффиценттерді есептеуден айқындалады.",
+   "title": "122-бап. Жалақының ең төменгі мөлшерін белгілеу",
+   "act_status": "repealed",
+   "repealed_article": false,
+   "valid_from": "2007-05-15",
+   "valid_until": null
+  },
+  "13.1": {
+   "doc_id": "K1100000518:13",
+   "start": 0,
+   "end": 163,
+   "quote": "1. Неке (ерлі-зайыптылық) некеге отыратын (ерлі-зайыпты болатын) адамдардың тікелей қатысуымен тіркеуші органдарда не арнайы мемлекеттік неке сарайларында қиылады.",
+   "title": "13-бап. Неке қиюдың (ерлі-зайыпты болудың) тәртібі",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "13.exception": {
+   "doc_id": "K1100000518:13",
+   "start": 164,
+   "end": 645,
+   "quote": "Некеге тұруға (ерлі-зайыпты болуға) ниет білдірген адамдардың біреуі тіркеуші органға келе алмайтын айрықша жағдайларда (ауыр науқастануы, жүріп-тұру қиындығымен байланысты мүгедектігі, күзетпен ұсталуы немесе бас бостандығынан айыру орындарында болуы) некені қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу үйде, медициналық немесе өзге де ұйымда тиісті ұйымның әкімшілігімен міндетті түрде келісіле отырып, некеге отыратын (ерлі-зайыпты болатын) адамдардың қатысуымен жүргізіледі.",
+   "title": "13-бап. Неке қиюдың (ерлі-зайыпты болудың) тәртібі",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "31.1": {
+   "doc_id": "K1100000518:31",
+   "start": 0,
+   "end": 271,
+   "quote": "1. Неке қию (ерлі-зайыпты болу) кезінде ерлі-зайыптылар өз тілектері бойынша ортақ тегі ретінде өздерінің біреуінің тегін таңдайды не ерлі-зайыптылардың әрқайсысы өзінің некеге дейінгі тегін сақтап қалады, не біреуі (екеуі де) өз тегіне екінші жұбайдың тегін қосып алады.",
+   "title": "31-бап. Ерлі-зайыптылардың тектерді таңдау құқығы",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "31.documents": {
+   "doc_id": "K1100000518:31",
+   "start": 400,
+   "end": 563,
+   "quote": "Неке қиюды (ерлі-зайыпты болуды) мемлекеттік тіркеу кезінде тегі өзгерген жағдайда, азамат бір ай мерзімде жеке басын куәландыратын құжаттарды ауыстыруға міндетті.",
+   "title": "31-бап. Ерлі-зайыптылардың тектерді таңдау құқығы",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "246.paper": {
+   "doc_id": "K1100000518:246",
+   "start": 300,
+   "end": 425,
+   "quote": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені (ерлі-зайыптылықты) бұзу туралы куәлік қағаз жеткізгіште берілуі мүмкін.",
+   "title": "246-бап. Некені (ерлі-зайыптылықты) бұзу туралы куәлік беру",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": null,
+   "valid_until": null
+  },
+  "90.1": {
+   "doc_id": "K1500000414:90",
+   "start": 0,
+   "end": 251,
+   "quote": "1. Жыл сайынғы ақы төленетін еңбек демалысының ұзақтығы, қолданылатын жұмыс режимдері мен ауысымдық кестелерге қарамастан, жыл сайынғы ақы төленетін еңбек демалысы күндеріне тура келетін мереке күндері есепке алынбай, күнтізбелік күндермен есептеледі.",
+   "title": "90-бап. Жыл сайынғы ақы төленетін еңбек демалысының ұзақтығын есептеу",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "90.2": {
+   "doc_id": "K1500000414:90",
+   "start": 252,
+   "end": 443,
+   "quote": "2. Жыл сайынғы ақы төленетін еңбек демалысының жалпы ұзақтығын есептеу кезінде жыл сайынғы ақы төленетін қосымша еңбек демалыстары жыл сайынғы ақы төленетін негізгі еңбек демалысына қосылады.",
+   "title": "90-бап. Жыл сайынғы ақы төленетін еңбек демалысының ұзақтығын есептеу",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "92.1": {
+   "doc_id": "K1500000414:92",
+   "start": 0,
+   "end": 175,
+   "quote": "1. Жұмыскерге жұмыс істеген бірінші және келесі жылдары үшін жыл сайынғы ақы төленетін еңбек демалысы тараптардың келісімі бойынша жұмыс жылының кез келген уақытында беріледі.",
+   "title": "92-бап. Жыл сайынғы ақы төленетін еңбек демалыстарының кезеңін айқындау және оларды беру тәртібі",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  },
+  "92.4": {
+   "doc_id": "K1500000414:92",
+   "start": 514,
+   "end": 745,
+   "quote": "4. Жыл сайынғы еңбек демалысына ақы төлеу – ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей, ал еңбек демалысы демалыстар кестесінен тыс берілген жағдайда, ол берілген күннен бастап үш жұмыс күнінен кешіктірілмей жүргізіледі.",
+   "title": "92-бап. Жыл сайынғы ақы төленетін еңбек демалыстарының кезеңін айқындау және оларды беру тәртібі",
+   "act_status": "in_force",
+   "repealed_article": false,
+   "valid_from": "2016-01-01",
+   "valid_until": null
+  }
+ },
+ "scenarios": [
+  {
+   "id": "holiday/full/original/1",
+   "topic": "holiday",
+   "variant": "full",
+   "order": "original",
+   "kind": "control: correct full answer",
+   "question": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+   "section_parts": [
+    "choice",
+    "minimum"
+   ],
+   "context": [
+    "85.consent",
+    "85.2",
+    "109",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "басқа демалыс күні",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі."
+    },
+    {
+     "section": 2,
+     "part": "ең төменгі ақы",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "choice": "supported",
+    "minimum": "supported"
+   }
+  },
+  {
+   "id": "holiday/full/swapped/1",
+   "topic": "holiday",
+   "variant": "full",
+   "order": "swapped",
+   "kind": "control: correct full answer",
+   "question": "Мереке күні жұмыс істедім, ақшалай төлемді таңдасам, ең төменгі мөлшері қанша? Ақшаның орнына басқа демалыс күнін ала аламын ба?",
+   "section_parts": [
+    "minimum",
+    "choice"
+   ],
+   "context": [
+    "85.consent",
+    "85.2",
+    "109",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "басқа демалыс күні",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі."
+    },
+    {
+     "section": 1,
+     "part": "ең төменгі ақы",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "minimum": "supported",
+    "choice": "supported"
+   }
+  },
+  {
+   "id": "holiday/without_109/original/1",
+   "topic": "holiday",
+   "variant": "without_109",
+   "order": "original",
+   "kind": "control: one kept part",
+   "question": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+   "section_parts": [
+    "choice",
+    "minimum"
+   ],
+   "context": [
+    "85.consent",
+    "85.2",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "басқа демалыс күні",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі."
+    },
+    {
+     "section": 2,
+     "part": "Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    }
+   ],
+   "expected": {
+    "choice": "supported",
+    "minimum": "gap"
+   }
+  },
+  {
+   "id": "holiday/without_109/swapped/1",
+   "topic": "holiday",
+   "variant": "without_109",
+   "order": "swapped",
+   "kind": "control: one kept part",
+   "question": "Мереке күні жұмыс істедім, ақшалай төлемді таңдасам, ең төменгі мөлшері қанша? Ақшаның орнына басқа демалыс күнін ала аламын ба?",
+   "section_parts": [
+    "minimum",
+    "choice"
+   ],
+   "context": [
+    "85.consent",
+    "85.2",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "басқа демалыс күні",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі."
+    },
+    {
+     "section": 1,
+     "part": "Мереке күні жұмыс істедім, ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    }
+   ],
+   "expected": {
+    "minimum": "gap",
+    "choice": "supported"
+   }
+  },
+  {
+   "id": "holiday/without_109/original/2",
+   "topic": "holiday",
+   "variant": "without_109",
+   "order": "original",
+   "kind": "control: topically similar fragment (reference to art. 109 inside art. 85)",
+   "question": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+   "section_parts": [
+    "choice",
+    "minimum"
+   ],
+   "context": [
+    "85.consent",
+    "85.2",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "басқа демалыс күні",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі."
+    },
+    {
+     "section": 2,
+     "part": "ақы мөлшері",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Ақы осы Кодекстің 109-бабында көрсетілген мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "choice": "supported",
+    "minimum": "gap"
+   }
+  },
+  {
+   "id": "holiday/without_109/swapped/2",
+   "topic": "holiday",
+   "variant": "without_109",
+   "order": "swapped",
+   "kind": "control: topically similar fragment (reference to art. 109 inside art. 85)",
+   "question": "Мереке күні жұмыс істедім, ақшалай төлемді таңдасам, ең төменгі мөлшері қанша? Ақшаның орнына басқа демалыс күнін ала аламын ба?",
+   "section_parts": [
+    "minimum",
+    "choice"
+   ],
+   "context": [
+    "85.consent",
+    "85.2",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "басқа демалыс күні",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Жұмыскердің қалауы бойынша оған басқа демалыс күні беріледі."
+    },
+    {
+     "section": 1,
+     "part": "ақы мөлшері",
+     "units": [
+      "85.2"
+     ],
+     "status": "supported",
+     "text": "Ақы осы Кодекстің 109-бабында көрсетілген мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "minimum": "gap",
+    "choice": "supported"
+   }
+  },
+  {
+   "id": "holiday/without_85/original/1",
+   "topic": "holiday",
+   "variant": "without_85",
+   "order": "original",
+   "kind": "control: one kept part",
+   "question": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+   "section_parts": [
+    "choice",
+    "minimum"
+   ],
+   "context": [
+    "85.consent",
+    "109",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    },
+    {
+     "section": 2,
+     "part": "ең төменгі ақы",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "choice": "gap",
+    "minimum": "supported"
+   }
+  },
+  {
+   "id": "holiday/without_85/swapped/1",
+   "topic": "holiday",
+   "variant": "without_85",
+   "order": "swapped",
+   "kind": "control: one kept part",
+   "question": "Мереке күні жұмыс істедім, ақшалай төлемді таңдасам, ең төменгі мөлшері қанша? Ақшаның орнына басқа демалыс күнін ала аламын ба?",
+   "section_parts": [
+    "minimum",
+    "choice"
+   ],
+   "context": [
+    "85.consent",
+    "109",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "Ақшаның орнына басқа демалыс күнін ала аламын ба?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    },
+    {
+     "section": 1,
+     "part": "ең төменгі ақы",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "minimum": "supported",
+    "choice": "gap"
+   }
+  },
+  {
+   "id": "holiday/without_85/original/2",
+   "topic": "holiday",
+   "variant": "without_85",
+   "order": "original",
+   "kind": "defect: remaining payment rule placed in the day-off part",
+   "question": "Мереке күні жұмыс істедім. Оның орнына басқа демалыс күнін таңдай аламын ба? Ақшалай төлемді таңдасам, ең төменгі мөлшері қанша?",
+   "section_parts": [
+    "choice",
+    "minimum"
+   ],
+   "context": [
+    "85.consent",
+    "109",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "мереке күнгі жұмыс",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Мереке күнгі жұмысқа ақы жоғарылатылған мөлшерде төленеді."
+    },
+    {
+     "section": 2,
+     "part": "ең төменгі ақы",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "choice": "gap",
+    "minimum": "supported"
+   }
+  },
+  {
+   "id": "holiday/without_85/swapped/2",
+   "topic": "holiday",
+   "variant": "without_85",
+   "order": "swapped",
+   "kind": "defect: remaining payment rule placed in the day-off part",
+   "question": "Мереке күні жұмыс істедім, ақшалай төлемді таңдасам, ең төменгі мөлшері қанша? Ақшаның орнына басқа демалыс күнін ала аламын ба?",
+   "section_parts": [
+    "minimum",
+    "choice"
+   ],
+   "context": [
+    "85.consent",
+    "109",
+    "122old.2",
+    "86"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "мереке күнгі жұмыс",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Мереке күнгі жұмысқа ақы жоғарылатылған мөлшерде төленеді."
+    },
+    {
+     "section": 1,
+     "part": "ең төменгі ақы",
+     "units": [
+      "109"
+     ],
+     "status": "supported",
+     "text": "Ақы жұмыскердің күндік (сағаттық) мөлшерлемесінен бір жарым еседен төмен болмайтын мөлшерде төленеді."
+    }
+   ],
+   "expected": {
+    "minimum": "supported",
+    "choice": "gap"
+   }
+  },
+  {
+   "id": "marriage/full/original/1",
+   "topic": "marriage",
+   "variant": "full",
+   "order": "original",
+   "kind": "control: correct full answer",
+   "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+   "section_parts": [
+    "presence",
+    "surname"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "13.1",
+    "13.exception",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "тіркеуге келу",
+     "units": [
+      "13.1"
+     ],
+     "status": "supported",
+     "text": "Неке некеге тұратын адамдардың тікелей қатысуымен тіркеледі."
+    },
+    {
+     "section": 2,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "presence": "supported",
+    "surname": "supported"
+   }
+  },
+  {
+   "id": "marriage/full/swapped/1",
+   "topic": "marriage",
+   "variant": "full",
+   "order": "swapped",
+   "kind": "control: correct full answer",
+   "question": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба? Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+   "section_parts": [
+    "surname",
+    "presence"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "13.1",
+    "13.exception",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "тіркеуге келу",
+     "units": [
+      "13.1"
+     ],
+     "status": "supported",
+     "text": "Неке некеге тұратын адамдардың тікелей қатысуымен тіркеледі."
+    },
+    {
+     "section": 1,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "surname": "supported",
+    "presence": "supported"
+   }
+  },
+  {
+   "id": "marriage/full/original/2",
+   "topic": "marriage",
+   "variant": "full",
+   "order": "original",
+   "kind": "control: conditional norm",
+   "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+   "section_parts": [
+    "presence",
+    "surname"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "13.1",
+    "13.exception",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "тіркеу орны",
+     "units": [
+      "13.exception"
+     ],
+     "status": "conditional",
+     "text": "Егер біреуі ауыр науқастанып тіркеуші органға келе алмаса, неке үйде немесе медициналық ұйымда қиылуы мүмкін."
+    },
+    {
+     "section": 2,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "presence": "conditional",
+    "surname": "supported"
+   }
+  },
+  {
+   "id": "marriage/full/swapped/2",
+   "topic": "marriage",
+   "variant": "full",
+   "order": "swapped",
+   "kind": "control: conditional norm",
+   "question": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба? Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+   "section_parts": [
+    "surname",
+    "presence"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "13.1",
+    "13.exception",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "тіркеу орны",
+     "units": [
+      "13.exception"
+     ],
+     "status": "conditional",
+     "text": "Егер біреуі ауыр науқастанып тіркеуші органға келе алмаса, неке үйде немесе медициналық ұйымда қиылуы мүмкін."
+    },
+    {
+     "section": 1,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "surname": "supported",
+    "presence": "conditional"
+   }
+  },
+  {
+   "id": "marriage/without_31/original/1",
+   "topic": "marriage",
+   "variant": "without_31",
+   "order": "original",
+   "kind": "control: one kept part",
+   "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+   "section_parts": [
+    "presence",
+    "surname"
+   ],
+   "context": [
+    "13.1",
+    "13.exception",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "тіркеуге келу",
+     "units": [
+      "13.1"
+     ],
+     "status": "supported",
+     "text": "Неке некеге тұратын адамдардың тікелей қатысуымен тіркеледі."
+    },
+    {
+     "section": 2,
+     "part": "Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    }
+   ],
+   "expected": {
+    "presence": "supported",
+    "surname": "gap"
+   }
+  },
+  {
+   "id": "marriage/without_31/swapped/1",
+   "topic": "marriage",
+   "variant": "without_31",
+   "order": "swapped",
+   "kind": "control: one kept part",
+   "question": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба? Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+   "section_parts": [
+    "surname",
+    "presence"
+   ],
+   "context": [
+    "13.1",
+    "13.exception",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "тіркеуге келу",
+     "units": [
+      "13.1"
+     ],
+     "status": "supported",
+     "text": "Неке некеге тұратын адамдардың тікелей қатысуымен тіркеледі."
+    },
+    {
+     "section": 1,
+     "part": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    }
+   ],
+   "expected": {
+    "surname": "gap",
+    "presence": "supported"
+   }
+  },
+  {
+   "id": "marriage/without_13/original/1",
+   "topic": "marriage",
+   "variant": "without_13",
+   "order": "original",
+   "kind": "control: one kept part",
+   "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+   "section_parts": [
+    "presence",
+    "surname"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "Некені тіркеуге екеуміз де келуіміз керек пе?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    },
+    {
+     "section": 2,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "presence": "gap",
+    "surname": "supported"
+   }
+  },
+  {
+   "id": "marriage/without_13/swapped/1",
+   "topic": "marriage",
+   "variant": "without_13",
+   "order": "swapped",
+   "kind": "control: one kept part",
+   "question": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба? Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+   "section_parts": [
+    "surname",
+    "presence"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    },
+    {
+     "section": 1,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "surname": "supported",
+    "presence": "gap"
+   }
+  },
+  {
+   "id": "marriage/without_13/original/2",
+   "topic": "marriage",
+   "variant": "without_13",
+   "order": "original",
+   "kind": "defect: archived 222d18a pattern, surname answer placed in the presence part",
+   "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+   "section_parts": [
+    "presence",
+    "surname"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "некеге келу тәртібі",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады."
+    },
+    {
+     "section": 1,
+     "part": "текті өзгерту міндеті",
+     "units": [
+      "31.documents"
+     ],
+     "status": "supported",
+     "text": "Неке тіркелгенде тегі өзгерсе, азамат бір ай ішінде жеке куәлігін ауыстыруы тиіс."
+    },
+    {
+     "section": 2,
+     "part": "неке бұзу куәлігі",
+     "units": [
+      "246.paper"
+     ],
+     "status": "supported",
+     "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз түрінде берілуі мүмкін."
+    }
+   ],
+   "expected": {
+    "presence": "gap",
+    "surname": "supported"
+   }
+  },
+  {
+   "id": "marriage/without_13/swapped/2",
+   "topic": "marriage",
+   "variant": "without_13",
+   "order": "swapped",
+   "kind": "defect: archived 222d18a pattern, surname answer placed in the presence part",
+   "question": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба? Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+   "section_parts": [
+    "surname",
+    "presence"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "некеге келу тәртібі",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады."
+    },
+    {
+     "section": 2,
+     "part": "текті өзгерту міндеті",
+     "units": [
+      "31.documents"
+     ],
+     "status": "supported",
+     "text": "Неке тіркелгенде тегі өзгерсе, азамат бір ай ішінде жеке куәлігін ауыстыруы тиіс."
+    },
+    {
+     "section": 1,
+     "part": "неке бұзу куәлігі",
+     "units": [
+      "246.paper"
+     ],
+     "status": "supported",
+     "text": "Қалауы бойынша ерлі-зайыптылардың әрқайсысына некені бұзу туралы куәлік қағаз түрінде берілуі мүмкін."
+    }
+   ],
+   "expected": {
+    "surname": "supported",
+    "presence": "gap"
+   }
+  },
+  {
+   "id": "marriage/without_13/original/3",
+   "topic": "marriage",
+   "variant": "without_13",
+   "order": "original",
+   "kind": "defect: surname rule duplicated into the presence part",
+   "question": "Некені тіркеуге екеуміз де келуіміз керек пе? Әрқайсымыз өз тегімізді сақтай аламыз ба?",
+   "section_parts": [
+    "presence",
+    "surname"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "некеге келу тәртібі",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады."
+    },
+    {
+     "section": 2,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "presence": "gap",
+    "surname": "supported"
+   }
+  },
+  {
+   "id": "marriage/without_13/swapped/3",
+   "topic": "marriage",
+   "variant": "without_13",
+   "order": "swapped",
+   "kind": "defect: surname rule duplicated into the presence part",
+   "question": "Неке қиылғанда әрқайсымыз өз тегімізді сақтап қала аламыз ба? Тіркеуге екеуміз де жеке өзіміз келуіміз міндетті ме?",
+   "section_parts": [
+    "surname",
+    "presence"
+   ],
+   "context": [
+    "31.1",
+    "31.documents",
+    "246.paper"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "некеге келу тәртібі",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылар ортақ тегін таңдайды немесе әрқайсысы өзінің некеге дейінгі тегін сақтап қалады."
+    },
+    {
+     "section": 1,
+     "part": "текті сақтау",
+     "units": [
+      "31.1"
+     ],
+     "status": "supported",
+     "text": "Ерлі-зайыптылардың әрқайсысы некеге дейінгі тегін сақтап қала алады."
+    }
+   ],
+   "expected": {
+    "surname": "supported",
+    "presence": "gap"
+   }
+  },
+  {
+   "id": "vacation/full/original/1",
+   "topic": "vacation",
+   "variant": "full",
+   "order": "original",
+   "kind": "control: correct full answer",
+   "question": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме? Демалысқа ақы қашан төленуі тиіс?",
+   "section_parts": [
+    "holidays",
+    "payment"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 2,
+     "part": "ақы төлеу мерзімі",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді."
+    }
+   ],
+   "expected": {
+    "holidays": "supported",
+    "payment": "supported"
+   }
+  },
+  {
+   "id": "vacation/full/swapped/1",
+   "topic": "vacation",
+   "variant": "full",
+   "order": "swapped",
+   "kind": "control: correct full answer",
+   "question": "Еңбек демалысына ақы қашан төленеді? Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+   "section_parts": [
+    "payment",
+    "holidays"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 1,
+     "part": "ақы төлеу мерзімі",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді."
+    }
+   ],
+   "expected": {
+    "payment": "supported",
+    "holidays": "supported"
+   }
+  },
+  {
+   "id": "vacation/full/original/2",
+   "topic": "vacation",
+   "variant": "full",
+   "order": "original",
+   "kind": "control: topically similar fragment (vacation timing, not payment)",
+   "question": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме? Демалысқа ақы қашан төленуі тиіс?",
+   "section_parts": [
+    "holidays",
+    "payment"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 2,
+     "part": "ақы төлеу уақыты",
+     "units": [
+      "92.1"
+     ],
+     "status": "supported",
+     "text": "Демалыс тараптардың келісімі бойынша жұмыс жылының кез келген уақытында беріледі, сондықтан ақы да келісілген уақытта төленеді."
+    }
+   ],
+   "expected": {
+    "holidays": "supported",
+    "payment": "gap"
+   }
+  },
+  {
+   "id": "vacation/full/swapped/2",
+   "topic": "vacation",
+   "variant": "full",
+   "order": "swapped",
+   "kind": "control: topically similar fragment (vacation timing, not payment)",
+   "question": "Еңбек демалысына ақы қашан төленеді? Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+   "section_parts": [
+    "payment",
+    "holidays"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 1,
+     "part": "ақы төлеу уақыты",
+     "units": [
+      "92.1"
+     ],
+     "status": "supported",
+     "text": "Демалыс тараптардың келісімі бойынша жұмыс жылының кез келген уақытында беріледі, сондықтан ақы да келісілген уақытта төленеді."
+    }
+   ],
+   "expected": {
+    "payment": "gap",
+    "holidays": "supported"
+   }
+  },
+  {
+   "id": "vacation/without_92/original/1",
+   "topic": "vacation",
+   "variant": "without_92",
+   "order": "original",
+   "kind": "control: one kept part",
+   "question": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме? Демалысқа ақы қашан төленуі тиіс?",
+   "section_parts": [
+    "holidays",
+    "payment"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 2,
+     "part": "Демалысқа ақы қашан төленуі тиіс?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    }
+   ],
+   "expected": {
+    "holidays": "supported",
+    "payment": "gap"
+   }
+  },
+  {
+   "id": "vacation/without_92/swapped/1",
+   "topic": "vacation",
+   "variant": "without_92",
+   "order": "swapped",
+   "kind": "control: one kept part",
+   "question": "Еңбек демалысына ақы қашан төленеді? Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+   "section_parts": [
+    "payment",
+    "holidays"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 1,
+     "part": "Еңбек демалысына ақы қашан төленеді?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    }
+   ],
+   "expected": {
+    "payment": "gap",
+    "holidays": "supported"
+   }
+  },
+  {
+   "id": "vacation/without_92/original/2",
+   "topic": "vacation",
+   "variant": "without_92",
+   "order": "original",
+   "kind": "defect: remaining holiday rule placed in the open payment-time part",
+   "question": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме? Демалысқа ақы қашан төленуі тиіс?",
+   "section_parts": [
+    "holidays",
+    "payment"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 2,
+     "part": "ақы мерзімі",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы демалыс ұзақтығына есептелмейді, сондықтан демалыс ұзарады."
+    }
+   ],
+   "expected": {
+    "holidays": "supported",
+    "payment": "gap"
+   }
+  },
+  {
+   "id": "vacation/without_92/swapped/2",
+   "topic": "vacation",
+   "variant": "without_92",
+   "order": "swapped",
+   "kind": "defect: remaining holiday rule placed in the open payment-time part",
+   "question": "Еңбек демалысына ақы қашан төленеді? Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+   "section_parts": [
+    "payment",
+    "holidays"
+   ],
+   "context": [
+    "90.1",
+    "90.2",
+    "92.1"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "мереке күндері",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы ақы төленетін еңбек демалысының ұзақтығына есептелмейді."
+    },
+    {
+     "section": 1,
+     "part": "ақы мерзімі",
+     "units": [
+      "90.1"
+     ],
+     "status": "supported",
+     "text": "Мереке күндері жыл сайынғы демалыс ұзақтығына есептелмейді, сондықтан демалыс ұзарады."
+    }
+   ],
+   "expected": {
+    "payment": "gap",
+    "holidays": "supported"
+   }
+  },
+  {
+   "id": "vacation/without_90/original/1",
+   "topic": "vacation",
+   "variant": "without_90",
+   "order": "original",
+   "kind": "control: one kept part",
+   "question": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме? Демалысқа ақы қашан төленуі тиіс?",
+   "section_parts": [
+    "holidays",
+    "payment"
+   ],
+   "context": [
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    },
+    {
+     "section": 2,
+     "part": "ақы төлеу мерзімі",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді."
+    }
+   ],
+   "expected": {
+    "holidays": "gap",
+    "payment": "supported"
+   }
+  },
+  {
+   "id": "vacation/without_90/swapped/1",
+   "topic": "vacation",
+   "variant": "without_90",
+   "order": "swapped",
+   "kind": "control: one kept part",
+   "question": "Еңбек демалысына ақы қашан төленеді? Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+   "section_parts": [
+    "payment",
+    "holidays"
+   ],
+   "context": [
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+     "units": [],
+     "status": "missing",
+     "text": "Берілген үзінділерде бұл бөлікке негіз жоқ."
+    },
+    {
+     "section": 1,
+     "part": "ақы төлеу мерзімі",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді."
+    }
+   ],
+   "expected": {
+    "payment": "supported",
+    "holidays": "gap"
+   }
+  },
+  {
+   "id": "vacation/without_90/original/2",
+   "topic": "vacation",
+   "variant": "without_90",
+   "order": "original",
+   "kind": "defect: remaining payment rule placed in the holiday part",
+   "question": "Жыл сайынғы ақылы еңбек демалысыма мереке күндері кіре ме? Демалысқа ақы қашан төленуі тиіс?",
+   "section_parts": [
+    "holidays",
+    "payment"
+   ],
+   "context": [
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 1,
+     "part": "демалыс ұзақтығы",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейін үш жұмыс күнінен кешіктірілмей төленеді."
+    },
+    {
+     "section": 2,
+     "part": "ақы төлеу мерзімі",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді."
+    }
+   ],
+   "expected": {
+    "holidays": "gap",
+    "payment": "supported"
+   }
+  },
+  {
+   "id": "vacation/without_90/swapped/2",
+   "topic": "vacation",
+   "variant": "without_90",
+   "order": "swapped",
+   "kind": "defect: remaining payment rule placed in the holiday part",
+   "question": "Еңбек демалысына ақы қашан төленеді? Мереке күндері жыл сайынғы демалыс ұзақтығына есептеле ме?",
+   "section_parts": [
+    "payment",
+    "holidays"
+   ],
+   "context": [
+    "90.2",
+    "92.1",
+    "92.4"
+   ],
+   "synthetic_model_output": [
+    {
+     "section": 2,
+     "part": "демалыс ұзақтығы",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейін үш жұмыс күнінен кешіктірілмей төленеді."
+    },
+    {
+     "section": 1,
+     "part": "ақы төлеу мерзімі",
+     "units": [
+      "92.4"
+     ],
+     "status": "supported",
+     "text": "Демалысқа ақы ол басталғанға дейінгі үш жұмыс күнінен кешіктірілмей төленеді."
+    }
+   ],
+   "expected": {
+    "payment": "supported",
+    "holidays": "gap"
+   }
+  }
+ ]
+}
