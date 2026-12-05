@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { href, lastNavigation, navigate, useRoute, type Route } from "./lib/router";
 import { checkHealth, useHealth } from "./state/health";
 import { Workspace } from "./components/Workspace";
-import { shortSnapshot } from "./lib/labels";
 import { t, useLang, type Key } from "./i18n";
 
 import { CheckEntry } from "./pages/CheckEntry";
@@ -93,34 +92,6 @@ function title(route: Route): string {
   return t("title.withApp", { name: titleName(route) });
 }
 
-function HealthChip() {
-  const h = useHealth();
-  let dot = "dot";
-  let text = t("health.checking");
-  if (h.state === "unreachable") {
-    dot = "dot dot-bad";
-    text = t("health.unreachable");
-  } else if (h.state === "ready") {
-    dot = "dot dot-ok";
-    text = t("health.ready");
-  } else if (h.state === "degraded") {
-    dot = "dot dot-warn";
-    text = !h.indexReady ? t("health.indexNotReady") : h.modelReady === false ? t("health.modelUnavailable") : t("health.partial");
-  }
-  return (
-    <button
-      type="button"
-      className="ws-device"
-      onClick={() => void checkHealth()}
-      title={t("health.recheck")}
-      aria-label={t("health.aria", { state: text })}
-    >
-      <span className={dot} aria-hidden="true" />
-      <span><strong>{text}</strong><small>{h.state === "ready" || h.state === "degraded" ? [h.modelName, shortSnapshot(h.snapshot)].filter(Boolean).join(" · ") : t("health.localService")}</small></span>
-    </button>
-  );
-}
-
 function HealthBanner() {
   const h = useHealth();
   if (h.state === "unreachable")
@@ -206,7 +177,7 @@ export function App() {
       }}>
         {t("app.skip")}
       </a>
-      <Workspace route={route} nav={NAV} crumb={crumb} health={<HealthChip />} onNew={newQuestion}>
+      <Workspace route={route} nav={NAV} crumb={crumb} onNew={newQuestion}>
         <HealthBanner />
         <main id="main" className="workspace-view" tabIndex={-1}>{page(route, askKey)}</main>
       </Workspace>

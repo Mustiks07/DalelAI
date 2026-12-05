@@ -69,16 +69,14 @@ async function noHorizontalOverflow(page: Page) {
   expect(overflow, "page must not scroll sideways").toBeLessThanOrEqual(0);
 }
 
-test("health chip reflects the real server state", async ({ page }) => {
+test("model availability is reported when the real backend is degraded", async ({ page }) => {
   const h = await health(page);
   expect(h.index_ready).toBe(true);
   await page.goto("./");
-  const menu = page.getByRole("button", {name: "Мәзір", exact: true});
-  if (await menu.isVisible()) await menu.click();
-  const chip = page.getByRole("button", { name: /Жүйе күйі/ });
-  await expect(chip).toBeVisible();
-  if (h.model_ready === false) await expect(chip).toContainText("Модель қолжетімсіз");
-  else await expect(chip).not.toContainText("қолжетімсіз");
+  await expect(page.locator(".ws-device")).toHaveCount(0);
+  const modelWarning = page.locator(".health-banner").filter({ hasText: "Тіл моделі қолжетімсіз" });
+  if (h.model_ready === false) await expect(modelWarning).toBeVisible();
+  else await expect(modelWarning).toHaveCount(0);
 });
 
 test("catalog pages through real acts and opens a full article", async ({ page }) => {

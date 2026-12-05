@@ -22,11 +22,6 @@ body { font: 400 15px/22px var(--font-ui); hyphens: manual; }
 .ws-nav a[aria-current="page"], .ws-recent a[aria-current="true"] { background: var(--active); color: var(--ink); font-weight: 500; }
 .ws-recent > div { padding: 0 12px 6px; font-size: 12px; color: var(--ink-3); }
 .ws-recent a { display: block; padding: 8px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 10px; font-size: 14px; line-height: 20px; color: var(--ink); text-decoration: none; }
-.ws-device { margin-top: auto; display: flex; align-items: flex-start; gap: 10px; padding: 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 13px; line-height: 18px; cursor: pointer; overflow-wrap: anywhere; }
-.ws-device strong, .ws-device small { display: block; font-size: inherit; }
-.ws-device strong { font-weight: 500; } .ws-device small { color: var(--ink-3); }
-.ws-device .dot { display: block; flex: none; width: 8px; height: 8px; margin-top: 5px; border-radius: 50%; background: var(--unver-dot); }
-.ws-device .dot-ok { background: var(--ok-dot); } .ws-device .dot-warn { background: var(--miss-dot); } .ws-device .dot-bad { background: var(--err-dot); }
 .ws-main-wrap { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; }
 .ws-topbar { position: sticky; top: 0; z-index: 5; height: var(--topbar); flex: none; display: flex; align-items: center; gap: 8px; padding: 0 16px 0 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(12px); }
 .ws-crumb { flex: 1; min-width: 0; font-size: 14px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -33,7 +33,7 @@ test("mobile navigation closes on Escape, backdrop and route selection", async (
   await expect(panel.getByRole("button", { name: "Мәзірді жабу" })).toBeFocused();
   await panel.getByRole("link", {name: "Дәлел — басты бет"}).focus();
   await page.keyboard.press("Shift+Tab");
-  await expect(panel.getByRole("button", {name: /Жүйе күйі/})).toBeFocused();
+  await expect(panel.getByRole("link", {name: "Зертхана", exact: true})).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   await trigger.click();

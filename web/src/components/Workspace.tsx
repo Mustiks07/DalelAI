@@ -52,8 +52,8 @@ export function LanguageSwitch() {
 type Nav = { to: string; label: Key; match: (route: Route) => boolean };
 const icons = ["ask", "book", "bookmark", "flask"];
 
-export function Workspace({ route, nav, crumb, health, onNew, children }: {
-  route: Route; nav: Nav[]; crumb: string; health: ReactNode; onNew: () => void; children: ReactNode;
+export function Workspace({ route, nav, crumb, onNew, children }: {
+  route: Route; nav: Nav[]; crumb: string; onNew: () => void; children: ReactNode;
 }) {
   const narrow = useMedia("(max-width: 900px)");
   const [collapsed, setCollapsed] = useState(() => read(COLLAPSED_KEY) === "true");
@@ -158,7 +158,6 @@ export function Workspace({ route, nav, crumb, health, onNew, children }: {
       {cases.length > 0 && <div className="ws-recent"><div>{t("ws.recent")}</div>
         {cases.slice(0, 8).map(c => <a key={c.id} href={href(`/case/${c.id}`)} aria-current={route.path[1] === c.id || undefined}
           title={c.versions[0]?.question} translate="no">{c.versions[0]?.question}</a>)}</div>}
-      {health}
     </aside>
     {!narrow && !collapsed && <div role="separator" aria-orientation="vertical" aria-label={t("ws.sidebarWidth")} aria-controls="workspace-sidebar"
       aria-valuemin={minWidth} aria-valuemax={maxWidth} aria-valuenow={width} tabIndex={0} className="ws-divider no-print"
