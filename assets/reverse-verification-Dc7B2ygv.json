@@ -1,0 +1,90 @@
+{
+  "holiday": {
+    "reverse": {
+      "file": "holiday/reverse.json",
+      "sha256": "10409fefc3810eecf8136a0e576ff4ea6f6253e5c644c6e621b17b84be751f7e",
+      "top5": [
+        "K1500000414:85",
+        "K030000442_:62",
+        "K070000251_:1",
+        "K1500000414:109",
+        "K070000251_:122"
+      ],
+      "sent": [
+        "K030000442_:62#4",
+        "K1500000414:109#0",
+        "K070000251_:122#0"
+      ],
+      "removed": [
+        "K1500000414:85#0"
+      ],
+      "status": "partial",
+      "latency_s": 110.078,
+      "llm_calls": 2,
+      "parts": [
+        {
+          "part": "choice",
+          "ref_doc_id": "K1500000414:85",
+          "basis_sent": false,
+          "cited_in_sections": [],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": true
+        },
+        {
+          "part": "minimum",
+          "ref_doc_id": "K1500000414:109",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": false
+        }
+      ]
+    }
+  },
+  "marriage": {
+    "reverse": {
+      "file": "marriage/reverse.json",
+      "sha256": "b4e4512cde05b9300e6035798cb3ad39d4e44b45357a0a902b396ab1ced1a691",
+      "top5": [
+        "K1100000518:31",
+        "K1100000518:13",
+        "K1100000518:247",
+        "K1100000518:240",
+        "K1100000518:246"
+      ],
+      "sent": [
+        "K1100000518:31#0",
+        "K1100000518:240#1",
+        "K1100000518:246#0"
+      ],
+      "removed": [
+        "K1100000518:13#0"
+      ],
+      "status": "complete",
+      "latency_s": 90.703,
+      "llm_calls": 1,
+      "parts": [
+        {
+          "part": "presence",
+          "ref_doc_id": "K1100000518:13",
+          "basis_sent": false,
+          "cited_in_sections": [],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": false
+        },
+        {
+          "part": "surname",
+          "ref_doc_id": "K1100000518:31",
+          "basis_sent": true,
+          "cited_in_sections": [
+            1
+          ],
+          "expected_section_with_citation": false,
+          "missing_in_expected_section": false
+        }
+      ]
+    }
+  }
+}
