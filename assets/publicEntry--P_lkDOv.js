@@ -1,0 +1,1 @@
+import{o,n,h as c,S as p}from"./index-BlqsszsC.js";async function l(){const a=location.hash,[e=""]=a.split("?"),[,t,i]=e.split("/");if(!a||e==="#/demo"){const s=await o();n(c("/case/"+s.id,{v:s.version}),{replace:!0})}else t==="case"&&i===p&&await o()}export{l as openPublicDemo};

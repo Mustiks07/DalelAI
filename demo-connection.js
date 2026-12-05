@@ -1,23 +1,97 @@
-const nativeFetch=window.fetch.bind(window);
-const cachedSources=new Set(["K030000442_:62", "K070000251_:1", "K070000251_:120", "K070000251_:122", "K070000251_:97", "K090000193_:91", "K1100000518:13", "K1100000518:238", "K1100000518:240", "K1100000518:244", "K1100000518:245", "K1100000518:246", "K1100000518:247", "K1100000518:31", "K1100000518:64", "K1400000231:23", "K1500000414:1", "K1500000414:109", "K1500000414:84", "K1500000414:85", "K1500000414:86", "K1500000414:95", "K2000000360:158", "K940001000_:276", "K940001000_:315", "K940001000_:319", "K940001000_:325", "K940001000_:331", "K940001000_:339"]);
-const apiLocation=new URL('api/v1/',document.baseURI);
-let endpoint;
-async function remote(){if(!endpoint)endpoint=nativeFetch(new URL('connection.json',document.baseURI),{cache:'no-store'}).then(r=>r.json()).then(c=>{const u=new URL(c.origin);if(u.protocol!=='https:'||!u.hostname.endsWith('.trycloudflare.com'))throw Error('Invalid host');return u.origin}).catch(e=>{endpoint=undefined;throw e});return endpoint}
-const remoteFail=()=>new Response(JSON.stringify({error:{code:'demo_offline',message:'Ноутбук команды временно недоступен. Сохранённый пример и его статьи можно открыть.'}}),{status:503,headers:{'content-type':'application/json'}});
-window.fetch=async function(resource,options){
- const url=new URL(resource instanceof Request?resource.url:resource,document.baseURI);
- if(url.origin!==apiLocation.origin||!url.pathname.startsWith(apiLocation.pathname))return nativeFetch(resource,options);
- const req=new Request(resource instanceof Request?resource:url,options),suffix=url.pathname.slice(apiLocation.pathname.length);
- const m=/^articles\/([^/]+)(\/references)?$/.exec(suffix);
- if(req.method==='GET'&&m){const id=decodeURIComponent(m[1]);if(cachedSources.has(id)){return nativeFetch(new URL('sources/'+id.replace(':','_')+(m[2]?'-refs':'')+'.json',document.baseURI),{signal:req.signal})}}
- try{
- const origin=await remote(),body=req.method==='GET'||req.method==='HEAD'?undefined:await req.blob();
- const headers={Accept:'application/json'};if(req.headers.has('Content-Type'))headers['Content-Type']=req.headers.get('Content-Type');
- let resp=await nativeFetch(origin+'/api/v1/'+suffix+url.search,{method:req.method,body,headers,signal:req.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store'});
- if(resp.status!==202)return resp;
- const {job}=await resp.json();if(!/^\/jobs\/[a-zA-Z0-9_-]{27}$/.test(job))return remoteFail();
- for(let i=0;i<500;i++){await new Promise(r=>setTimeout(r,2000));req.signal.throwIfAborted();resp=await nativeFetch(origin+job,{cache:'no-store',signal:req.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(resp.status!==202)return resp}
- return remoteFail();
- }catch(err){if(err.name==='AbortError')throw err;return remoteFail()}
-};
-
+// GitHub Pages serves recorded evidence. Computation runs on the team's published demo endpoint.
+(() => {
+  const send = window.fetch.bind(window);
+  const directory = new URL("./", document.baseURI);
+  const api = new URL("api/v1/", directory);
+  const files = new Map();
+  let endpoint;
+  function archivedFile(name) {
+    if (!files.has(name)) {
+      const pending = send(new URL("sources/" + name, directory)).then(response => {
+        if (!response.ok) throw Error("Archived resource unavailable");
+        return response.json();
+      }).catch(error => { files.delete(name); throw error; });
+      files.set(name, pending);
+    }
+    return files.get(name);
+  }
+  async function archived(suffix, signal) {
+    const match = /^articles\/([^/]+)(\/references)?$/.exec(suffix);
+    if (!match) return;
+    const id = decodeURIComponent(match[1]);
+    const index = await archivedFile("recorded-index.json");
+    const name = index.files[id];
+    if (typeof name !== "string" || !/^archive-[A-Za-z0-9_-]+\.json$/.test(name)) return;
+    const group = await archivedFile(name);
+    signal.throwIfAborted();
+    const value = group[id]?.[match[2] ? "references" : "article"];
+    if (value?.doc_id === id) return Response.json(value);
+  }
+  function remote() {
+    if (!endpoint) endpoint = send(new URL("connection.json", directory), {cache: "no-store"})
+      .then(response => response.json()).then(config => {
+        const url = new URL(config.origin);
+        if (url.protocol !== "https:" || !url.hostname.endsWith(".trycloudflare.com")) throw Error("Invalid host");
+        return url.origin;
+      }).catch(error => { endpoint = undefined; throw error; });
+    return endpoint;
+  }
+  function unavailable() {
+    return Response.json({error: {code: "demo_offline", message: "Ноутбук команды временно недоступен. Сохранённые примеры доступны."}}, {status: 503});
+  }
+  window.fetch = async (resource, options) => {
+    const url = new URL(resource instanceof Request ? resource.url : resource, directory);
+    if (url.origin !== api.origin || !url.pathname.startsWith(api.pathname)) return send(resource, options);
+    const request = new Request(resource instanceof Request ? resource : url, options);
+    const suffix = url.pathname.slice(api.pathname.length);
+    if (request.method === "GET") {
+      try {
+        const saved = await archived(suffix, request.signal);
+        if (saved) return saved;
+      } catch (error) { if (request.signal.aborted) throw error; }
+    }
+    try {
+      const origin = await remote();
+      const headers = new Headers({Accept: "application/json"});
+      if (request.headers.has("Content-Type")) headers.set("Content-Type", request.headers.get("Content-Type"));
+      const transfer = {signal: request.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store"};
+      let response = await send(origin + "/api/v1/" + suffix + url.search, {
+        ...transfer, method: request.method, headers,
+        body: ["GET", "HEAD"].includes(request.method) ? undefined : await request.blob()
+      });
+      if (response.status !== 202) {
+        if (response.status >= 500) endpoint = undefined;
+        return response;
+      }
+      const {job} = await response.json();
+      if (!/^\/jobs\/[a-zA-Z0-9_-]{27}$/.test(job)) return unavailable();
+      // A tunnel can reconnect while the accepted job keeps running on the laptop.
+      // Retry reads of that job only. Reposting the question would start a second inference.
+      const deadline = Date.now() + 1_000_000;
+      let disconnectedAt;
+      while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, disconnectedAt ? 3000 : 2000));
+        request.signal.throwIfAborted();
+        try {
+          response = await send(origin + job, transfer);
+          const transient = [502, 504, 520, 521, 522, 523, 524, 525, 526, 530].includes(response.status)
+            || (response.status === 503 && !response.headers.get("content-type")?.includes("application/json"));
+          if (!transient) {
+            disconnectedAt = undefined;
+            if (response.status !== 202) return response;
+            continue;
+          }
+        } catch (error) {
+          if (request.signal.aborted) throw error;
+        }
+        disconnectedAt ??= Date.now();
+        if (Date.now() - disconnectedAt > 90000) break;
+      }
+      return unavailable();
+    } catch (error) {
+      if (request.signal.aborted) throw error;
+      endpoint = undefined;
+      return unavailable();
+    }
+  };
+})();

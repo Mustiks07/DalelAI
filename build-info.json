@@ -2,5 +2,7 @@
   "product": "DalelAI",
   "fresh_inference": "Team laptop / local Ollama",
   "entry": "Saved holiday case from public/examples/holiday-case.json",
-  "source_commit": "914ddbee099b0ae3589df9c1a3f12af8588880c6"
+  "source_commit": "9d8984578bf35e77dfc37ef98055491105ce04b8",
+  "submission_commit": "914ddbee099b0ae3589df9c1a3f12af8588880c6",
+  "archived_articles": 526
 }
