@@ -11,12 +11,21 @@ import { applyTheme, theme } from "./state/theme";
 import { startHealthPolling } from "./state/health";
 import { applyLanguage, language } from "./i18n";
 
-applyTheme(theme.get());
-applyLanguage(language.get());
-startHealthPolling();
+function launch() {
+  applyTheme(theme.get());
+  applyLanguage(language.get());
+  startHealthPolling();
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+  createRoot(document.getElementById("root")!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+if (import.meta.env.MODE === "public-demo") {
+  import("./lib/publicEntry").then(({openPublicDemo}) => openPublicDemo())
+    .catch(error => console.error("Saved example unavailable", error)).finally(launch);
+} else {
+  launch();
+}

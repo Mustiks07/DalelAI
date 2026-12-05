@@ -24,7 +24,7 @@ import { downloadJson, downloadTextFile, stamp } from "../lib/download";
 import { trialReport } from "../lib/trialReport";
 import { questionLengthError } from "../lib/question";
 import { href, navigate } from "../lib/router";
-import { importReport } from "../state/session";
+import { openSavedExample } from "../lib/savedExample";
 import { useElapsed } from "../lib/useElapsed";
 import { AnswerSummary } from "../components/AnswerSummary";
 import { SourceTags, sourceHref } from "../components/Source";
@@ -53,9 +53,7 @@ export function LabPage() {
   async function openRecordedCase() {
     setSampleState("pending");
     try {
-      const response = await fetch("./examples/holiday-case.json");
-      if (!response.ok) throw new Error("sample");
-      const item = importReport("holiday-case.json", await response.text());
+      const item = await openSavedExample();
       navigate(href("/case/" + item.id, {v: item.version}));
     } catch {
       setSampleState("error");

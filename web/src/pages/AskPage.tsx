@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createCase } from "../state/session";
+import { openSavedExample } from "../lib/savedExample";
 import { EXAMPLES } from "../lib/examples";
 import { href, navigate } from "../lib/router";
 import { MAX_QUESTION, questionLengthError } from "../lib/question";
@@ -10,16 +11,17 @@ import { importantFragments } from "../lib/voiceCheck";
 import "./voice.css";
 import { t, useLang, type Key } from "../i18n";
 
-const examples: [Key, Key][] = [
-  ["ask.example.holiday", "act.labourCode"],
-  ["ask.example.marriage", "act.familyCode"],
-  ["ask.example.vacation", "act.labourCode"],
+const examples: [Key, Key, string][] = [
+  ["ask.example.holiday", "act.labourCode", "briefcase"],
+  ["ask.example.marriage", "act.familyCode", "rings"],
+  ["ask.example.vacation", "act.labourCode", "calendar"],
 ];
 
 export function AskPage() {
   const id = useId();
   useLang();
   const [text, setText] = useState("");
+  const [sampleState, setSampleState] = useState<"idle" | "pending" | "error">("idle");
   const area = useRef<HTMLTextAreaElement>(null);
   // Numbers, dates and amounts in dictated text: shown for checking, never rewritten.
   const [toCheck, setToCheck] = useState<string[]>([]);
@@ -67,8 +69,8 @@ export function AskPage() {
       <p>{t("ask.lead")}</p>
     </div>
     <form className="ask-composer" onSubmit={e => { e.preventDefault(); submit(); }}>
-      <label htmlFor={id} className="visually-hidden">{t("ask.inputLabel")}</label>
-      <textarea id={id} ref={area} data-composer rows={3} value={text} aria-invalid={!!error}
+      <div className="ask-field"><label htmlFor={id} className="ask-field-label">{t("ask.inputLabel")}</label>
+      <textarea id={id} ref={area} data-composer rows={2} value={text} aria-invalid={!!error}
         aria-describedby={error ? id + "-error" : id + "-note"}
         placeholder={t("ask.placeholder")}
         onChange={e => setText(e.target.value)} onKeyDown={e => {
@@ -77,6 +79,7 @@ export function AskPage() {
             e.preventDefault(); submit();
           }
         }} />
+      </div>
       <div className="ask-composer-row"><span id={id + "-note"} className="ask-note"><Icon name="lock" size={14} /><span>{t("ask.localNote")}</span></span>
         {count > MAX_QUESTION * .8 && <span className="ask-count">{count} / {MAX_QUESTION}</span>}
         {voice.phase === "recording" && <button className="ask-voice-stop" type="button" onClick={voice.stop} aria-label={t("voice.stop")}>
@@ -108,12 +111,25 @@ export function AskPage() {
         <button type="button" className="link-button" onClick={() => { setToCheck([]); area.current?.focus(); }}>{t("voice.checked")}</button>
       </div>}
     </form>
-    <div className="ask-example-list"><h2>{t("ask.examples")}</h2>
-      {examples.map(([name, act], i) => <button type="button" key={name} title={t("ask.example.insertsKazakh")}
-        onClick={() => { setText(EXAMPLES[i]!.text); area.current?.focus(); }}>
-        <span><strong>{t(name)}</strong><small>{t(act)}</small></span><Icon name="arrow" size={18} />
-      </button>)}
-    </div>
+    <section className="ask-example-list" aria-labelledby={id + "-examples"}>
+      <div className="ask-example-heading"><h2 id={id + "-examples"}>{t("ask.examples")}</h2>
+        <button type="button" className="ask-sample" disabled={sampleState === "pending"} onClick={async () => {
+          setSampleState("pending");
+          try {
+            const item = await openSavedExample();
+            navigate(href("/case/" + item.id, {v: item.version}));
+          } catch { setSampleState("error"); }
+        }}>{t("ask.savedExample")}<Icon name="arrow" size={15}/></button>
+      </div>
+      {sampleState === "error" && <p role="alert" className="ask-error">{t("lab.sampleFailed")}</p>}
+      <div className="ask-example-grid">{examples.map(([name, act, icon], i) =>
+        <button type="button" key={name} className="ask-example" title={t("ask.example.insertsKazakh")}
+          onClick={() => { setText(EXAMPLES[i]!.text); setToCheck([]); area.current?.focus(); }}>
+          <span className="ask-example-icons" aria-hidden="true"><span className="ask-topic-symbol"><Icon name={icon} size={18}/></span><Icon name="arrow" size={14}/></span>
+          <strong>{t(name)}</strong><small>{t(act)}</small>
+        </button>
+      )}</div>
+    </section>
     <p className="ask-fineprint">{t("ask.fineprint")}</p>
   </div></section>;
 }

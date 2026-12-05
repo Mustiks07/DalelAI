@@ -2,7 +2,7 @@ import { ask, expect, noHorizontalOverflow, QUESTIONS, test } from "./fixtures";
 
 test("Kazakh letters render with the bundled fonts", async ({ page }) => {
   await page.goto("./");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен айтыңыз");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Заңда не делінген?");
   await page.evaluate(() => document.fonts.ready);
   const ok = await page.evaluate(async () => {
     const letters = "ӘәҒғҚқҢңӨөҰұҮүҺһІі";

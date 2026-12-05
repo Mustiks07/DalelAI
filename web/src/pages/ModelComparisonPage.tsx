@@ -9,6 +9,7 @@ import { href, rememberInCurrentEntry, type Route } from "../lib/router";
 import { manifest, manifestUrl, modes, readRecording, responseFiles, review, reviewUrl, type Recording } from "../lib/recordedSeries";
 import { useElapsed } from "../lib/useElapsed";
 import { cancelRepeat, repeatMode, useSeriesRepeat } from "../state/seriesRepeat";
+import benchmarkArchive from "../../../docs/evaluation/DalelAI-ABC-qwen35-4b-a0c2f0d.zip?url";
 import "./modelComparison.css";
 
 function timing(answer: Answer): string {
@@ -151,6 +152,10 @@ export function ModelComparisonPage({ route }: { route: Route }) {
         </article>
       </section>
       <RunSettings recording={recording}/>
+      <section className="series-benchmark">
+        <h2>{t("abc.benchmark")}</h2><p>{t("abc.benchmarkData")}</p>
+        <a href={benchmarkArchive} download="DalelAI-ABC-qwen35-4b-a0c2f0d.zip">{t("abc.downloadBenchmark")}</a>
+      </section>
       <LiveResult mode={mode} saved={answer} />
     </>}
   </div>;

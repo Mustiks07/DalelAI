@@ -5,7 +5,7 @@ import { ask, expect, noHorizontalOverflow, QUESTIONS, scenario, test } from "./
 // double (tests/mock-api), like every other browser check here; no model is involved.
 
 const RU = {
-  heading: "Опишите свою ситуацию своими словами",
+  heading: "Что говорит закон?",
   field: "Ваша ситуация или вопрос",
   send: "Получить ответ",
   openBasis: "Открыть основание",
@@ -56,7 +56,7 @@ async function kazakhOutsideData(page: Page): Promise<string[]> {
 test("opens in Kazakh, switches to Russian in place and remembers only the language", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator("html")).toHaveAttribute("lang", "kk");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен айтыңыз");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Заңда не делінген?");
   const draft = "Мереке күні жұмыс істедім, бірақ әлі";
   await page.getByLabel("Сіздің жағдайыңыз немесе сұрағыңыз").fill(draft);
 
@@ -79,7 +79,7 @@ test("opens in Kazakh, switches to Russian in place and remembers only the langu
   await page.getByRole("button", { name: "Қазақша" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("html")).toHaveAttribute("lang", "kk");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Жағдайыңызды өз сөзіңізбен айтыңыз");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Заңда не делінген?");
 });
 
 test("with storage that cannot be written the choice still works for this tab", async ({ page }) => {

@@ -110,3 +110,7 @@
   .series-method .meta { grid-template-columns: minmax(0,1fr); }
   .series-files code { grid-column: 1/-1; }
 }
+
+.series-benchmark { margin-block: 20px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.series-benchmark h2 { margin-bottom: 6px; }
+.series-benchmark p { margin-bottom: 8px; color: var(--ink-2); }

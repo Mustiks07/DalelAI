@@ -321,7 +321,7 @@ function isSavedVersion(value: unknown): value is CaseVersion {
     && (answer.finishedAt === undefined || Number.isFinite(answer.finishedAt));
 }
 
-export function importReport(fileName: string, text: string): { id: string; version: number } {
+export function importReport(fileName: string, text: string, exampleId?: "holiday-demo"): { id: string; version: number } {
   let data: unknown;
   try {
     data = JSON.parse(text);
@@ -344,7 +344,11 @@ export function importReport(fileName: string, text: string): { id: string; vers
     }
   }
   if (new Set(versions.map((v) => v.index)).size !== versions.length) throw new ReportFileError("format");
-  const id = newId();
+  const id = exampleId ?? newId();
+  if (exampleId) {
+    const existing = getCase(exampleId);
+    if (existing) return {id, version: existing.versions[0]!.index};
+  }
   const record: CaseRecord = {
     id,
     createdAt: data.case.createdAt ?? data.savedAt,

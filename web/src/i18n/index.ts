@@ -1,6 +1,7 @@
 import { Store, useStore } from "../state/store";
 import { kk, type Key } from "./kk";
 import { ru } from "./ru";
+import { publicCopy } from "./publicDemo";
 
 /**
  * Interface language. Only the choice itself is remembered between visits (localStorage);
@@ -17,7 +18,9 @@ export const LANGS: readonly Lang[] = ["kk", "ru"];
 export const LANGUAGE_NAMES: Record<Lang, string> = { kk: "Қазақша", ru: "Русский" };
 const STORAGE_KEY = "dalel.language"; // a display preference only, no personal data
 
-const dictionaries: Record<Lang, Record<Key, string>> = { kk, ru };
+const dictionaries: Record<Lang, Record<Key, string>> = import.meta.env.MODE === "public-demo"
+  ? {kk: {...kk, ...publicCopy.kk}, ru: {...ru, ...publicCopy.ru}}
+  : {kk, ru};
 
 function initial(): Lang {
   try {
@@ -26,7 +29,7 @@ function initial(): Lang {
   } catch {
     /* storage disabled: default language for this tab */
   }
-  return "kk";
+  return import.meta.env.MODE === "public-demo" ? "ru" : "kk";
 }
 
 export const language = new Store<Lang>(initial());

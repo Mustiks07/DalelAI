@@ -59,6 +59,7 @@ export function classify(status: number, code: string): ErrorKind {
   const c = code.toLowerCase();
   if (c.includes("expired") || status === 410) return "expired";
   if (c.includes("trial") && status === 404) return "expired";
+  if (c === "demo_offline") return "network";
   if (c.includes("timeout") || status === 504 || status === 408) return "timeout";
   if (
     c.includes("model") ||
